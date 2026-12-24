@@ -1,6 +1,6 @@
 # Karte Kompass RHS
 
-Web-App zum Üben von Koordinaten, Karte und Kompass. Benutzer melden sich an, lösen Aufgaben in verschiedenen Kategorien und sammeln Punkte. Admins verwalten Kategorien und Aufgaben im Browser.
+Web-App zum Üben von Koordinaten, Karte und Kompass. Benutzer melden sich an, lösen Aufgaben in verschiedenen Kategorien und sammeln Punkte. Admins verwalten Kategorien, Aufgaben und Zugänge im Browser.
 
 ## Aufgabentypen
 
@@ -8,11 +8,20 @@ Web-App zum Üben von Koordinaten, Karte und Kompass. Benutzer melden sich an, l
 | --- | --- |
 | Auswahlfrage | Eine von bis zu sechs Antworten wählen |
 | Zahl eingeben | Zum Beispiel eine Entfernung aus dem Maßstab berechnen |
-| Koordinaten ablesen | Koordinaten eines markierten Punkts eintippen (Dezimalgrad, Grad/Minuten oder Grad/Minuten/Sekunden) |
+| Koordinaten ablesen | Koordinate eines markierten Punkts eintippen, als UTMREF oder in Grad |
 | Punkt auf der Karte setzen | Einen gesuchten Punkt auf der Karte anklicken |
 | Peilung mit dem Kompass | Kompass auf der Karte drehen und die Marschrichtungszahl ablesen |
 
-Punkte gibt es pro Aufgabe einmal, bei der ersten richtigen Lösung. Fehlversuche kosten nichts. Ändert ein Admin später die Punktzahl, bleiben bereits gesammelte Punkte unverändert.
+Bei Kartenaufgaben wählt der Admin das Gitter: UTMREF (Standard) oder Grad und Minuten.
+
+### Punkte
+
+Punkte gibt es pro Aufgabe einmal, bei der ersten richtigen Lösung. Jeder Fehlversuch senkt die Punkte, die für diese Aufgabe noch möglich sind, um den eingestellten Abzug, höchstens bis 0. Punkte aus anderen Aufgaben bleiben unberührt. Dieselbe falsche Antwort kostet nur einmal, unlesbare Eingaben kosten nichts. Ändert ein Admin später die Punktzahl, bleiben bereits gesammelte Punkte unverändert.
+
+### Zugang
+
+- **Mit Einmal-Code:** Unter „Verwaltung → Benutzer“ Codes erstellen und weitergeben. Das Konto ist sofort aktiv.
+- **Ohne Code:** Wer sich ohne Code einträgt, kommt auf die Freigabeliste und kann sich anmelden, sobald ein Admin die Anfrage freigibt. Die App verschickt dazu keine E-Mail.
 
 ## Einrichten
 
@@ -24,15 +33,13 @@ php artisan db:seed          # optional: Beispielkategorien und -aufgaben
 composer dev                 # http://localhost:8000
 ```
 
-### Admin werden
+Beim ersten Aufruf führt die Seite zur Einrichtung, dort legst du dein Admin-Konto an. Sobald es einen Admin gibt, ist die Einrichtung gesperrt.
 
-Zuerst auf der Webseite registrieren, dann:
+Weitere Admins ernennst du auf der Kommandozeile. Das Konto muss es schon geben:
 
 ```sh
-php artisan app:make-admin deine@adresse.de
+php artisan app:make-admin name@example.com
 ```
-
-Danach erscheint in der Navigation der Punkt „Verwaltung“.
 
 ### Tests
 
@@ -40,11 +47,60 @@ Danach erscheint in der Navigation der Punkt „Verwaltung“.
 composer test
 ```
 
-## Auf einem Server betreiben
+## Auf dem eigenen Server betreiben
 
-- Das Webverzeichnis muss auf `public/` zeigen, nicht auf das Projektverzeichnis.
-- In `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…` und `SESSION_SECURE_COOKIE=true`.
-- Für MySQL oder MariaDB `DB_CONNECTION=mysql` und die `DB_…`-Werte setzen, dann `php artisan migrate --force`.
+Beispiel für Debian oder Ubuntu mit nginx, PHP 8.3 und SQLite.
+
+```sh
+sudo apt install nginx git composer unzip php8.3-fpm php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-xml php8.3-curl
+
+sudo git clone https://github.com/Judgeman/karte-kompass-rhs /var/www/karte-kompass-rhs
+cd /var/www/karte-kompass-rhs
+sudo chown -R www-data:www-data .
+sudo -u www-data COMPOSER_HOME=/tmp/composer composer install --no-dev --optimize-autoloader
+sudo -u www-data cp .env.example .env
+sudo -u www-data chmod 600 .env
+```
+
+In `.env` anpassen:
+
+```ini
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://karte.example.com
+SESSION_SECURE_COOKIE=true
+LOG_LEVEL=warning
+```
+
+Dann einrichten:
+
+```sh
+sudo -u www-data php artisan key:generate --force
+sudo -u www-data touch database/database.sqlite
+sudo -u www-data php artisan migrate --force
+sudo -u www-data php artisan db:seed --force      # optional: Beispielaufgaben
+sudo -u www-data php artisan optimize
+
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/karte-kompass-rhs   # server_name anpassen
+sudo ln -s /etc/nginx/sites-available/karte-kompass-rhs /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d karte.example.com         # HTTPS, Paket python3-certbot-nginx
+```
+
+**Rufe die Seite danach sofort auf und lege dein Admin-Konto an.** Bis dahin könnte das jeder tun, der die Adresse kennt.
+
+### Aktualisieren
+
+```sh
+cd /var/www/karte-kompass-rhs
+sudo cp database/database.sqlite /var/backups/karte-kompass-$(date +%F).sqlite
+sudo -u www-data git pull
+sudo -u www-data COMPOSER_HOME=/tmp/composer composer install --no-dev --optimize-autoloader
+sudo -u www-data php artisan migrate --force
+sudo -u www-data php artisan optimize
+```
+
+Alle Daten liegen in `database/database.sqlite`, diese Datei gehört in dein regelmäßiges Backup. Für MySQL oder MariaDB stattdessen `php8.3-mysql` installieren und in `.env` `DB_CONNECTION=mysql` und die `DB_…`-Werte setzen.
 
 ### Karten
 
@@ -52,6 +108,6 @@ Die Kartenbilder lädt der Browser der Benutzer direkt von OpenStreetMap, dabei 
 
 ## Noch nicht enthalten
 
-- Passwort vergessen und E-Mail-Bestätigung (braucht einen Mailserver)
-- UTM/MGRS-Koordinaten
-- Missweisung: Peilungen beziehen sich auf geografisch Nord
+- Passwort vergessen und E-Mail-Benachrichtigungen (braucht einen Mailserver)
+- Missweisung und Gitternord: Peilungen beziehen sich auf geografisch Nord. In Deutschland weicht Gitternord bis zu etwa 2,5° davon ab
+- UTMREF-Sonderzonen um Südnorwegen und Spitzbergen

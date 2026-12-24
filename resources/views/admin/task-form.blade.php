@@ -28,6 +28,7 @@
                 @error('category_id') <p class="error">{{ $message }}</p> @enderror
             </div>
             <x-field name="points" label="Punkte" type="number" min="1" max="1000" :value="$task->points" required />
+            <x-field name="penalty" label="Abzug je Fehlversuch" type="number" min="0" max="1000" :value="$task->penalty" required />
             <x-field name="position" label="Reihenfolge" type="number" min="0" max="10000" :value="$task->position" required />
         </div>
 
@@ -63,7 +64,7 @@
             <legend>Lösung</legend>
             <div class="columns">
                 <x-field name="config.value" label="Richtige Zahl" type="number" step="any" :value="$config['value'] ?? null" required />
-                <x-field name="config.tolerance" label="Erlaubte Abweichung" type="number" step="any" min="0" :value="$config['tolerance'] ?? 0" required />
+                <x-field name="config.tolerance" id="tolerance-number" label="Erlaubte Abweichung" type="number" step="any" min="0" :value="$config['tolerance'] ?? 0" required />
                 <x-field name="config.unit" label="Einheit (optional)" maxlength="20" placeholder="m" :value="$config['unit'] ?? null" />
             </div>
         </fieldset>
@@ -71,13 +72,25 @@
         @php $isPoint = in_array($currentType, ['coordinates', 'map_point'], true); @endphp
         <fieldset class="solution" data-types="coordinates map_point" @disabled(! $isPoint) @if (! $isPoint) hidden @endif>
             <legend>Gesuchter Punkt</legend>
-            <p class="help">Klicke auf die Karte, um den Punkt zu setzen. Der Ausschnitt, den du hier einstellst, ist auch der Startausschnitt für die Benutzer.
+            <p class="help">Klicke auf die Karte oder tippe die Koordinate ein, um den Punkt zu setzen. Der Ausschnitt, den du hier einstellst, ist auch der Startausschnitt für die Benutzer.
                 Beim Typ „Punkt auf der Karte setzen“ sollte der Punkt deshalb nicht genau in der Mitte liegen.</p>
+            <div class="field">
+                <label for="grid-point">Koordinatengitter</label>
+                <select id="grid-point" name="config[grid]" required>
+                    @foreach (['utmref' => 'UTMREF', 'geo' => 'Grad und Minuten'] as $value => $label)
+                        <option value="{{ $value }}" @selected(old('config.grid', $task->exists && $task->type->usesMap() ? $task->grid() : 'utmref') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
             <div class="map" data-admin-map="point"></div>
             <div class="columns">
+                <div class="field">
+                    <label for="utmref-point">UTMREF</label>
+                    <input id="utmref-point" data-utmref="lat lng" placeholder="32U ME 12345 67890" autocomplete="off">
+                </div>
                 <x-field name="config.lat" label="Breite" type="number" step="any" min="-85" max="85" :value="$config['lat'] ?? null" required />
                 <x-field name="config.lng" label="Länge" type="number" step="any" min="-180" max="180" :value="$config['lng'] ?? null" required />
-                <x-field name="config.tolerance" label="Erlaubte Abweichung in Metern" type="number" min="1" max="1000000" :value="$config['tolerance'] ?? 100" required />
+                <x-field name="config.tolerance" id="tolerance-point" label="Erlaubte Abweichung in Metern" type="number" min="1" max="1000000" :value="$config['tolerance'] ?? 100" required />
             </div>
             @foreach (['view_lat' => 51.2, 'view_lng' => 10.3, 'view_zoom' => 6] as $key => $default)
                 <input type="hidden" name="config[{{ $key }}]" value="{{ old("config.$key", $config[$key] ?? $default) }}">
@@ -87,16 +100,33 @@
         <fieldset class="solution" data-types="bearing" @disabled($currentType !== 'bearing') @if ($currentType !== 'bearing') hidden @endif>
             <legend>Standort und Ziel</legend>
             <p class="help">Der erste Klick setzt den Standort, der zweite das Ziel. Danach kannst du beide verschieben. Die richtige Gradzahl wird daraus berechnet.</p>
+            <div class="field">
+                <label for="grid-bearing">Koordinatengitter</label>
+                <select id="grid-bearing" name="config[grid]" required>
+                    @foreach (['utmref' => 'UTMREF', 'geo' => 'Grad und Minuten'] as $value => $label)
+                        <option value="{{ $value }}" @selected(old('config.grid', $task->exists && $task->type->usesMap() ? $task->grid() : 'utmref') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
             <div class="map" data-admin-map="bearing"></div>
             <div class="columns">
+                <div class="field">
+                    <label for="utmref-from">Standort UTMREF</label>
+                    <input id="utmref-from" data-utmref="from_lat from_lng" placeholder="32U ME 12345 67890" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="utmref-to">Ziel UTMREF</label>
+                    <input id="utmref-to" data-utmref="to_lat to_lng" placeholder="32U ME 12345 67890" autocomplete="off">
+                </div>
                 <x-field name="config.from_lat" label="Standort Breite" type="number" step="any" min="-85" max="85" :value="$config['from_lat'] ?? null" required />
                 <x-field name="config.from_lng" label="Standort Länge" type="number" step="any" min="-180" max="180" :value="$config['from_lng'] ?? null" required />
                 <x-field name="config.to_lat" label="Ziel Breite" type="number" step="any" min="-85" max="85" :value="$config['to_lat'] ?? null" required />
                 <x-field name="config.to_lng" label="Ziel Länge" type="number" step="any" min="-180" max="180" :value="$config['to_lng'] ?? null" required />
-                <x-field name="config.tolerance" label="Erlaubte Abweichung in Grad" type="number" step="any" min="1" max="45" :value="$config['tolerance'] ?? 5" required />
+                <x-field name="config.tolerance" id="tolerance-bearing" label="Erlaubte Abweichung in Grad" type="number" step="any" min="1" max="45" :value="$config['tolerance'] ?? 5" required />
             </div>
         </fieldset>
 
+        <p class="help">Änderst du den Typ oder die Lösung einer bestehenden Aufgabe, zählen frühere Fehlversuche nicht mehr.</p>
         <label class="check"><input type="checkbox" name="is_published" value="1" @checked(old('_token') ? old('is_published') : $task->is_published)> Veröffentlicht (für alle Benutzer sichtbar)</label>
         <button class="button">Speichern</button>
     </form>

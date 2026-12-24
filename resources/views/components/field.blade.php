@@ -1,7 +1,7 @@
-@props(['name', 'label', 'value' => null, 'type' => 'text', 'help' => null])
+@props(['name', 'label', 'value' => null, 'type' => 'text', 'help' => null, 'id' => null])
 {{-- name in Punktschreibweise, z. B. config.lat --}}
 @php
-    $id = 'f-'.str_replace('.', '-', $name);
+    $id ??= 'f-'.str_replace('.', '-', $name);
     $html = preg_replace('/\.([^.]+)/', '[$1]', $name);
     $current = $type === 'password' ? null : old($name, $value);
     $describedBy = trim(($help ? "$id-help " : '').($errors->has($name) ? "$id-error" : ''));

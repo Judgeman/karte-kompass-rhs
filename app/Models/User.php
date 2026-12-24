@@ -29,6 +29,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'approved_at' => 'datetime',
         ];
     }
 
@@ -40,6 +41,11 @@ class User extends Authenticatable
     public function solutions(): HasMany
     {
         return $this->hasMany(Solution::class);
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->approved_at !== null;
     }
 
     public function totalPoints(): int

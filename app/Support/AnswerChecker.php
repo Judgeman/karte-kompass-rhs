@@ -9,12 +9,12 @@ use Illuminate\Validation\ValidationException;
 final class AnswerChecker
 {
     /** @return array<string, mixed> Validierungsregeln für das Antwortformular */
-    public static function rules(TaskType $type): array
+    public static function rules(Task $task): array
     {
-        return match ($type) {
+        return match ($task->type) {
             TaskType::Choice => ['option' => ['required', 'integer', 'min:0']],
             TaskType::Number => ['value' => ['required', 'numeric']],
-            TaskType::Coordinates => [
+            TaskType::Coordinates => $task->grid() === 'utmref' ? ['utmref' => ['required', 'string', 'max:50']] : [
                 'lat' => ['required', 'string', 'max:50'],
                 'lng' => ['required', 'string', 'max:50'],
             ],
@@ -37,7 +37,9 @@ final class AnswerChecker
                 // Der winzige Zuschlag gleicht Rundungsfehler an der Toleranzgrenze aus
                 abs((float) $answer['value'] - (float) $config['value']) <= (float) $config['tolerance'] + 1e-9
             ),
-            TaskType::Coordinates => self::checkCoordinates($config, $answer),
+            TaskType::Coordinates => $task->grid() === 'utmref'
+                ? self::checkUtmref($config, $answer['utmref'])
+                : self::checkCoordinates($config, $answer),
             TaskType::MapPoint => self::checkPosition($config, (float) $answer['lat'], (float) $answer['lng']),
             TaskType::Bearing => self::checkBearing($config, (float) $answer['value']),
         };
@@ -60,6 +62,35 @@ final class AnswerChecker
         }
 
         return self::checkPosition($config, $lat, $lng);
+    }
+
+    private static function checkUtmref(array $config, string $value): CheckResult
+    {
+        $point = Utmref::parse($value, Utmref::gridZone($config['lat'], $config['lng']));
+
+        if ($point === null) {
+            throw ValidationException::withMessages([
+                'utmref' => 'Diese UTMREF-Koordinate kann ich nicht lesen. Beispiel: 32U ME 1234 5678',
+            ]);
+        }
+
+        // Sonst träfe man mit einem großen Quadrat und wenigen Ziffern fast immer
+        if ($point['size'] > 2 * $config['tolerance']) {
+            $digits = (int) max(1, ceil(5 - log10(2 * $config['tolerance'])));
+
+            throw ValidationException::withMessages([
+                'utmref' => "Das ist zu ungenau. Gib je {$digits} Ziffern für Ost- und Nordwert an.",
+            ]);
+        }
+
+        // Richtig ist immer das Quadrat, in dem der Punkt liegt, auch wenn dessen Mitte weiter weg ist
+        [$easting, $northing] = Utmref::toUtm($config['lat'], $config['lng'], $point['zone']);
+        if (floor($easting / $point['size']) === floor($point['easting'] / $point['size'])
+            && floor($northing / $point['size']) === floor($point['northing'] / $point['size'])) {
+            return new CheckResult(true);
+        }
+
+        return self::checkPosition($config, $point['lat'], $point['lng']);
     }
 
     private static function checkPosition(array $config, float $lat, float $lng): CheckResult

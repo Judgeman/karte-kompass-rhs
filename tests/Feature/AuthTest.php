@@ -2,24 +2,81 @@
 
 namespace Tests\Feature;
 
+use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_can_register_but_not_become_admin(): void
+    protected function setUp(): void
     {
-        $this->post('/registrieren', [
+        parent::setUp();
+        User::factory()->admin()->create(['email' => 'chef@example.com']);
+    }
+
+    private function register(array $overrides = []): TestResponse
+    {
+        return $this->post('/registrieren', [
             'name' => 'Kim', 'email' => 'kim@example.com',
             'password' => 'geheim-123', 'password_confirmation' => 'geheim-123',
-            'is_admin' => 1,
-        ])->assertRedirect('/kategorien');
+            'is_admin' => 1, 'approved_at' => '2020-01-01',
+            ...$overrides,
+        ]);
+    }
 
+    public function test_code_works_exactly_once_and_gives_no_admin_rights(): void
+    {
+        $code = Invitation::create(['code' => Invitation::generateCode()])->code;
+
+        $this->register(['code' => strtolower(str_replace('-', ' ', $code))])->assertRedirect('/kategorien');
+        $kim = User::firstWhere('email', 'kim@example.com');
+        $this->assertAuthenticatedAs($kim);
+        $this->assertFalse($kim->is_admin);
+        $this->assertTrue($kim->isApproved());
+        $this->post('/abmelden');
+
+        $this->register(['email' => 'zwei@example.com', 'code' => $code])->assertSessionHasErrors('code');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'zwei@example.com']);
+    }
+
+    public function test_without_code_user_waits_for_approval(): void
+    {
+        $this->register()->assertRedirect('/anmelden');
+        $this->assertGuest();
+        $login = ['email' => 'kim@example.com', 'password' => 'geheim-123'];
+
+        $this->post('/anmelden', $login)->assertSessionHasErrors(['email' => 'Dein Konto wartet noch auf die Freigabe durch einen Admin.']);
+        // Ohne richtiges Passwort wird der Status nicht verraten
+        $this->post('/anmelden', ['password' => 'falsch'] + $login)->assertSessionHasErrors(['email' => 'E-Mail-Adresse oder Passwort stimmt nicht.']);
+        $this->assertGuest();
+
+        User::firstWhere('email', 'kim@example.com')->forceFill(['approved_at' => now()])->save();
+        $this->post('/anmelden', $login)->assertRedirect('/kategorien');
         $this->assertAuthenticated();
-        $this->assertFalse(User::sole()->is_admin);
+    }
+
+    public function test_setup_runs_only_while_there_is_no_admin(): void
+    {
+        $account = ['name' => 'Chef', 'email' => 'neu@example.com', 'password' => 'geheim-123', 'password_confirmation' => 'geheim-123'];
+        $this->get('/einrichtung')->assertNotFound();
+        $this->post('/einrichtung', $account)->assertNotFound();
+
+        User::query()->delete();
+        $this->get('/')->assertRedirect('/einrichtung');
+        $this->get('/registrieren')->assertRedirect('/einrichtung');
+        $this->get('/einrichtung')->assertOk();
+        $this->post('/einrichtung', $account)->assertRedirect('/admin');
+        $this->get('/admin')->assertOk();
+        $this->assertTrue(User::sole()->is_admin);
+
+        $this->post('/abmelden');
+        $this->get('/einrichtung')->assertNotFound();
+        $this->get('/')->assertOk();
     }
 
     public function test_login_and_logout(): void

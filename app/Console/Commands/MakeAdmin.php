@@ -21,7 +21,7 @@ class MakeAdmin extends Command
             return self::FAILURE;
         }
 
-        $user->forceFill(['is_admin' => true])->save();
+        $user->forceFill(['is_admin' => true, 'approved_at' => $user->approved_at ?? now()])->save();
         $this->info("{$user->name} ist jetzt Admin.");
 
         return self::SUCCESS;

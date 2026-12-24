@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -36,11 +38,20 @@ class AuthController extends Controller
             ]);
         }
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        $pending = false;
+        $loggedIn = Auth::attemptWhen($credentials, function (User $user) use (&$pending) {
+            $pending = ! $user->isApproved();
+
+            return ! $pending;
+        }, $request->boolean('remember'));
+
+        if (! $loggedIn) {
             RateLimiter::hit($key);
 
             throw ValidationException::withMessages([
-                'email' => 'E-Mail-Adresse oder Passwort stimmt nicht.',
+                'email' => $pending
+                    ? 'Dein Konto wartet noch auf die Freigabe durch einen Admin.'
+                    : 'E-Mail-Adresse oder Passwort stimmt nicht.',
             ]);
         }
 
@@ -55,18 +66,50 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
+    /** Mit gültigem Einmal-Code ist das Konto sofort aktiv, ohne Code kommt es auf die Freigabeliste. */
     public function register(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            ...self::accountRules(),
+            'code' => ['nullable', 'string', 'max:50'],
         ]);
+        $code = $data['code'] ?? null;
 
-        Auth::login(User::create($data));
+        $user = DB::transaction(function () use ($data, $code) {
+            $user = User::create($data);
+
+            if ($code !== null) {
+                if (! Invitation::redeem($code, $user)) {
+                    // Die Ausnahme macht auch das Anlegen des Kontos rückgängig
+                    throw ValidationException::withMessages([
+                        'code' => 'Diesen Code gibt es nicht oder er wurde schon benutzt.',
+                    ]);
+                }
+                $user->forceFill(['approved_at' => now()])->save();
+            }
+
+            return $user;
+        });
+
+        if (! $user->isApproved()) {
+            return redirect()->route('login')
+                ->with('status', 'Danke! Du stehst auf der Freigabeliste. Sobald ein Admin dich freigibt, kannst du dich anmelden.');
+        }
+
+        Auth::login($user);
         $request->session()->regenerate();
 
         return redirect()->route('categories.index');
+    }
+
+    /** @return array<string, mixed> */
+    public static function accountRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ];
     }
 
     public function logout(Request $request): RedirectResponse

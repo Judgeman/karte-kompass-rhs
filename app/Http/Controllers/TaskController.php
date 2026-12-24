@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Enums\TaskType;
 use App\Models\Task;
+use App\Models\User;
 use App\Support\AnswerChecker;
+use App\Support\CheckResult;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,14 +18,18 @@ class TaskController extends Controller
     {
         $this->ensureVisible($request, $task);
 
-        $solution = $task->solutions()->whereBelongsTo($request->user())->first();
-
+        $user = $request->user();
         $next = $task->category->publishedTasks()
             ->whereKeyNot($task->id)
-            ->whereDoesntHave('solutions', fn ($query) => $query->whereBelongsTo($request->user()))
+            ->whereDoesntHave('solutions', fn ($query) => $query->whereBelongsTo($user))
             ->first();
 
-        return view('tasks.show', compact('task', 'solution', 'next'));
+        return view('tasks.show', [
+            'task' => $task,
+            'solution' => $task->solutions()->whereBelongsTo($user)->first(),
+            'available' => $task->availablePoints($user),
+            'next' => $next,
+        ]);
     }
 
     public function answer(Request $request, Task $task): RedirectResponse
@@ -33,33 +39,63 @@ class TaskController extends Controller
         $messages = $task->type === TaskType::MapPoint
             ? ['required' => 'Setze zuerst einen Punkt auf der Karte.']
             : [];
-        $answer = $request->validate(AnswerChecker::rules($task->type), $messages);
+        $answer = $request->validate(AnswerChecker::rules($task), $messages);
         $result = AnswerChecker::check($task, $answer);
 
-        $earned = DB::transaction(function () use ($request, $task, $answer, $result) {
-            $user = $request->user();
+        $message = DB::transaction(function () use ($request, $task, $answer, $result) {
+            // Zeile sperren, damit ein Doppelklick nicht zweimal gewertet wird
+            $user = User::whereKey($request->user()->id)->lockForUpdate()->first();
+
+            return $this->record($user, $task, $answer, $result);
+        });
+
+        return redirect()->route('tasks.show', $task)
+            ->withInput($answer)
+            ->with('result', ['correct' => $result->correct, 'message' => $message]);
+    }
+
+    /**
+     * Speichert den Versuch, schreibt Punkte gut und liefert die Rückmeldung.
+     *
+     * @param  array<string, mixed>  $answer
+     */
+    private function record(User $user, Task $task, array $answer, CheckResult $result): string
+    {
+        $alreadySolved = $task->solutions()->whereBelongsTo($user)->exists();
+        $before = $task->availablePoints($user);
+        $repeated = ! $result->correct && $task->attempts()->whereBelongsTo($user)->get()
+            ->contains(fn ($attempt) => $attempt->answer == $answer);
+
+        if (! $repeated) {
             $user->attempts()->create([
                 'task_id' => $task->id,
                 'answer' => $answer,
                 'is_correct' => $result->correct,
             ]);
+        }
 
-            if (! $result->correct) {
-                return 0;
+        if ($result->correct) {
+            if ($alreadySolved) {
+                return 'Die Aufgabe hattest du schon gelöst, die Punkte zählen nur einmal.';
             }
+            $user->solutions()->create(['task_id' => $task->id, 'points' => $before]);
 
-            $solution = $user->solutions()->firstOrCreate(['task_id' => $task->id], ['points' => $task->points]);
+            return $before > 0
+                ? "Du bekommst {$before} Punkte."
+                : 'Punkte gibt es nach so vielen Fehlversuchen keine mehr, gelöst ist die Aufgabe trotzdem.';
+        }
 
-            return $solution->wasRecentlyCreated ? $solution->points : 0;
-        });
+        if ($alreadySolved) {
+            return trim($result->feedback.' Deine Punkte behältst du.');
+        }
+        if ($repeated) {
+            return trim($result->feedback.' Diese Antwort hattest du schon, sie kostet keine weiteren Punkte.');
+        }
 
-        return redirect()->route('tasks.show', $task)
-            ->withInput($answer)
-            ->with('result', [
-                'correct' => $result->correct,
-                'feedback' => $result->feedback,
-                'earned' => $earned,
-            ]);
+        $after = $task->availablePoints($user);
+        $cost = $before - $after;
+
+        return trim($result->feedback.' '.($cost > 0 ? "Das kostet {$cost} Punkte, möglich sind noch {$after}." : 'Versuch es noch einmal.'));
     }
 
     private function ensureVisible(Request $request, Task $task): void

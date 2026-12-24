@@ -4,8 +4,16 @@
         <p class="actions">
             <a class="button" href="{{ route('admin.tasks.create') }}">Neue Aufgabe</a>
             <a class="button secondary" href="{{ route('admin.categories.create') }}">Neue Kategorie</a>
+            <a class="button secondary" href="{{ route('admin.users.index') }}">Benutzer</a>
         </p>
     </div>
+
+    @if ($pendingCount > 0)
+        <p class="notice">
+            {{ $pendingCount === 1 ? 'Eine Person wartet' : "$pendingCount Personen warten" }} auf Freigabe.
+            <a href="{{ route('admin.users.index') }}">Zur Freigabeliste</a>
+        </p>
+    @endif
 
     @forelse ($categories as $category)
         <section class="card">

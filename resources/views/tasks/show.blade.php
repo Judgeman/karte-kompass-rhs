@@ -2,6 +2,12 @@
     use App\Enums\TaskType;
     $type = $task->type;
     $result = session('result');
+    $pointsText = match (true) {
+        $solution !== null => "gelöst mit {$solution->points} von {$task->points} Punkten",
+        $available < $task->points => "noch {$available} von {$task->points} Punkten möglich",
+        $task->penalty > 0 => "{$task->points} Punkte, jeder Fehlversuch kostet {$task->penalty}",
+        default => "{$task->points} Punkte",
+    };
 @endphp
 <x-layout :title="$task->title" :map="$type->usesMap()">
     <p class="back"><a href="{{ route('categories.show', $task->category) }}">{{ $task->category->name }}</a></p>
@@ -10,17 +16,12 @@
     @endunless
 
     <h1>{{ $task->title }}</h1>
-    <p class="help">{{ $type->label() }}, {{ $task->points }} Punkte @if ($solution) (schon gelöst) @endif</p>
+    <p class="help">{{ $type->label() }}, {{ $pointsText }}</p>
     <p class="task-text">{!! nl2br(e($task->description)) !!}</p>
 
     @if ($result)
         <div @class(['notice', 'good' => $result['correct'], 'bad' => ! $result['correct']]) role="status">
-            @if ($result['correct'])
-                <strong>Richtig!</strong>
-                {{ $result['earned'] ? "Du bekommst {$result['earned']} Punkte." : 'Die Punkte für diese Aufgabe hast du schon.' }}
-            @else
-                <strong>Noch nicht richtig.</strong> {{ $result['feedback'] ?: 'Versuch es noch einmal.' }}
-            @endif
+            <strong>{{ $result['correct'] ? 'Richtig!' : 'Noch nicht richtig.' }}</strong> {{ $result['message'] }}
         </div>
     @endif
 
@@ -63,6 +64,9 @@
             @elseif ($type === TaskType::Number)
                 <x-field name="value" type="number" step="any" required
                     :label="'Deine Antwort'.(($task->config['unit'] ?? null) ? ' in '.$task->config['unit'] : '')" />
+            @elseif ($type === TaskType::Coordinates && $task->grid() === 'utmref')
+                <x-field name="utmref" label="UTMREF-Koordinate" placeholder="32U ME 1234 5678" maxlength="50" autocomplete="off" required
+                    help="Zonenfeld, Planquadrat, dann Ost- und Nordwert mit gleich vielen Ziffern. Das Zonenfeld darfst du weglassen." />
             @elseif ($type === TaskType::Coordinates)
                 <x-field name="lat" label="Breite (N/S)" placeholder="N 51° 18,765'" maxlength="50" autocomplete="off" required />
                 <x-field name="lng" label="Länge (E/O/W)" placeholder="E 9° 28,782'" maxlength="50" autocomplete="off" required />

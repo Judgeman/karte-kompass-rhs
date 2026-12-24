@@ -92,73 +92,222 @@
 
     /* ---------- Karte ---------- */
 
-    function createMap(element) {
+    /** gridMode: 'utmref' oder 'geo' */
+    function createMap(element, gridMode) {
         const tiles = JSON.parse(document.body.dataset.tiles);
         const map = L.map(element, { maxZoom: tiles.max_zoom, scrollWheelZoom: true });
         map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
         L.tileLayer(tiles.tile_url, { attribution: tiles.attribution, maxZoom: tiles.max_zoom }).addTo(map);
         L.control.scale({ imperial: false }).addTo(map);
+        map.gridMode = gridMode;
         addGrid(map);
         return map;
     }
 
+    /** Zeichnet das Koordinatengitter bei jeder Kartenbewegung neu. */
+    function addGrid(map) {
+        const layer = L.layerGroup().addTo(map);
+        const info = L.control({ position: 'topright' });
+        info.onAdd = () => L.DomUtil.create('div', 'grid-info');
+        info.addTo(map);
+
+        map.redrawGrid = () => {
+            layer.clearLayers();
+            info.getContainer().hidden = true;
+            const size = map.getSize();
+            if (!size.x || !size.y) return;
+            const bounds = map.getBounds();
+            const view = {
+                south: bounds.getSouth(), north: bounds.getNorth(), west: bounds.getWest(), east: bounds.getEast(), size,
+            };
+            const showInfo = (text) => {
+                info.getContainer().hidden = false;
+                info.getContainer().textContent = text;
+            };
+            (map.gridMode === 'utmref' ? drawUtmrefGrid : drawDegreeGrid)(map, layer, view, showInfo);
+        };
+        map.on('moveend resize', map.redrawGrid);
+        map.whenReady(map.redrawGrid);
+    }
+
+    function gridLine(layer, points, strong = false) {
+        L.polyline(points, {
+            color: strong ? '#143f5a' : '#1f658f', weight: strong ? 2.5 : 1, opacity: 0.7, interactive: false,
+        }).addTo(layer);
+    }
+
+    /** Beschriftung an einer Pixelposition der Karte. */
+    function gridLabel(map, layer, text, x, y, className = '') {
+        L.marker(map.containerPointToLatLng([x, y]), {
+            interactive: false,
+            keyboard: false,
+            icon: L.divIcon({ className: `grid-label ${className}`, html: `<span>${text}</span>`, iconSize: [0, 0] }),
+        }).addTo(layer);
+    }
+
+    const LEFT = 'at-left';
+    const TOP = 'at-top';
+    /** Hält Beschriftungen von Zoomknöpfen, Maßstab und Planquadrat-Anzeige fern. */
+    const labelFits = (size, axis, value) =>
+        axis === 'x' ? value > 70 && value < size.x - 95 : value > 85 && value < size.y - 45;
+
     function formatDegrees(minutes, positive, negative, decimals) {
-        const abs = Math.abs(minutes);
         // Erst runden, damit nie 60,0' entsteht
-        const total = Number(abs.toFixed(decimals));
+        const total = Number(Math.abs(minutes).toFixed(decimals));
         const deg = Math.floor(total / 60);
         const min = (total - deg * 60).toFixed(decimals).replace('.', ',');
         return `${minutes < 0 ? negative : positive} ${deg}°${total % 60 === 0 && decimals === 0 ? '' : ` ${min}'`}`;
     }
 
-    /** Koordinatengitter in Grad und Minuten, dessen Weite sich dem Zoom anpasst. */
-    function addGrid(map) {
+    /** Gitter in Grad und Minuten, dessen Weite sich dem Zoom anpasst */
+    function drawDegreeGrid(map, layer, view) {
         const steps = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800];
-        const layer = L.layerGroup().addTo(map);
-        const style = { color: '#1f658f', weight: 1, opacity: 0.65, interactive: false };
-
         const stepFor = (pixelsPerMinute, minPixels) =>
             steps.find((step) => step * pixelsPerMinute >= minPixels) ?? steps[steps.length - 1];
         const decimalsFor = (step) => (step < 0.1 ? 2 : step < 1 ? 1 : 0);
-        const label = (text, position, anchor) => L.marker(position, {
-            interactive: false,
-            keyboard: false,
-            icon: L.divIcon({ className: 'grid-label', html: text, iconSize: null, iconAnchor: anchor }),
-        }).addTo(layer);
+        const south = Math.max(view.south, -85);
+        const north = Math.min(view.north, 85);
 
-        function draw() {
-            layer.clearLayers();
-            const size = map.getSize();
-            if (!size.x || !size.y) return;
-            const bounds = map.getBounds();
-            const south = Math.max(bounds.getSouth(), -85);
-            const north = Math.min(bounds.getNorth(), 85);
-            const west = bounds.getWest();
-            const east = bounds.getEast();
+        const latStep = stepFor(view.size.y / ((north - south) * 60), 70);
+        for (let i = Math.ceil((south * 60) / latStep); i * latStep <= north * 60; i++) {
+            const lat = (i * latStep) / 60;
+            gridLine(layer, [[lat, view.west], [lat, view.east]]);
+            const { y } = map.latLngToContainerPoint([lat, view.west]);
+            if (labelFits(view.size, 'y', y)) {
+                gridLabel(map, layer, formatDegrees(i * latStep, 'N', 'S', decimalsFor(latStep)), 4, y, LEFT);
+            }
+        }
+        const lngStep = stepFor(view.size.x / ((view.east - view.west) * 60), 95);
+        for (let i = Math.ceil((view.west * 60) / lngStep); i * lngStep <= view.east * 60; i++) {
+            const lng = (i * lngStep) / 60;
+            gridLine(layer, [[south, lng], [north, lng]]);
+            const { x } = map.latLngToContainerPoint([south, lng]);
+            if (labelFits(view.size, 'x', x)) {
+                gridLabel(map, layer, formatDegrees(i * lngStep, 'E', 'W', decimalsFor(lngStep)), x, 6, TOP);
+            }
+        }
+    }
 
-            const latStep = stepFor(size.y / ((north - south) * 60), 70);
-            for (let i = Math.ceil((south * 60) / latStep); i * latStep <= north * 60; i++) {
-                const lat = (i * latStep) / 60;
-                L.polyline([[lat, west], [lat, east]], style).addTo(layer);
-                const y = map.latLngToContainerPoint([lat, west]).y;
-                if (y < size.y - 60 && y > 90) {
-                    label(formatDegrees(i * latStep, 'N', 'S', decimalsFor(latStep)), map.containerPointToLatLng([4, y]), [0, 9]);
+    /**
+     * UTM-Gitter mit den Ziffern, wie sie in der UTMREF-Koordinate stehen. Die Linien sind leicht
+     * geneigt, weil die Karte nach geografisch Nord ausgerichtet ist und das Gitter nach Gitternord.
+     */
+    function drawUtmrefGrid(map, layer, view, showInfo) {
+        const south = Math.max(view.south, -80);
+        const north = Math.min(view.north, 84);
+        const centerLat = (south + north) / 2;
+        const metersPerPixel = (map.distance([centerLat, view.west], [centerLat, view.east])) / view.size.x;
+        const step = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000]
+            .find((candidate) => candidate / metersPerPixel >= 45);
+        if (!step || south >= north || view.east - view.west > 90) {
+            showInfo('Für das UTMREF-Gitter näher heranzoomen');
+            return;
+        }
+        const digitCount = 5 - Math.floor(Math.log10(step));
+        const squares = [];
+
+        for (let zone = Utmref.zone(view.west); zone <= Utmref.zone(view.east); zone++) {
+            const west = Math.max(view.west, zone * 6 - 186);
+            const east = Math.min(view.east, zone * 6 - 180);
+            if (west >= east) continue;
+            if (west > view.west) gridLine(layer, [[south, west], [north, west]], true);
+
+            // Umgebendes UTM-Rechteck des sichtbaren Zonenteils
+            const eastings = [];
+            const northings = [];
+            for (let i = 0; i <= 4; i++) {
+                for (let j = 0; j <= 4; j++) {
+                    const [e, n] = Utmref.toUtm(south + ((north - south) * i) / 4, west + ((east - west) * j) / 4, zone);
+                    eastings.push(e);
+                    northings.push(n);
                 }
             }
+            const [e0, e1] = [Math.min(...eastings), Math.max(...eastings)];
+            const [n0, n1] = [Math.min(...northings), Math.max(...northings)];
 
-            const lngStep = stepFor(size.x / ((east - west) * 60), 95);
-            for (let i = Math.ceil((west * 60) / lngStep); i * lngStep <= east * 60; i++) {
-                const lng = (i * lngStep) / 60;
-                L.polyline([[south, lng], [north, lng]], style).addTo(layer);
-                const x = map.latLngToContainerPoint([south, lng]).x;
-                if (x > 85 && x < size.x - 40) {
-                    label(formatDegrees(i * lngStep, 'E', 'W', decimalsFor(lngStep)), map.containerPointToLatLng([x, 6]), [30, 0]);
+            const line = (pointAt, value, axis) => {
+                const points = clipToZone(Array.from({ length: 13 }, (_, i) => pointAt(i / 12)), west, east);
+                if (points.length < 2) return;
+                const strong = step < 100000 && value % 100000 === 0;
+                gridLine(layer, points, strong);
+                if (step === 100000) return;
+                const pixels = points.map((point) => map.latLngToContainerPoint(point));
+                const text = Utmref.digits(value, digitCount);
+                if (axis === 'x') {
+                    const x = crossing(pixels, 'y', 'x', 15);
+                    if (x !== null && labelFits(view.size, 'x', x)) gridLabel(map, layer, text, x, 6, TOP);
+                } else {
+                    const y = crossing(pixels, 'x', 'y', 15);
+                    if (y !== null && labelFits(view.size, 'y', y)) gridLabel(map, layer, text, 4, y, LEFT);
+                }
+            };
+            for (let e = Math.ceil(e0 / step) * step; e <= e1; e += step) {
+                line((t) => Utmref.fromUtm(e, n0 + (n1 - n0) * t, zone), e, 'x');
+            }
+            for (let n = Math.ceil(n0 / step) * step; n <= n1; n += step) {
+                line((t) => Utmref.fromUtm(e0 + (e1 - e0) * t, n, zone), n, 'y');
+            }
+
+            // Sichtbare 100-km-Quadrate mit der Mitte ihres sichtbaren Teils
+            for (let e = Math.floor(e0 / 100000) * 100000; e < e1; e += 100000) {
+                for (let n = Math.floor(n0 / 100000) * 100000; n < n1; n += 100000) {
+                    const [left, right] = [Math.max(e, e0), Math.min(e + 100000, e1)];
+                    const [lat, lng] = Utmref.fromUtm(
+                        (left + right) / 2, (Math.max(n, n0) + Math.min(n + 100000, n1)) / 2, zone,
+                    );
+                    if (lat < south || lat > north || lng < west || lng > east) continue;
+                    squares.push({ lat, lng, width: right - left, name: `${Utmref.gridZone(lat, lng)} ${Utmref.square(e + 1, n + 1, zone)}` });
                 }
             }
         }
 
-        map.on('moveend resize', draw);
-        map.whenReady(draw);
+        if (squares.length === 1) {
+            showInfo(squares[0].name);
+        } else {
+            // Schmale Reststücke an den Zonengrenzen bleiben ohne Namen, sonst überdecken sich die Schilder
+            const placed = [];
+            squares.sort((a, b) => b.width - a.width).forEach(({ lat, lng, name }) => {
+                const { x, y } = map.latLngToContainerPoint([lat, lng]);
+                const free = placed.every((other) => Math.abs(other.x - x) > 62 || Math.abs(other.y - y) > 22);
+                if (!free || x < 75 || x > view.size.x - 35 || y < 20 || y > view.size.y - 45) return;
+                placed.push({ x, y });
+                gridLabel(map, layer, name, x, y, 'square');
+            });
+        }
+    }
+
+    /** Schneidet einen Linienzug auf den Längenbereich einer Zone zu. */
+    function clipToZone(points, west, east) {
+        const inside = ([, lng]) => lng >= west - 1e-9 && lng <= east + 1e-9;
+        const cut = (a, b) => {
+            const edge = (inside(a) ? b : a)[1] < west ? west : east;
+            const t = (edge - a[1]) / (b[1] - a[1]);
+            return [a[0] + (b[0] - a[0]) * t, edge];
+        };
+        const result = [];
+        points.forEach((point, i) => {
+            const previous = points[i - 1];
+            if (previous && inside(previous) !== inside(point)) result.push(cut(previous, point));
+            else if (previous && !inside(point) && (previous[1] - west) * (point[1] - east) < 0 && (previous[1] < west) !== (point[1] < west)) {
+                result.push(...[west, east].map((edge) => {
+                    const t = (edge - previous[1]) / (point[1] - previous[1]);
+                    return [previous[0] + (point[0] - previous[0]) * t, edge];
+                }));
+            }
+            if (inside(point)) result.push(point);
+        });
+        return result;
+    }
+
+    /** Wert auf der Achse `other`, an dem der Linienzug auf der Achse `along` die Marke `at` kreuzt */
+    function crossing(pixels, along, other, at) {
+        for (let i = 1; i < pixels.length; i++) {
+            const [a, b] = [pixels[i - 1], pixels[i]];
+            if ((a[along] - at) * (b[along] - at) <= 0 && a[along] !== b[along]) {
+                return a[other] + ((b[other] - a[other]) * (at - a[along])) / (b[along] - a[along]);
+            }
+        }
+        return null;
     }
 
     /** Fadenkreuz-Markierung; die Mitte des Kreises ist der genaue Punkt. */
@@ -180,7 +329,7 @@
 
     function setupTaskMap(element) {
         const data = JSON.parse(element.dataset.map);
-        const map = createMap(element);
+        const map = createMap(element, data.grid);
 
         if (element.dataset.taskMap === 'bearing') {
             const dialSize = map.getSize().x < 500 ? 220 : 240;
@@ -236,16 +385,25 @@
     function setupAdminMap(element) {
         const fieldset = element.closest('fieldset');
         const input = (key) => fieldset.querySelector(`[name="config[${key}]"]`);
-        const map = createMap(element);
+        const grid = fieldset.querySelector('[name="config[grid]"]');
+        const map = createMap(element, grid.value);
+        grid.addEventListener('change', () => {
+            map.gridMode = grid.value;
+            map.redrawGrid();
+        });
         const isBearing = element.dataset.adminMap === 'bearing';
         const points = (isBearing
             ? [['from_lat', 'from_lng', 'Standort'], ['to_lat', 'to_lng', 'Ziel']]
             : [['lat', 'lng', 'Gesuchter Punkt']]
-        ).map(([latKey, lngKey, text]) => ({ lat: input(latKey), lng: input(lngKey), text, marker: null }));
+        ).map(([latKey, lngKey, text]) => ({ lat: input(latKey), lng: input(lngKey), text, marker: null,
+            utmref: fieldset.querySelector(`[data-utmref="${latKey} ${lngKey}"]`),
+        }));
 
         const show = (point) => {
             const position = [point.lat.valueAsNumber, point.lng.valueAsNumber];
             if (position.some(Number.isNaN)) return;
+            point.utmref.value = Utmref.format(...position);
+            point.utmref.setCustomValidity('');
             if (point.marker) {
                 point.marker.setLatLng(position);
                 return;
@@ -272,13 +430,34 @@
             });
         }
 
+        const focusPoints = (position) => {
+            const markers = points.filter((point) => point.marker).map((point) => point.marker.getLatLng());
+            if (isBearing && markers.length === 2) {
+                map.fitBounds(markers, { padding: [60, 60] });
+            } else if (map.getZoom() < 13) {
+                map.setView(position, 13, { animate: false });
+                // Aus der Mitte rücken, sonst verriete der Startausschnitt die Lösung
+                if (!isBearing) map.panBy([110, 70], { animate: false });
+            } else {
+                map.panInside(position, { padding: [60, 60] });
+            }
+        };
+
         points.forEach((point) => {
             show(point);
             [point.lat, point.lng].forEach((field) => field.addEventListener('change', () => show(point)));
+            point.utmref.addEventListener('change', () => {
+                const position = point.utmref.value.trim() ? Utmref.parse(point.utmref.value) : null;
+                if (position) {
+                    write(point, L.latLng(position));
+                    focusPoints(position);
+                } else {
+                    point.utmref.setCustomValidity(point.utmref.value.trim() ? 'Bitte vollständig angeben, zum Beispiel 32U ME 12345 67890' : '');
+                    point.utmref.reportValidity();
+                }
+            });
         });
-        if (isBearing && points.every((point) => point.marker)) {
-            map.fitBounds(points.map((point) => point.marker.getLatLng()), { padding: [60, 60] });
-        }
+        if (isBearing && points.every((point) => point.marker)) focusPoints();
 
         map.on('click', (event) => {
             const free = points.find((point) => !point.marker);
@@ -318,6 +497,18 @@
     });
     document.querySelectorAll('[data-task-map]').forEach(setupTaskMap);
     document.querySelectorAll('[data-task-form]').forEach(setupTaskForm);
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(button.dataset.copy);
+                button.textContent = 'Kopiert';
+                setTimeout(() => { button.textContent = 'Link kopieren'; }, 2000);
+            } catch {
+                // Ohne HTTPS gibt der Browser die Zwischenablage nicht frei
+                window.prompt('Link zum Kopieren:', button.dataset.copy);
+            }
+        });
+    });
     document.querySelectorAll('[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (event) => {
             if (!window.confirm(form.dataset.confirm)) event.preventDefault();

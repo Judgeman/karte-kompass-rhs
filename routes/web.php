@@ -3,11 +3,16 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\SetupController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureInstalled;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', EnsureInstalled::class])->group(function () {
+    Route::get('/einrichtung', [SetupController::class, 'show'])->name('setup');
+    Route::post('/einrichtung', [SetupController::class, 'store'])->middleware('throttle:10,1');
+
     Route::view('/', 'welcome')->name('welcome');
     Route::get('/anmelden', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/anmelden', [AuthController::class, 'login'])->middleware('throttle:20,1');
@@ -25,6 +30,12 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
+        Route::get('/benutzer', [Admin\UserController::class, 'index'])->name('users.index');
+        Route::post('/benutzer/{user}/freigabe', [Admin\UserController::class, 'approve'])->name('users.approve');
+        Route::delete('/benutzer/{user}', [Admin\UserController::class, 'reject'])->name('users.reject');
+        Route::post('/codes', [Admin\UserController::class, 'storeInvitations'])->name('invitations.store');
+        Route::delete('/codes/{invitation}', [Admin\UserController::class, 'destroyInvitation'])->name('invitations.destroy');
+
         Route::resource('kategorien', Admin\CategoryController::class)
             ->parameters(['kategorien' => 'category'])->names('categories')->except(['index', 'show']);
         Route::resource('aufgaben', Admin\TaskController::class)

@@ -20,6 +20,7 @@ class TaskRequest extends FormRequest
             'explanation' => ['nullable', 'string', 'max:10000'],
             'type' => ['required', Rule::enum(TaskType::class)],
             'points' => ['required', 'integer', 'min:1', 'max:1000'],
+            'penalty' => ['required', 'integer', 'min:0', 'lte:points'],
             'position' => ['required', 'integer', 'min:0', 'max:10000'],
             'config' => ['required', 'array'],
             ...$this->configRules(),
@@ -31,6 +32,7 @@ class TaskRequest extends FormRequest
     {
         $lat = ['required', 'numeric', 'between:-85,85'];
         $lng = ['required', 'numeric', 'between:-180,180'];
+        $grid = ['required', Rule::in(['utmref', 'geo'])];
 
         return match (TaskType::tryFrom($this->string('type')->toString())) {
             TaskType::Choice => [
@@ -44,6 +46,7 @@ class TaskRequest extends FormRequest
                 'config.unit' => ['nullable', 'string', 'max:20'],
             ],
             TaskType::Coordinates, TaskType::MapPoint => [
+                'config.grid' => $grid,
                 'config.lat' => $lat,
                 'config.lng' => $lng,
                 'config.tolerance' => ['required', 'numeric', 'min:1', 'max:1000000'],
@@ -52,6 +55,7 @@ class TaskRequest extends FormRequest
                 'config.view_zoom' => ['required', 'integer', 'between:1,20'],
             ],
             TaskType::Bearing => [
+                'config.grid' => $grid,
                 'config.from_lat' => $lat,
                 'config.from_lng' => $lng,
                 'config.to_lat' => $lat,

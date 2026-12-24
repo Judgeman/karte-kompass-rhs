@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -15,6 +16,9 @@ class DashboardController extends Controller
             ->orderBy('position')->orderBy('name')
             ->get();
 
-        return view('admin.dashboard', compact('categories'));
+        return view('admin.dashboard', [
+            'categories' => $categories,
+            'pendingCount' => User::whereNull('approved_at')->count(),
+        ]);
     }
 }

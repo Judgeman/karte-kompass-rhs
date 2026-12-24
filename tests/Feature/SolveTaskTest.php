@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\TaskType;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\Utmref;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -15,6 +16,8 @@ class SolveTaskTest extends TestCase
     use RefreshDatabase;
 
     private const POINT = ['lat' => 51.3, 'lng' => 9.4, 'tolerance' => 100, 'view_lat' => 51.31, 'view_lng' => 9.41, 'view_zoom' => 13];
+
+    private const UTMREF = ['grid' => 'utmref', 'lat' => 51.31619, 'lng' => 9.39339, 'tolerance' => 50, 'view_lat' => 51.31, 'view_lng' => 9.41, 'view_zoom' => 13];
 
     private const NORTH = ['from_lat' => 51, 'from_lng' => 9, 'to_lat' => 51.01, 'to_lng' => 9, 'tolerance' => 5];
 
@@ -52,6 +55,10 @@ class SolveTaskTest extends TestCase
             'Zahl außerhalb' => [TaskType::Number, $number, ['value' => '0.41'], false],
             'Koordinaten richtig' => [TaskType::Coordinates, self::POINT, ['lat' => "N 51° 18,0'", 'lng' => "E 9° 24,0'"], true],
             'Koordinaten falsch' => [TaskType::Coordinates, self::POINT, ['lat' => '51,3', 'lng' => '9,5'], false],
+            'UTMREF richtig' => [TaskType::Coordinates, self::UTMREF, ['utmref' => '32U NB 2741 8506'], true],
+            'UTMREF ohne Zonenfeld und Leerzeichen' => [TaskType::Coordinates, self::UTMREF, ['utmref' => 'nb27418506'], true],
+            'UTMREF grob, aber im richtigen Quadrat' => [TaskType::Coordinates, self::UTMREF, ['utmref' => 'NB 274 850'], true],
+            'UTMREF falsch' => [TaskType::Coordinates, self::UTMREF, ['utmref' => '32U NB 2841 8506'], false],
             'Punkt richtig' => [TaskType::MapPoint, self::POINT, ['lat' => 51.3005, 'lng' => 9.4], true],
             'Punkt falsch' => [TaskType::MapPoint, self::POINT, ['lat' => 51.302, 'lng' => 9.4], false],
             'Peilung über Nord hinweg' => [TaskType::Bearing, self::NORTH, ['value' => 356], true],
@@ -68,7 +75,47 @@ class SolveTaskTest extends TestCase
         $this->post("/aufgaben/{$task->id}", ['option' => 1]);
 
         $this->assertSame(10, $this->user->totalPoints());
-        $this->assertSame(0, session('result')['earned']);
+        $this->assertStringContainsString('nur einmal', session('result')['message']);
+    }
+
+    public function test_failed_attempts_reduce_the_points(): void
+    {
+        $task = Task::factory()->create(['penalty' => 4, 'config' => ['options' => ['A', 'B', 'C', 'D'], 'correct' => 3]]);
+        $answer = fn (int $option) => $this->post("/aufgaben/{$task->id}", ['option' => $option]);
+
+        $answer(0);
+        $this->assertStringContainsString('kostet 4 Punkte, möglich sind noch 6', session('result')['message']);
+        $answer(0);
+        $this->assertSame(6, $task->availablePoints($this->user), 'Dieselbe falsche Antwort kostet nur einmal');
+        $this->get("/aufgaben/{$task->id}")->assertSee('noch 6 von 10 Punkten möglich');
+        $answer(1);
+        $answer(3);
+        $this->assertSame(2, $this->user->totalPoints());
+
+        $answer(2);
+        $this->assertSame(2, $this->user->totalPoints(), 'Nach dem Lösen kostet nichts mehr');
+    }
+
+    public function test_points_never_become_negative(): void
+    {
+        $task = Task::factory()->create(['penalty' => 10, 'config' => ['options' => ['A', 'B', 'C'], 'correct' => 2]]);
+
+        foreach ([0, 1, 2] as $option) {
+            $this->post("/aufgaben/{$task->id}", ['option' => $option]);
+        }
+
+        $this->assertTrue(session('result')['correct']);
+        $this->assertSame(0, $this->user->totalPoints());
+    }
+
+    public function test_unreadable_or_coarse_utmref_is_rejected_without_penalty(): void
+    {
+        $task = Task::factory()->create(['type' => TaskType::Coordinates, 'config' => self::UTMREF]);
+
+        $this->post("/aufgaben/{$task->id}", ['utmref' => '32U NB 27 85'])
+            ->assertSessionHasErrors(['utmref' => 'Das ist zu ungenau. Gib je 3 Ziffern für Ost- und Nordwert an.']);
+        $this->post("/aufgaben/{$task->id}", ['utmref' => '32U NB 274 85'])->assertSessionHasErrors('utmref');
+        $this->assertDatabaseCount('attempts', 0);
     }
 
     public function test_unreadable_coordinates_do_not_count_as_attempt(): void
@@ -107,8 +154,8 @@ class SolveTaskTest extends TestCase
         $this->get('/kategorien')->assertOk()->assertSee('Koordinaten')->assertSee('0 von 2 gelöst');
 
         $solutions = [
-            ['lat' => "N 51° 18,97'", 'lng' => "E 9° 23,60'"],
-            ['lat' => 52 + 30.98 / 60, 'lng' => 13 + 22.66 / 60],
+            ['utmref' => '32U NB 274 850'],
+            array_intersect_key(Utmref::parse('33U UU 8991 1969', ''), ['lat' => 0, 'lng' => 0]),
             ['value' => 1500],
             ['option' => 1],
             ['value' => 275],

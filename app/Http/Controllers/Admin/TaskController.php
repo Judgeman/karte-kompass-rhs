@@ -24,6 +24,7 @@ class TaskController extends Controller
             'category_id' => $request->integer('kategorie') ?: null,
             'type' => TaskType::Choice,
             'points' => 10,
+            'penalty' => 3,
             'position' => 0,
             'config' => [],
         ]));
@@ -43,7 +44,14 @@ class TaskController extends Controller
 
     public function update(TaskRequest $request, Task $task): RedirectResponse
     {
-        $task->update($request->taskData());
+        $task->fill($request->taskData());
+        $solutionChanged = $task->getOriginal('type') !== $task->type || $task->getOriginal('config') != $task->config;
+        $task->save();
+
+        if ($solutionChanged) {
+            // Wer an der alten Lösung gescheitert ist, soll dafür keine Punkte verlieren
+            $task->attempts()->where('is_correct', false)->delete();
+        }
 
         return redirect()->route('admin.dashboard')->with('status', 'Aufgabe gespeichert.');
     }

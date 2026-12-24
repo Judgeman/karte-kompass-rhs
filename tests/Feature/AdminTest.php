@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Invitation;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,7 +22,7 @@ class AdminTest extends TestCase
     {
         return [
             'category_id' => Category::factory()->create()->id,
-            'title' => 'Neu', 'description' => 'Text', 'points' => 10, 'position' => 0, 'is_published' => 1,
+            'title' => 'Neu', 'description' => 'Text', 'points' => 10, 'penalty' => 3, 'position' => 0, 'is_published' => 1,
             'type' => 'choice',
             'config' => ['options' => ['A', '', 'C', '', '', ''], 'correct' => 2],
             ...$overrides,
@@ -38,6 +39,53 @@ class AdminTest extends TestCase
         $this->post('/admin/aufgaben', $this->taskInput())->assertForbidden();
         $this->delete("/admin/aufgaben/{$task->id}")->assertForbidden();
         $this->assertModelExists($task);
+        $this->get('/admin/benutzer')->assertForbidden();
+        $this->post('/admin/codes', ['count' => 1])->assertForbidden();
+        $pending = User::factory()->pending()->create();
+        $this->post("/admin/benutzer/{$pending->id}/freigabe")->assertForbidden();
+        $this->assertFalse($pending->fresh()->isApproved());
+    }
+
+    public function test_approve_and_reject_requests(): void
+    {
+        [$yes, $no] = User::factory()->pending()->count(2)->create();
+        $member = User::factory()->create();
+        $this->admin();
+
+        $this->get('/admin')->assertSee('2 Personen warten');
+        $this->get('/admin/benutzer')->assertOk()->assertSee($yes->email);
+        $this->post("/admin/benutzer/{$yes->id}/freigabe");
+        $this->assertTrue($yes->fresh()->isApproved());
+        $this->delete("/admin/benutzer/{$no->id}");
+        $this->assertModelMissing($no);
+        $this->delete("/admin/benutzer/{$member->id}")->assertNotFound();
+        $this->assertModelExists($member);
+    }
+
+    public function test_create_and_delete_codes(): void
+    {
+        $this->admin()->post('/admin/codes', ['count' => 3, 'note' => 'Lehrgang']);
+        $this->assertSame(3, Invitation::where('note', 'Lehrgang')->count());
+
+        $code = Invitation::first();
+        $this->get('/admin/benutzer')->assertSee($code->code);
+        $this->delete("/admin/codes/{$code->id}");
+        $this->assertModelMissing($code);
+    }
+
+    public function test_correcting_a_solution_forgives_failed_attempts(): void
+    {
+        $task = Task::factory()->create(['penalty' => 3]);
+        $user = User::factory()->create();
+        $this->actingAs($user)->post("/aufgaben/{$task->id}", ['option' => 0]);
+        $input = $this->taskInput(['config' => $task->config]);
+
+        $this->admin()->put("/admin/aufgaben/{$task->id}", ['title' => 'Umbenannt'] + $input)->assertSessionHasNoErrors();
+        $this->assertSame(7, $task->fresh()->availablePoints($user));
+
+        $input['config']['correct'] = 0;
+        $this->put("/admin/aufgaben/{$task->id}", $input)->assertSessionHasNoErrors();
+        $this->assertSame(10, $task->fresh()->availablePoints($user));
     }
 
     public function test_manage_categories(): void
@@ -84,7 +132,7 @@ class AdminTest extends TestCase
         $this->post('/admin/aufgaben', $this->taskInput(['type' => 'map_point']))->assertSessionHasErrors(['config.lat', 'config.lng']);
         $this->post('/admin/aufgaben', $this->taskInput(['type' => 'quatsch']))->assertSessionHasErrors('type');
         $this->post('/admin/aufgaben', $this->taskInput(['type' => 'bearing', 'config' => [
-            'from_lat' => 51, 'from_lng' => 9, 'to_lat' => 51, 'to_lng' => 9, 'tolerance' => 5,
+            'grid' => 'utmref', 'from_lat' => 51, 'from_lng' => 9, 'to_lat' => 51, 'to_lng' => 9, 'tolerance' => 5,
         ]]))->assertSessionHasErrors('config.to_lat');
         $this->assertDatabaseCount('tasks', 0);
     }

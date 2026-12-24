@@ -9,6 +9,7 @@
     @if ($map)
         <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
         <script defer src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
+        <script defer src="{{ asset('js/utmref.js') }}?v={{ filemtime(public_path('js/utmref.js')) }}"></script>
     @endif
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <script defer src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>

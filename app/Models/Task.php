@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'title', 'description', 'explanation', 'type', 'config', 'points', 'position', 'is_published'])]
+#[Fillable(['category_id', 'title', 'description', 'explanation', 'type', 'config', 'points', 'penalty', 'position', 'is_published'])]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
@@ -40,6 +40,20 @@ class Task extends Model
         return $this->hasMany(Solution::class);
     }
 
+    /** Koordinatengitter der Karte: "utmref" oder "geo" (Grad und Minuten) */
+    public function grid(): string
+    {
+        return $this->config['grid'] ?? 'geo';
+    }
+
+    /** Punkte, die der Benutzer nach Abzug seiner Fehlversuche noch bekommen kann */
+    public function availablePoints(User $user): int
+    {
+        $failed = $this->attempts()->whereBelongsTo($user)->where('is_correct', false)->count();
+
+        return max(0, $this->points - $failed * $this->penalty);
+    }
+
     /**
      * Kartendaten für den Browser. Enthält nie die gesuchte Position selbst,
      * außer sie ist als Markierung ohnehin Teil der Aufgabe.
@@ -48,7 +62,7 @@ class Task extends Model
      */
     public function mapData(): array
     {
-        return match ($this->type) {
+        return ['grid' => $this->grid()] + match ($this->type) {
             TaskType::Coordinates => [
                 'view' => $this->view(),
                 'marker' => [$this->config['lat'], $this->config['lng']],
