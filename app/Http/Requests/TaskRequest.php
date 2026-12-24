@@ -72,7 +72,12 @@ class TaskRequest extends FormRequest
                 'config.view_lat' => $lat,
                 'config.view_lng' => ['required', 'numeric'],
                 'config.view_zoom' => ['required', 'integer', 'between:1,20'],
-                ...($this->input('config.mode') === 'bearing' ? ['config.from_lat' => $lat, 'config.from_lng' => $lng] : []),
+                ...($this->input('config.mode') === 'bearing' ? [
+                    'config.from_lat' => $lat,
+                    'config.from_lng' => $lng,
+                    'config.declination' => ['required', 'numeric', 'between:-30,30'],
+                    'hint_cost' => ['required', 'integer', 'min:0', 'lte:points'],
+                ] : []),
             ],
             null => [],
         };
@@ -115,6 +120,7 @@ class TaskRequest extends FormRequest
     public function taskData(): array
     {
         $data = $this->validated();
+        $data['hint_cost'] ??= 0;
         $data['is_published'] = $this->boolean('is_published');
         $data['config'] = $data['type'] === TaskType::Choice->value
             ? $this->compactOptions($data['config'])

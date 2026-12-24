@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\TaskType;
 use App\Models\Category;
+use App\Models\Task;
 use Illuminate\Database\Seeder;
 
 /**
@@ -128,7 +129,7 @@ class DatabaseSeeder extends Seeder
                 'explanation' => 'Das Ziel ist die Weggabelung im Westen des Parks.',
                 'type' => TaskType::Field,
                 'config' => $this->field([50.99467, 9.73083], [50.99455, 9.73215], 25),
-                'points' => 30, 'penalty' => 5, 'is_published' => false,
+                'points' => 30, 'penalty' => 5, 'hint_cost' => 5, 'is_published' => false,
             ],
         ]);
     }
@@ -175,7 +176,7 @@ class DatabaseSeeder extends Seeder
             ...$this->point($target, $tolerance, [50.99480, 9.73200, 17]),
             'mode' => $from ? 'bearing' : 'coordinate',
             'show_map' => true,
-            ...($from ? ['from_lat' => $from[0], 'from_lng' => $from[1]] : []),
+            ...($from ? ['from_lat' => $from[0], 'from_lng' => $from[1], 'declination' => Task::DEFAULT_DECLINATION] : []),
         ];
     }
 

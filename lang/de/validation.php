@@ -54,6 +54,8 @@ return [
         'config.value' => 'Richtige Zahl',
         'config.tolerance' => 'Toleranz',
         'config.unit' => 'Einheit',
+        'hint_cost' => 'Preis der Lösungshilfe',
+        'config.declination' => 'Missweisung',
         'config.mode' => 'Vorgabe',
         'config.lat' => 'Breite',
         'config.lng' => 'Länge',

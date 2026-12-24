@@ -20,7 +20,7 @@ Benutzer bekommen entweder eine Zielkoordinate oder einen Ausgangspunkt mit Mars
 - Die Standortabfrage funktioniert nur über **HTTPS** (Vorgabe der Browser).
 - Gespeichert wird nur der Abstand zum Ziel, nicht der Standort.
 - Ist das GPS ungenauer als die erlaubte Abweichung (mindestens 25 m), zählt der Versuch nicht. Auch fehlender Empfang kostet keine Punkte.
-- Marschrichtungen beziehen sich auf geografisch Nord, die Missweisung müssen die Benutzer selbst berücksichtigen.
+- Marschrichtungen beziehen sich auf geografisch Nord. Die Missweisung zu berücksichtigen gehört zur Übung. Eine Lösungshilfe zeigt die umgerechnete Kompasszahl und kostet Punkte. Missweisung und Preis stehen in der Aufgabe. Den aktuellen Wert für andere Orte liefert der [Rechner der NOAA](https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml).
 - Wer es darauf anlegt, kann dem Browser einen falschen Standort vorgeben. Das lässt sich in einer Web-App nicht verhindern.
 
 Bei Kartenaufgaben wählt der Admin das Gitter: UTMREF (Standard) oder Grad und Minuten.

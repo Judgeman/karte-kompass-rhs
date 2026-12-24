@@ -5,6 +5,7 @@
 ### Aufgaben
 
 - Neuer Aufgabentyp „Ziel im Gelände finden“: mit Koordinate oder Marschrichtung zum Zielpunkt gehen, geprüft wird per GPS mit dem Smartphone
+- Lösungshilfe für die Missweisung bei Marschrichtungen im Gelände, sie kostet Punkte
 
 ### Für Admins
 

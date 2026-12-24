@@ -39,6 +39,11 @@ class User extends Authenticatable
         return $this->hasMany(Attempt::class);
     }
 
+    public function hintUses(): HasMany
+    {
+        return $this->hasMany(HintUse::class);
+    }
+
     public function solutions(): HasMany
     {
         return $this->hasMany(Solution::class);

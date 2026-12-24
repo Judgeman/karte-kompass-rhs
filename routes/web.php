@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/kategorien/{category}', [CategoryController::class, 'show'])->name('categories.show');
     Route::get('/aufgaben/{task}', [TaskController::class, 'show'])->name('tasks.show');
     Route::post('/aufgaben/{task}', [TaskController::class, 'answer'])->middleware('throttle:30,1')->name('tasks.answer');
+    Route::post('/aufgaben/{task}/hilfe', [TaskController::class, 'hint'])->name('tasks.hint');
 
     Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');

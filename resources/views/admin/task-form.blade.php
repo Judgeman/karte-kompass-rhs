@@ -170,13 +170,23 @@
             </div>
             <x-field name="config.tolerance" id="tolerance-field" label="Erlaubte Abweichung in Metern" type="number" min="10" max="1000" :value="$config['tolerance'] ?? 30" required
                 help="Smartphones messen im Freien auf etwa 5 bis 10 m genau, im Wald schlechter. Empfohlen sind mindestens 25 m, bei Marschrichtungen zusätzlich etwa ein Zehntel der Strecke." />
+            <fieldset data-mode="bearing">
+                <legend>Lösungshilfe für die Missweisung</legend>
+                <p class="help">Die Marschrichtung gilt für geografisch Nord, das Umrechnen für den Kompass ist Teil der Übung. Wer nicht weiterkommt, kann sich die fertige Kompasszahl zeigen lassen.
+                    Um Rotenburg beträgt die Missweisung Anfang 2027 rund 4,1°, etwa 0,1° mehr pro Jahr.</p>
+                <div class="columns">
+                    <x-field name="config.declination" label="Missweisung in Grad" type="number" step="0.1" min="-30" max="30" :value="$config['declination'] ?? \App\Models\Task::DEFAULT_DECLINATION" required
+                        help="Ost positiv, West negativ" />
+                    <x-field name="hint_cost" label="Preis in Punkten" type="number" min="0" max="1000" :value="$task->hint_cost ?? 3" required help="0 = kostenlos" />
+                </div>
+            </fieldset>
             @foreach (['view_lat' => 51.2, 'view_lng' => 10.3, 'view_zoom' => 6] as $key => $default)
                 <input type="hidden" name="config[{{ $key }}]" value="{{ old("config.$key", $config[$key] ?? $default) }}">
             @endforeach
             <label class="check"><input type="checkbox" name="config[show_map]" value="1" @checked($showMap)> Karte in der Aufgabe zeigen (dein Ausschnitt von oben). Ohne Haken brauchen die Benutzer eine eigene Karte.</label>
         </fieldset>
 
-        <p class="help">Änderst du den Typ oder die Lösung einer bestehenden Aufgabe, zählen frühere Fehlversuche nicht mehr.</p>
+        <p class="help">Änderst du den Typ oder die Lösung einer bestehenden Aufgabe, zählen frühere Fehlversuche und genutzte Lösungshilfen nicht mehr.</p>
         <label class="check"><input type="checkbox" name="is_published" value="1" @checked(old('_token') ? old('is_published') : $task->is_published)> Veröffentlicht (für alle Benutzer sichtbar)</label>
         <button class="button">Speichern</button>
     </form>

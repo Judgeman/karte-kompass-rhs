@@ -12,11 +12,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'title', 'description', 'explanation', 'type', 'config', 'points', 'penalty', 'position', 'is_published'])]
+#[Fillable(['category_id', 'title', 'description', 'explanation', 'type', 'config', 'points', 'penalty', 'hint_cost', 'position', 'is_published'])]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
     use HasFactory;
+
+    /** Missweisung bei Rotenburg an der Fulda Anfang 2027 nach WMM 2025, Ost ist positiv */
+    public const DEFAULT_DECLINATION = 4.1;
 
     protected function casts(): array
     {
@@ -35,6 +38,11 @@ class Task extends Model
     public function attempts(): HasMany
     {
         return $this->hasMany(Attempt::class);
+    }
+
+    public function hintUses(): HasMany
+    {
+        return $this->hasMany(HintUse::class);
     }
 
     public function solutions(): HasMany
@@ -57,6 +65,31 @@ class Task extends Model
     public function showsMap(): bool
     {
         return $this->type->usesMap() && ($this->type !== TaskType::Field || $this->config['show_map']);
+    }
+
+    /** Lösungshilfe: die Marschrichtung, umgerechnet für einen Kompass, der nach magnetisch Nord zeigt */
+    public function hint(): ?string
+    {
+        if (! $this->startsFromPoint()) {
+            return null;
+        }
+
+        $c = $this->config;
+        $declination = (float) ($c['declination'] ?? self::DEFAULT_DECLINATION);
+        $bearing = round(Geo::bearing($c['from_lat'], $c['from_lng'], $c['lat'], $c['lng']));
+        $compass = ((int) round($bearing - $declination) + 360) % 360;
+        $degrees = fn (float $value) => str_replace('.', ',', (string) round($value, 1)).'°';
+
+        if ($declination == 0) {
+            return "Hier gibt es keine Missweisung. Stell am Kompass {$compass}° ein.";
+        }
+
+        [$direction, $rule, $sign] = $declination > 0
+            ? ['Ost', 'Bei östlicher Missweisung ziehst du sie ab', '−']
+            : ['West', 'Bei westlicher Missweisung zählst du sie dazu', '+'];
+
+        return "Stell am Kompass {$compass}° ein. Die Missweisung beträgt hier {$degrees(abs($declination))} {$direction}. "
+            ."{$rule}: {$degrees($bearing % 360)} {$sign} {$degrees(abs($declination))}, gerundet {$compass}°.";
     }
 
     /**
@@ -85,12 +118,14 @@ class Task extends Model
         ];
     }
 
-    /** Punkte, die der Benutzer nach Abzug seiner Fehlversuche noch bekommen kann */
+    /** Punkte, die der Benutzer nach Abzug von Fehlversuchen und Lösungshilfe noch bekommen kann */
     public function availablePoints(User $user): int
     {
         $failed = $this->attempts()->whereBelongsTo($user)->where('is_correct', false)->count();
 
-        return max(0, $this->points - $failed * $this->penalty);
+        $hint = (int) $this->hintUses()->whereBelongsTo($user)->sum('points');
+
+        return max(0, $this->points - $failed * $this->penalty - $hint);
     }
 
     /**

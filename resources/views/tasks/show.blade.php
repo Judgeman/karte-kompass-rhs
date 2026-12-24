@@ -90,6 +90,9 @@
                 </dl>
                 @if ($task->startsFromPoint())
                     <p class="help">Die Marschrichtung bezieht sich auf geografisch Nord. Dein Kompass zeigt nach magnetisch Nord, denk an die Missweisung.</p>
+                    @if ($hintUsed || $solution)
+                        <p class="notice"><strong>Lösungshilfe:</strong> {{ $task->hint() }}</p>
+                    @endif
                 @endif
                 <p>Geh mit dem Smartphone zum Ziel und tippe erst dort auf den Knopf. Als richtig gilt ein Umkreis von {{ $task->config['tolerance'] }} m.</p>
                 <input type="hidden" name="lat">
@@ -106,4 +109,15 @@
             @endif
         </div>
     </form>
+
+    @if ($task->hint() !== null && ! $hintUsed && ! $solution)
+        @php $hintPrice = min($task->hint_cost, $available); @endphp
+        <form class="card" method="post" action="{{ route('tasks.hint', $task) }}" data-fresh-token
+            @if ($hintPrice > 0) data-confirm="Lösungshilfe für {{ $hintPrice }} Punkte zeigen? Möglich sind danach noch {{ $available - $hintPrice }} Punkte." @endif>
+            @csrf
+            <h2>Kommst du nicht weiter?</h2>
+            <p>Die Lösungshilfe rechnet dir die Missweisung in die Zahl für deinen Kompass um.</p>
+            <button class="button secondary">Lösungshilfe zeigen ({{ $hintPrice > 0 ? "kostet $hintPrice Punkte" : 'kostenlos' }})</button>
+        </form>
+    @endif
 </x-layout>

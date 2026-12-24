@@ -105,21 +105,85 @@ class FieldTaskTest extends TestCase
     {
         $input = fn (array $config) => [
             'category_id' => Category::factory()->create()->id, 'title' => 'Draußen', 'description' => 'Los', 'type' => 'field',
-            'points' => 10, 'penalty' => 3, 'position' => 0, 'config' => $config,
+            'points' => 10, 'penalty' => 3, 'hint_cost' => 5, 'position' => 0, 'config' => $config,
         ];
-        $config = ['show_map' => '1'] + self::CONFIG;
+        $config = ['show_map' => '1', 'declination' => 4.1] + self::CONFIG;
         $this->actingAs(User::factory()->admin()->create());
 
         $this->post('/admin/aufgaben', $input(['from_lat' => 51.0010] + $config))->assertSessionHasErrors('config.lat');
         $this->post('/admin/aufgaben', $input(array_diff_key($config, ['from_lat' => 0])))->assertSessionHasErrors('config.from_lat');
         $this->post('/admin/aufgaben', $input($config))->assertSessionHasNoErrors();
         $this->assertTrue(Task::sole()->showsMap());
+        $this->assertSame(5, Task::sole()->hint_cost);
 
         // Ohne Marschrichtung wird ein mitgeschickter Ausgangspunkt nicht gespeichert
         $this->put('/admin/aufgaben/'.Task::sole()->id, $input(array_diff_key(['mode' => 'coordinate'] + $config, ['show_map' => 0])))->assertSessionHasNoErrors();
         $this->assertArrayNotHasKey('from_lat', Task::sole()->config);
         $this->assertFalse(Task::sole()->showsMap());
         $this->get('/admin/aufgaben/'.Task::sole()->id.'/edit')->assertOk();
+    }
+
+    public function test_hint_is_hidden_until_taken_and_costs_points_once(): void
+    {
+        $task = $this->task(['declination' => 4.1]);
+        $task->update(['hint_cost' => 4]);
+
+        // 0° − 4,1° geht über Nord hinweg
+        $this->get("/aufgaben/{$task->id}")->assertSee('kostet 4 Punkte')->assertDontSee('356°');
+        $this->post("/aufgaben/{$task->id}/hilfe")->assertRedirect("/aufgaben/{$task->id}");
+        $this->post("/aufgaben/{$task->id}/hilfe");
+        $this->get("/aufgaben/{$task->id}")->assertSee('Stell am Kompass 356° ein')->assertSee('noch 6 von 10 Punkten möglich')
+            ->assertDontSee('Lösungshilfe zeigen');
+
+        $this->arrive($task, 51.00223);
+        $this->arrive($task, 51.00123);
+        $this->assertSame(3, $this->user->totalPoints(), '10 Punkte minus Hilfe (4) minus Fehlversuch (3)');
+    }
+
+    public function test_hint_is_free_after_solving_and_private(): void
+    {
+        $task = $this->task();
+        $task->update(['hint_cost' => 4]);
+
+        $this->arrive($task, 51.00123);
+        $this->get("/aufgaben/{$task->id}")->assertSee('Stell am Kompass');
+        $this->post("/aufgaben/{$task->id}/hilfe");
+        $this->assertDatabaseCount('hint_uses', 0);
+
+        $this->actingAs(User::factory()->create())->get("/aufgaben/{$task->id}")->assertDontSee('Stell am Kompass');
+    }
+
+    public function test_changing_the_task_refunds_the_hint(): void
+    {
+        $task = $this->task(['declination' => 4.1]);
+        $task->update(['hint_cost' => 4]);
+        $this->post("/aufgaben/{$task->id}/hilfe");
+        $this->assertSame(6, $task->availablePoints($this->user));
+
+        $this->actingAs(User::factory()->admin()->create())->put("/admin/aufgaben/{$task->id}", [
+            'category_id' => $task->category_id, 'title' => 'Neu', 'description' => 'Los', 'type' => 'field',
+            'points' => 10, 'penalty' => 3, 'hint_cost' => 4, 'position' => 0,
+            'config' => ['show_map' => '1', 'declination' => 5] + self::CONFIG,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(10, $task->refresh()->availablePoints($this->user));
+    }
+
+    public function test_hint_explains_west_and_zero_declination(): void
+    {
+        $this->assertStringContainsString('zählst du sie dazu: 0° + 2,5°, gerundet 3°', $this->task(['declination' => -2.5])->hint());
+        $this->assertStringContainsString('keine Missweisung', $this->task(['declination' => 0])->hint());
+    }
+
+    public function test_only_bearing_tasks_and_published_tasks_have_a_hint(): void
+    {
+        $coordinate = $this->task(['mode' => 'coordinate']);
+        $this->get("/aufgaben/{$coordinate->id}")->assertDontSee('Lösungshilfe');
+        $this->post("/aufgaben/{$coordinate->id}/hilfe")->assertNotFound();
+
+        $draft = $this->task();
+        $draft->update(['is_published' => false]);
+        $this->post("/aufgaben/{$draft->id}/hilfe")->assertNotFound();
     }
 
     public function test_examples_start_as_drafts(): void

@@ -28,6 +28,7 @@ class TaskController extends Controller
             'task' => $task,
             'solution' => $task->solutions()->whereBelongsTo($user)->first(),
             'available' => $task->availablePoints($user),
+            'hintUsed' => $task->hintUses()->whereBelongsTo($user)->exists(),
             'next' => $next,
         ]);
     }
@@ -54,6 +55,20 @@ class TaskController extends Controller
         return redirect()->route('tasks.show', $task)
             ->withInput($stored)
             ->with('result', ['correct' => $result->correct, 'message' => $message]);
+    }
+
+    /** Schaltet die Lösungshilfe frei und zieht ihren Preis von den möglichen Punkten ab. */
+    public function hint(Request $request, Task $task): RedirectResponse
+    {
+        $this->ensureVisible($request, $task);
+        abort_if($task->hint() === null, 404);
+
+        // Nach dem Lösen ist die Hilfe ohnehin zu sehen
+        if (! $task->solutions()->whereBelongsTo($request->user())->exists()) {
+            $request->user()->hintUses()->createOrFirst(['task_id' => $task->id], ['points' => $task->hint_cost]);
+        }
+
+        return redirect()->route('tasks.show', $task);
     }
 
     /**

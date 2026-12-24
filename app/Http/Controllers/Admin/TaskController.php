@@ -49,8 +49,9 @@ class TaskController extends Controller
         $task->save();
 
         if ($solutionChanged) {
-            // Wer an der alten Lösung gescheitert ist, soll dafür keine Punkte verlieren
+            // Wer an der alten Lösung gescheitert ist oder dafür Hilfe gekauft hat, soll keine Punkte verlieren
             $task->attempts()->where('is_correct', false)->delete();
+            $task->hintUses()->delete();
         }
 
         return redirect()->route('admin.dashboard')->with('status', 'Aufgabe gespeichert.');

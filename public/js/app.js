@@ -416,6 +416,22 @@
         });
     }
 
+    /**
+     * Holt ein frisches Formular-Token, weil nach einem langen Marsch die Sitzung abgelaufen sein kann.
+     * Liefert false, wenn der Benutzer abgemeldet ist; die Anmeldung führt danach hierher zurück.
+     */
+    async function refreshToken(form) {
+        const response = await fetch(window.location.href, { cache: 'no-store' });
+        if (response.redirected) {
+            window.location.reload();
+            return false;
+        }
+        if (!response.ok) throw new Error(`Status ${response.status}`);
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        form.elements._token.value = page.querySelector('[data-field-task] [name="_token"]').value;
+        return true;
+    }
+
     function setupFieldTask(form) {
         const button = form.querySelector('button');
         const status = form.querySelector('[data-field-status]');
@@ -435,16 +451,7 @@
             button.disabled = true;
             try {
                 say('Verbindung wird geprüft …', false);
-                // Nach einem langen Marsch kann die Sitzung abgelaufen sein, deshalb ein frisches Formular-Token holen
-                const response = await fetch(window.location.href, { cache: 'no-store' });
-                if (response.redirected) {
-                    // Abgemeldet: Die Anmeldung führt danach hierher zurück
-                    window.location.reload();
-                    return;
-                }
-                if (!response.ok) throw new Error(`Status ${response.status}`);
-                const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-                form.elements._token.value = page.querySelector('[data-field-task] [name="_token"]').value;
+                if (!await refreshToken(form)) return;
             } catch {
                 say('Keine Verbindung zum Server. Bleib am Ziel und versuch es gleich noch einmal. Das kostet keine Punkte.');
                 button.disabled = false;
@@ -538,9 +545,10 @@
 
         const mode = fieldset.querySelector('[name="config[mode]"]');
         const updateMode = () => {
-            const optional = fieldset.querySelector('[data-mode]');
-            optional.disabled = mode.value !== optional.dataset.mode;
-            optional.hidden = optional.disabled;
+            fieldset.querySelectorAll('[data-mode]').forEach((optional) => {
+                optional.disabled = mode.value !== optional.dataset.mode;
+                optional.hidden = optional.disabled;
+            });
             points.forEach((point) => {
                 if (activePoints().includes(point)) {
                     show(point);
@@ -626,6 +634,18 @@
     document.querySelectorAll('[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (event) => {
             if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+        });
+    });
+    // Muss nach data-confirm stehen, damit ein Abbruch der Rückfrage erkannt wird
+    document.querySelectorAll('[data-fresh-token]').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+            if (event.defaultPrevented) return;
+            event.preventDefault();
+            try {
+                if (await refreshToken(form)) form.submit();
+            } catch {
+                window.alert('Keine Verbindung zum Server. Versuch es gleich noch einmal.');
+            }
         });
     });
 })();
