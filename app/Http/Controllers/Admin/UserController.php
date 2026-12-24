@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Invitation;
 use App\Models\User;
+use App\Notifications\AccountApproved;
+use App\Support\Mailing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,11 +24,19 @@ class UserController extends Controller
 
     public function approve(User $user): RedirectResponse
     {
-        if (! $user->isApproved()) {
-            $user->forceFill(['approved_at' => now()])->save();
+        if ($user->isApproved()) {
+            return back()->with('status', "{$user->name} war schon freigegeben.");
         }
 
-        return back()->with('status', "{$user->name} ist freigegeben und kann sich jetzt anmelden.");
+        $user->forceFill(['approved_at' => now()])->save();
+
+        $mail = match (true) {
+            ! Mailing::isConfigured() => 'Gib bitte selbst Bescheid, der E-Mail-Versand ist nicht eingerichtet.',
+            Mailing::attempt(fn () => $user->notify(new AccountApproved)) => 'Eine E-Mail ist unterwegs.',
+            default => 'Die E-Mail konnte nicht verschickt werden, gib bitte selbst Bescheid.',
+        };
+
+        return back()->with('status', "{$user->name} ist freigegeben. {$mail}");
     }
 
     /** Lehnt eine Anfrage ab. Freigegebene Konten lassen sich hierüber nicht löschen. */

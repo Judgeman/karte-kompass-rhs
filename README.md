@@ -21,7 +21,7 @@ Punkte gibt es pro Aufgabe einmal, bei der ersten richtigen Lösung. Jeder Fehlv
 ### Zugang
 
 - **Mit Einmal-Code:** Unter „Verwaltung → Benutzer“ Codes erstellen und weitergeben. Das Konto ist sofort aktiv.
-- **Ohne Code:** Wer sich ohne Code einträgt, kommt auf die Freigabeliste und kann sich anmelden, sobald ein Admin die Anfrage freigibt. Die App verschickt dazu keine E-Mail.
+- **Ohne Code:** Wer sich ohne Code einträgt, kommt auf die Freigabeliste und kann sich anmelden, sobald ein Admin die Anfrage freigibt. Ist der E-Mail-Versand eingerichtet, kommt dazu eine Nachricht.
 
 ## Einrichten
 
@@ -29,7 +29,7 @@ Voraussetzungen: PHP 8.3 oder neuer mit `pdo_sqlite` oder `pdo_mysql`, dazu Comp
 
 ```sh
 composer setup               # Abhängigkeiten, .env, Schlüssel, Datenbank
-php artisan db:seed          # optional: Beispielkategorien und -aufgaben
+php artisan db:seed          # optional: Beispielaufgaben rund um Rotenburg an der Fulda
 composer dev                 # http://localhost:8000
 ```
 
@@ -46,6 +46,8 @@ php artisan app:make-admin name@example.com
 ```sh
 composer test
 ```
+
+`db:seed` lässt sich auch später ausführen. Es ergänzt nur fehlende Beispiele und ändert oder löscht nichts.
 
 ## Auf dem eigenen Server betreiben
 
@@ -89,6 +91,28 @@ sudo certbot --nginx -d karte.example.com         # HTTPS, Paket python3-certbot
 
 **Rufe die Seite danach sofort auf und lege dein Admin-Konto an.** Bis dahin könnte das jeder tun, der die Adresse kennt.
 
+### E-Mail einrichten
+
+Für „Passwort vergessen“ und die Nachricht bei einer Freigabe braucht die App einen SMTP-Zugang. In `.env`:
+
+```ini
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587                 # STARTTLS; bei Port 465 zusätzlich MAIL_SCHEME=smtps
+MAIL_USERNAME=karte@example.com
+MAIL_PASSWORD="geheim"
+MAIL_FROM_ADDRESS="karte@example.com"
+```
+
+Danach übernehmen und testen:
+
+```sh
+sudo -u www-data php artisan optimize
+sudo -u www-data php artisan app:test-mail deine@adresse.de
+```
+
+Die Links in den E-Mails beginnen mit `APP_URL`, der Wert muss also stimmen.
+
 ### Aktualisieren
 
 ```sh
@@ -108,6 +132,5 @@ Die Kartenbilder lädt der Browser der Benutzer direkt von OpenStreetMap, dabei 
 
 ## Noch nicht enthalten
 
-- Passwort vergessen und E-Mail-Benachrichtigungen (braucht einen Mailserver)
 - Missweisung und Gitternord: Peilungen beziehen sich auf geografisch Nord. In Deutschland weicht Gitternord bis zu etwa 2,5° davon ab
 - UTMREF-Sonderzonen um Südnorwegen und Spitzbergen
