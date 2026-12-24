@@ -1,0 +1,9 @@
+{
+    "Unauthorized": "Nicht angemeldet",
+    "Forbidden": "Kein Zugriff",
+    "Not Found": "Seite nicht gefunden",
+    "Page Expired": "Sitzung abgelaufen, bitte Seite neu laden",
+    "Too Many Requests": "Zu viele Anfragen, bitte kurz warten",
+    "Server Error": "Serverfehler",
+    "Service Unavailable": "Gerade nicht verfügbar"
+}

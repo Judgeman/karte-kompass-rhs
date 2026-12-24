@@ -1,0 +1,110 @@
+@php
+    $config = $task->config ?? [];
+    $currentType = old('type', $task->type->value);
+@endphp
+<x-layout :title="$task->exists ? 'Aufgabe bearbeiten' : 'Neue Aufgabe'" map>
+    <p class="back"><a href="{{ route('admin.dashboard') }}">Verwaltung</a></p>
+    <form class="card" method="post" data-task-form
+        action="{{ $task->exists ? route('admin.tasks.update', $task) : route('admin.tasks.store') }}">
+        @csrf
+        @if ($task->exists) @method('PUT') @endif
+        <div class="title-row">
+            <h1>{{ $task->exists ? 'Aufgabe bearbeiten' : 'Neue Aufgabe' }}</h1>
+            @if ($task->exists) <a href="{{ route('tasks.show', $task) }}">Aufgabe ansehen</a> @endif
+        </div>
+
+        <x-field name="title" label="Titel" :value="$task->title" maxlength="255" required />
+        <x-field name="description" label="Aufgabenstellung" type="textarea" :value="$task->description" required />
+        <x-field name="explanation" label="Erklärung (optional)" type="textarea" rows="3" :value="$task->explanation" help="Wird gezeigt, sobald die Aufgabe gelöst ist" />
+
+        <div class="columns">
+            <div class="field">
+                <label for="category_id">Kategorie</label>
+                <select id="category_id" name="category_id" required>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected((int) old('category_id', $task->category_id) === $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+                @error('category_id') <p class="error">{{ $message }}</p> @enderror
+            </div>
+            <x-field name="points" label="Punkte" type="number" min="1" max="1000" :value="$task->points" required />
+            <x-field name="position" label="Reihenfolge" type="number" min="0" max="10000" :value="$task->position" required />
+        </div>
+
+        <div class="field">
+            <label for="type">Aufgabentyp</label>
+            <select id="type" name="type" required>
+                @foreach ($types as $type)
+                    <option value="{{ $type->value }}" data-hint="{{ $type->hint() }}" @selected($currentType === $type->value)>{{ $type->label() }}</option>
+                @endforeach
+            </select>
+            <p class="help" data-type-hint></p>
+            @error('type') <p class="error">{{ $message }}</p> @enderror
+        </div>
+
+        @if ($errors->has('config') || $errors->has('config.*'))
+            <p class="notice bad" role="alert">Bei der Lösung stimmt noch etwas nicht: {{ $errors->first('config') ?: $errors->first('config.*') }}</p>
+        @endif
+
+        <fieldset class="solution" data-types="choice" @disabled($currentType !== 'choice') @if ($currentType !== 'choice') hidden @endif>
+            <legend>Antworten</legend>
+            <p class="help">Markiere links die richtige Antwort. Leere Felder werden ignoriert.</p>
+            @for ($i = 0; $i < 6; $i++)
+                <div class="option-row">
+                    <input type="radio" name="config[correct]" value="{{ $i }}" aria-label="Antwort {{ $i + 1 }} ist richtig"
+                        @checked((int) old('config.correct', $config['correct'] ?? 0) === $i)>
+                    <input type="text" name="config[options][{{ $i }}]" value="{{ old("config.options.$i", $config['options'][$i] ?? '') }}"
+                        aria-label="Antwort {{ $i + 1 }}" placeholder="Antwort {{ $i + 1 }}" maxlength="500">
+                </div>
+            @endfor
+        </fieldset>
+
+        <fieldset class="solution" data-types="number" @disabled($currentType !== 'number') @if ($currentType !== 'number') hidden @endif>
+            <legend>Lösung</legend>
+            <div class="columns">
+                <x-field name="config.value" label="Richtige Zahl" type="number" step="any" :value="$config['value'] ?? null" required />
+                <x-field name="config.tolerance" label="Erlaubte Abweichung" type="number" step="any" min="0" :value="$config['tolerance'] ?? 0" required />
+                <x-field name="config.unit" label="Einheit (optional)" maxlength="20" placeholder="m" :value="$config['unit'] ?? null" />
+            </div>
+        </fieldset>
+
+        @php $isPoint = in_array($currentType, ['coordinates', 'map_point'], true); @endphp
+        <fieldset class="solution" data-types="coordinates map_point" @disabled(! $isPoint) @if (! $isPoint) hidden @endif>
+            <legend>Gesuchter Punkt</legend>
+            <p class="help">Klicke auf die Karte, um den Punkt zu setzen. Der Ausschnitt, den du hier einstellst, ist auch der Startausschnitt für die Benutzer.
+                Beim Typ „Punkt auf der Karte setzen“ sollte der Punkt deshalb nicht genau in der Mitte liegen.</p>
+            <div class="map" data-admin-map="point"></div>
+            <div class="columns">
+                <x-field name="config.lat" label="Breite" type="number" step="any" min="-85" max="85" :value="$config['lat'] ?? null" required />
+                <x-field name="config.lng" label="Länge" type="number" step="any" min="-180" max="180" :value="$config['lng'] ?? null" required />
+                <x-field name="config.tolerance" label="Erlaubte Abweichung in Metern" type="number" min="1" max="1000000" :value="$config['tolerance'] ?? 100" required />
+            </div>
+            @foreach (['view_lat' => 51.2, 'view_lng' => 10.3, 'view_zoom' => 6] as $key => $default)
+                <input type="hidden" name="config[{{ $key }}]" value="{{ old("config.$key", $config[$key] ?? $default) }}">
+            @endforeach
+        </fieldset>
+
+        <fieldset class="solution" data-types="bearing" @disabled($currentType !== 'bearing') @if ($currentType !== 'bearing') hidden @endif>
+            <legend>Standort und Ziel</legend>
+            <p class="help">Der erste Klick setzt den Standort, der zweite das Ziel. Danach kannst du beide verschieben. Die richtige Gradzahl wird daraus berechnet.</p>
+            <div class="map" data-admin-map="bearing"></div>
+            <div class="columns">
+                <x-field name="config.from_lat" label="Standort Breite" type="number" step="any" min="-85" max="85" :value="$config['from_lat'] ?? null" required />
+                <x-field name="config.from_lng" label="Standort Länge" type="number" step="any" min="-180" max="180" :value="$config['from_lng'] ?? null" required />
+                <x-field name="config.to_lat" label="Ziel Breite" type="number" step="any" min="-85" max="85" :value="$config['to_lat'] ?? null" required />
+                <x-field name="config.to_lng" label="Ziel Länge" type="number" step="any" min="-180" max="180" :value="$config['to_lng'] ?? null" required />
+                <x-field name="config.tolerance" label="Erlaubte Abweichung in Grad" type="number" step="any" min="1" max="45" :value="$config['tolerance'] ?? 5" required />
+            </div>
+        </fieldset>
+
+        <label class="check"><input type="checkbox" name="is_published" value="1" @checked(old('_token') ? old('is_published') : $task->is_published)> Veröffentlicht (für alle Benutzer sichtbar)</label>
+        <button class="button">Speichern</button>
+    </form>
+    @if ($task->exists)
+        <form method="post" action="{{ route('admin.tasks.destroy', $task) }}"
+            data-confirm="Aufgabe wirklich löschen? Wer sie gelöst hat, verliert die Punkte dafür. Zum Ausblenden reicht es, „Veröffentlicht“ abzuwählen.">
+            @csrf @method('DELETE')
+            <button class="link danger">Aufgabe löschen</button>
+        </form>
+    @endif
+</x-layout>

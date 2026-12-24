@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\TaskType;
+use App\Models\Task;
+use Illuminate\Validation\ValidationException;
+
+final class AnswerChecker
+{
+    /** @return array<string, mixed> Validierungsregeln für das Antwortformular */
+    public static function rules(TaskType $type): array
+    {
+        return match ($type) {
+            TaskType::Choice => ['option' => ['required', 'integer', 'min:0']],
+            TaskType::Number => ['value' => ['required', 'numeric']],
+            TaskType::Coordinates => [
+                'lat' => ['required', 'string', 'max:50'],
+                'lng' => ['required', 'string', 'max:50'],
+            ],
+            TaskType::MapPoint => [
+                'lat' => ['required', 'numeric', 'between:-90,90'],
+                'lng' => ['required', 'numeric', 'between:-180,180'],
+            ],
+            TaskType::Bearing => ['value' => ['required', 'numeric', 'between:0,360']],
+        };
+    }
+
+    /** @param array<string, mixed> $answer bereits nach rules() geprüfte Eingaben */
+    public static function check(Task $task, array $answer): CheckResult
+    {
+        $config = $task->config;
+
+        return match ($task->type) {
+            TaskType::Choice => new CheckResult((int) $answer['option'] === (int) $config['correct']),
+            TaskType::Number => new CheckResult(
+                // Der winzige Zuschlag gleicht Rundungsfehler an der Toleranzgrenze aus
+                abs((float) $answer['value'] - (float) $config['value']) <= (float) $config['tolerance'] + 1e-9
+            ),
+            TaskType::Coordinates => self::checkCoordinates($config, $answer),
+            TaskType::MapPoint => self::checkPosition($config, (float) $answer['lat'], (float) $answer['lng']),
+            TaskType::Bearing => self::checkBearing($config, (float) $answer['value']),
+        };
+    }
+
+    private static function checkCoordinates(array $config, array $answer): CheckResult
+    {
+        $lat = CoordinateParser::latitude($answer['lat']);
+        $lng = CoordinateParser::longitude($answer['lng']);
+
+        $errors = [];
+        if ($lat === null) {
+            $errors['lat'] = "Diese Breite kann ich nicht lesen. Beispiel: N 51° 18,765'";
+        }
+        if ($lng === null) {
+            $errors['lng'] = "Diese Länge kann ich nicht lesen. Beispiel: E 9° 28,782'";
+        }
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return self::checkPosition($config, $lat, $lng);
+    }
+
+    private static function checkPosition(array $config, float $lat, float $lng): CheckResult
+    {
+        $distance = Geo::distance($config['lat'], $config['lng'], $lat, $lng);
+
+        if ($distance <= $config['tolerance']) {
+            return new CheckResult(true);
+        }
+
+        $readable = $distance >= 1000
+            ? number_format($distance / 1000, 1, ',', '.').' km'
+            : round($distance).' m';
+
+        return new CheckResult(false, "Du liegst etwa {$readable} daneben.");
+    }
+
+    private static function checkBearing(array $config, float $value): CheckResult
+    {
+        $target = Geo::bearing($config['from_lat'], $config['from_lng'], $config['to_lat'], $config['to_lng']);
+        $tolerance = (float) $config['tolerance'];
+
+        if (Geo::angleDifference($target, $value) <= $tolerance) {
+            return new CheckResult(true);
+        }
+
+        if (Geo::angleDifference($target + 180, $value) <= $tolerance) {
+            return new CheckResult(false, 'Das ist genau die Gegenrichtung. Peile vom Standort zum Ziel, nicht umgekehrt.');
+        }
+
+        return new CheckResult(false);
+    }
+}
