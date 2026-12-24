@@ -1,0 +1,52 @@
+{
+    "category": {
+        "name": "Im Gelände",
+        "description": "Finde den Zielpunkt draußen, mit Karte, Kompass und Smartphone.",
+        "position": 4
+    },
+    "tasks": [
+        {
+            "title": "Treffpunkt im Schlosspark",
+            "description": "Finde den Zielpunkt im Rotenburger Schlosspark. Er liegt an einer Weggabelung.",
+            "type": "field",
+            "config": {
+                "grid": "utmref",
+                "lat": 50.99421,
+                "lng": 9.73372,
+                "tolerance": 25,
+                "view_lat": 50.9948,
+                "view_lng": 9.732,
+                "view_zoom": 17,
+                "mode": "coordinate",
+                "show_map": true
+            },
+            "points": 30,
+            "penalty": 5,
+            "is_published": false
+        },
+        {
+            "title": "Vom Brunnen aus",
+            "description": "Starte am Brunnen im Rotenburger Schlosspark und geh mit dem Kompass zum Ziel. Zähle dabei deine Schritte.",
+            "explanation": "Das Ziel ist die Weggabelung im Westen des Parks.",
+            "type": "field",
+            "config": {
+                "grid": "utmref",
+                "lat": 50.99467,
+                "lng": 9.73083,
+                "tolerance": 25,
+                "view_lat": 50.9948,
+                "view_lng": 9.732,
+                "view_zoom": 17,
+                "mode": "bearing",
+                "show_map": true,
+                "from_lat": 50.99455,
+                "from_lng": 9.73215,
+                "declination": 4.1
+            },
+            "points": 30,
+            "penalty": 5,
+            "hint_cost": 5,
+            "is_published": false
+        }
+    ]
+}

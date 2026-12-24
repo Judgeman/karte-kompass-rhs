@@ -10,6 +10,7 @@
 ### Für Admins
 
 - Zwei Beispiele im Rotenburger Schlosspark als Entwurf (mit `php artisan db:seed` ergänzen)
+- Aufgaben lassen sich aus JSON-Dateien einspielen, die Beispiele liegen im Ordner `aufgaben`
 
 ## 0.1.0 (24.12.2026)
 

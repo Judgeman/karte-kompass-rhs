@@ -58,7 +58,15 @@ php artisan app:make-admin name@example.com
 composer test
 ```
 
-`db:seed` lässt sich auch später ausführen. Es ergänzt nur fehlende Beispiele und ändert oder löscht nichts.
+### Aufgaben einspielen
+
+Die Beispielaufgaben liegen als JSON-Dateien im Ordner [`aufgaben/`](aufgaben/README.md), dort ist auch das Format beschrieben. Eigene Dateien spielst du genauso ein:
+
+```sh
+php artisan app:import-tasks aufgaben/2-karte.json
+```
+
+`db:seed` spielt alle Dateien aus dem Ordner ein. Beides lässt sich jederzeit wiederholen: Es ergänzt nur, was fehlt, und ändert oder löscht nichts.
 
 ## Auf dem eigenen Server betreiben
 

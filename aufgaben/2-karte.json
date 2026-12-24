@@ -1,0 +1,54 @@
+{
+    "category": {
+        "name": "Karte",
+        "description": "Maßstab, Entfernungen, Höhen und Kartenzeichen.",
+        "position": 2
+    },
+    "tasks": [
+        {
+            "title": "Luftlinie zum Alheimer",
+            "description": "Auf einer Karte im Maßstab 1:50.000 misst du vom Rotenburger Schloss bis zum Gipfel des Alheimers 9,2 cm. Wie weit ist das in der Natur?",
+            "explanation": "1 cm auf der Karte sind 50.000 cm, also 500 m. 9,2 × 500 m = 4.600 m.",
+            "type": "number",
+            "config": {
+                "value": 4600,
+                "tolerance": 0,
+                "unit": "m"
+            },
+            "points": 10,
+            "penalty": 3,
+            "is_published": true
+        },
+        {
+            "title": "Höhenunterschied",
+            "description": "Der Emanuelsberg am Stadtrand ist 256 m hoch, der Alheimer 549 m. Wie viele Höhenmeter liegen zwischen den beiden Gipfeln?",
+            "explanation": "549 m − 256 m = 293 m. Unterwegs kommen mehr zusammen, weil du dazwischen ins Fuldatal hinabsteigst.",
+            "type": "number",
+            "config": {
+                "value": 293,
+                "tolerance": 0,
+                "unit": "m"
+            },
+            "points": 5,
+            "penalty": 2,
+            "is_published": true
+        },
+        {
+            "title": "Enge Höhenlinien",
+            "description": "Auf der Karte liegen die Höhenlinien an einer Stelle sehr dicht beieinander. Was bedeutet das?",
+            "explanation": "Jede Linie steht für dieselbe Höhe. Je dichter sie liegen, desto mehr Höhe überwindest du auf kurzer Strecke.",
+            "type": "choice",
+            "config": {
+                "options": [
+                    "Das Gelände ist flach.",
+                    "Das Gelände ist steil.",
+                    "Dort verläuft ein Bach."
+                ],
+                "correct": 1
+            },
+            "points": 5,
+            "penalty": 3,
+            "is_published": true
+        }
+    ]
+}
