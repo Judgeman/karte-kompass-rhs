@@ -45,6 +45,7 @@ class TransferTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         Category::factory()->create(['name' => 'Leer', 'description' => null]);
         $before = $this->snapshot();
+        $count = Task::count();
         $this->actingAs(User::factory()->admin()->create());
 
         $response = $this->get('/admin/import-export/alle')->assertOk()->assertDownload();
@@ -54,7 +55,7 @@ class TransferTest extends TestCase
         $this->upload($response->streamedContent())->assertRedirect('/admin/import-export');
 
         $this->assertEquals($before, $this->snapshot());
-        $this->get('/admin/import-export')->assertOk()->assertSee('12 Aufgaben neu angelegt');
+        $this->get('/admin/import-export')->assertOk()->assertSee("{$count} Aufgaben neu angelegt");
     }
 
     public function test_single_category_export(): void
@@ -68,7 +69,7 @@ class TransferTest extends TestCase
 
         $data = json_decode($response->streamedContent(), true);
         $this->assertSame('Im Gelände', $data['category']['name']);
-        $this->assertSame(['Treffpunkt im Schlosspark', 'Vom Brunnen aus'], array_column($data['tasks'], 'title'));
+        $this->assertSame($category->tasks->pluck('title')->all(), array_column($data['tasks'], 'title'));
     }
 
     public function test_upload_reports_each_file(): void

@@ -151,7 +151,7 @@ class SolveTaskTest extends TestCase
     public function test_example_content_is_displayed_and_solvable(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $this->get('/kategorien')->assertOk()->assertSee('Koordinaten')->assertSee('0 von 4 gelöst');
+        $this->get('/kategorien')->assertOk()->assertSee('Koordinaten')->assertSee('0 von 12 gelöst');
 
         $position = fn (string $utmref) => array_intersect_key(Utmref::parse($utmref, ''), ['lat' => 0, 'lng' => 0]);
         $solutions = [
@@ -165,13 +165,33 @@ class SolveTaskTest extends TestCase
             ['value' => 3],
             ['value' => 125],
             ['value' => 96],
+            // Lispenhausen
+            ['utmref' => '32U NB 5397 4906'],
+            $position('32U NB 5383 4899'),
+            ['value' => 3200],
+            ['value' => 282],
+            // Bebra
+            ['utmref' => '32U NB 5640 4620'],
+            $position('32U NB 5549 4691'),
+            ['value' => 18.8],
+            ['value' => 19],
+            // Ronshausen
+            ['utmref' => '32U NB 620 445'],
+            $position('32U NB 6038 4448'),
+            ['value' => 154],
+            ['value' => 81],
+            // Bad Hersfeld
+            ['utmref' => '32U NB 4946 3523'],
+            $position('32U NB 4839 3491'),
+            ['value' => 186],
+            ['value' => 251],
         ];
         foreach (Task::where('is_published', true)->orderBy('id')->get() as $index => $task) {
             $this->post("/aufgaben/{$task->id}", $solutions[$index]);
             $this->assertTrue(session('result')['correct'], $task->title);
         }
 
-        $this->assertSame(130, $this->user->totalPoints());
+        $this->assertSame((int) Task::where('is_published', true)->sum('points'), $this->user->totalPoints());
 
         // Erneutes Ausführen legt nichts doppelt an
         $this->seed(DatabaseSeeder::class);

@@ -1,0 +1,96 @@
+[
+    {
+        "category": {
+            "name": "Koordinaten",
+            "description": "UTMREF-Koordinaten ablesen und auf der Karte wiederfinden.",
+            "position": 1
+        },
+        "tasks": [
+            {
+                "title": "Kirche in Lispenhausen",
+                "description": "Der markierte Punkt ist die Kirche in Lispenhausen. Lies ihre UTMREF-Koordinate am Gitter ab, mit je 4 Ziffern.",
+                "explanation": "Erst rechts, dann hoch: Die Kirche liegt bei 32U NB 5397 4906.",
+                "type": "coordinates",
+                "config": {
+                    "grid": "utmref",
+                    "lat": 50.99065,
+                    "lng": 9.76899,
+                    "tolerance": 40,
+                    "view_lat": 50.9915,
+                    "view_lng": 9.7675,
+                    "view_zoom": 16
+                },
+                "points": 20,
+                "penalty": 5,
+                "is_published": true
+            },
+            {
+                "title": "Treffpunkt in Lispenhausen",
+                "description": "Ihr trefft euch bei 32U NB 5383 4899. Setze den Punkt auf der Karte.",
+                "explanation": "Der Treffpunkt ist der Bahnhof Lispenhausen.",
+                "type": "map_point",
+                "config": {
+                    "grid": "utmref",
+                    "lat": 50.99002,
+                    "lng": 9.76709,
+                    "tolerance": 50,
+                    "view_lat": 50.9912,
+                    "view_lng": 9.7688,
+                    "view_zoom": 16
+                },
+                "points": 20,
+                "penalty": 5,
+                "is_published": true
+            }
+        ]
+    },
+    {
+        "category": {
+            "name": "Karte",
+            "description": "Maßstab, Entfernungen, Höhen und Kartenzeichen.",
+            "position": 2
+        },
+        "tasks": [
+            {
+                "title": "Von Lispenhausen nach Bebra",
+                "description": "Auf einer Karte im Maßstab 1:25.000 misst du vom Bahnhof Lispenhausen bis zum Bahnhof Bebra 12,8 cm. Wie weit ist das in der Natur?",
+                "explanation": "1 cm auf der Karte sind 25.000 cm, also 250 m. 12,8 × 250 m = 3.200 m.",
+                "type": "number",
+                "config": {
+                    "value": 3200,
+                    "tolerance": 0,
+                    "unit": "m"
+                },
+                "points": 10,
+                "penalty": 3,
+                "is_published": true
+            }
+        ]
+    },
+    {
+        "category": {
+            "name": "Kompass",
+            "description": "Himmelsrichtungen und Marschrichtungszahlen.",
+            "position": 3
+        },
+        "tasks": [
+            {
+                "title": "Von Lispenhausen nach Rotenburg",
+                "description": "Du stehst am Bahnhof Lispenhausen. Welche Marschrichtungszahl führt dich zum Rotenburger Schloss?",
+                "explanation": "Das Schloss liegt im Westen, etwas nach Norden versetzt. Die Peilung beträgt rund 282°.",
+                "type": "bearing",
+                "config": {
+                    "grid": "utmref",
+                    "from_lat": 50.99002,
+                    "from_lng": 9.76709,
+                    "to_lat": 50.99518,
+                    "to_lng": 9.72887,
+                    "tolerance": 5
+                },
+                "points": 15,
+                "penalty": 4,
+                "is_published": true
+            }
+        ]
+    }
+]

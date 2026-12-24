@@ -1,0 +1,96 @@
+[
+    {
+        "category": {
+            "name": "Koordinaten",
+            "description": "UTMREF-Koordinaten ablesen und auf der Karte wiederfinden.",
+            "position": 1
+        },
+        "tasks": [
+            {
+                "title": "Gipfel des Kehlbergs",
+                "description": "Der markierte Punkt ist der Gipfel des Kehlbergs bei Ronshausen. Lies seine UTMREF-Koordinate ab, mit je 3 Ziffern.",
+                "explanation": "Mit je 3 Ziffern gibst du ein Quadrat von 100 Metern an: 32U NB 620 445.",
+                "type": "coordinates",
+                "config": {
+                    "grid": "utmref",
+                    "lat": 50.94895,
+                    "lng": 9.8838,
+                    "tolerance": 100,
+                    "view_lat": 50.951,
+                    "view_lng": 9.878,
+                    "view_zoom": 14
+                },
+                "points": 15,
+                "penalty": 4,
+                "is_published": true
+            },
+            {
+                "title": "Treffpunkt in Ronshausen",
+                "description": "Jemand gibt dir die Koordinate 32U NB 6038 4448 durch. Setze den Punkt auf der Karte.",
+                "explanation": "Die Koordinate führt zur evangelischen Kirche in Ronshausen.",
+                "type": "map_point",
+                "config": {
+                    "grid": "utmref",
+                    "lat": 50.94881,
+                    "lng": 9.85955,
+                    "tolerance": 50,
+                    "view_lat": 50.9477,
+                    "view_lng": 9.858,
+                    "view_zoom": 16
+                },
+                "points": 20,
+                "penalty": 5,
+                "is_published": true
+            }
+        ]
+    },
+    {
+        "category": {
+            "name": "Karte",
+            "description": "Maßstab, Entfernungen, Höhen und Kartenzeichen.",
+            "position": 2
+        },
+        "tasks": [
+            {
+                "title": "Vom Lingelkopf zum Hühnerkopf",
+                "description": "Bei Ronshausen liegen der Lingelkopf mit 263 m und der Hühnerkopf mit 417 m. Wie viele Höhenmeter liegen zwischen den beiden Gipfeln?",
+                "explanation": "417 m − 263 m = 154 m.",
+                "type": "number",
+                "config": {
+                    "value": 154,
+                    "tolerance": 0,
+                    "unit": "m"
+                },
+                "points": 5,
+                "penalty": 2,
+                "is_published": true
+            }
+        ]
+    },
+    {
+        "category": {
+            "name": "Kompass",
+            "description": "Himmelsrichtungen und Marschrichtungszahlen.",
+            "position": 3
+        },
+        "tasks": [
+            {
+                "title": "Vom Bahnhof Ronshausen zum Kehlberg",
+                "description": "Du stehst am Bahnhof Ronshausen und willst zum Kehlberg. Welche Marschrichtungszahl stellst du ein?",
+                "explanation": "Der Kehlberg liegt fast genau im Osten, die Peilung beträgt rund 81°.",
+                "type": "bearing",
+                "config": {
+                    "grid": "utmref",
+                    "from_lat": 50.94602,
+                    "from_lng": 9.85439,
+                    "to_lat": 50.94895,
+                    "to_lng": 9.8838,
+                    "tolerance": 5
+                },
+                "points": 15,
+                "penalty": 4,
+                "is_published": true
+            }
+        ]
+    }
+]

@@ -12,6 +12,7 @@ php artisan app:import-tasks aufgaben/*.json
 - Kategorien werden am Namen erkannt, Aufgaben am Titel innerhalb der Kategorie. **Was es schon gibt, bleibt unverändert**, auch wenn in der Datei etwas anderes steht.
 - Ist ein Eintrag fehlerhaft, wird aus dieser Datei nichts übernommen und der Fehler genannt.
 - `php artisan db:seed` spielt alle Dateien aus diesem Ordner ein.
+- Die Dateien 1 bis 4 enthalten je eine Kategorie rund um Rotenburg, 5 bis 8 je einen weiteren Ort, verteilt auf dieselben Kategorien.
 - Die Dateien enthalten die Lösungen. In einem öffentlichen Repository kann sie jeder lesen.
 
 ## Aufbau

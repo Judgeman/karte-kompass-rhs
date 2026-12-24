@@ -6,10 +6,11 @@
 
 - Neuer Aufgabentyp „Ziel im Gelände finden“: mit Koordinate oder Marschrichtung zum Zielpunkt gehen, geprüft wird per GPS mit dem Smartphone
 - Lösungshilfe für die Missweisung bei Marschrichtungen im Gelände, sie kostet Punkte
+- Neue Aufgaben rund um Lispenhausen, Bebra, Ronshausen und Bad Hersfeld
 
 ### Für Admins
 
-- Zwei Beispiele im Rotenburger Schlosspark als Entwurf (mit `php artisan db:seed` ergänzen)
+- Vier Geländeaufgaben in Rotenburg, Bebra und Bad Hersfeld als Entwurf (neue Beispiele mit `php artisan db:seed` ergänzen)
 - Import und Export: Aufgaben als JSON-Dateien hochladen und herunterladen, die Beispiele liegen im Ordner `aufgaben`
 
 ## 0.1.0 (24.12.2026)

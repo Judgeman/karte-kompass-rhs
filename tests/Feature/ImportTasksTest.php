@@ -41,7 +41,7 @@ class ImportTasksTest extends TestCase
         $this->artisan('app:import-tasks', ['files' => $files])->assertSuccessful();
         $count = Task::count();
         $this->assertGreaterThan(0, $count);
-        $this->assertSame(count($files), Category::count());
+        $this->assertSame(4, Category::count(), 'Die Dateien je Ort nutzen dieselben Kategorien');
 
         $this->artisan('app:import-tasks', ['files' => $files])->expectsOutputToContain('0 neu')->assertSuccessful();
         $this->assertSame($count, Task::count());
