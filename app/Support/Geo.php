@@ -29,6 +29,20 @@ final class Geo
         return fmod(rad2deg(atan2($y, $x)) + 360, 360);
     }
 
+    /** Zum Beispiel "N 50° 59,707' E 9° 43,732'" */
+    public static function formatDegrees(float $lat, float $lng): string
+    {
+        $format = function (float $value, string $positive, string $negative): string {
+            // Erst runden, damit nie 60,000' entsteht
+            $thousandths = (int) round(abs($value) * 60000);
+
+            return sprintf("%s %d° %s'", $value < 0 ? $negative : $positive,
+                intdiv($thousandths, 60000), number_format(($thousandths % 60000) / 1000, 3, ',', ''));
+        };
+
+        return $format($lat, 'N', 'S').' '.$format($lng, 'E', 'W');
+    }
+
     /** Kleinster Winkel zwischen zwei Richtungen (0 bis 180), auch über Nord hinweg. */
     public static function angleDifference(float $a, float $b): float
     {

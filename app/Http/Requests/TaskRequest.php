@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\TaskType;
+use App\Support\Geo;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -62,6 +63,17 @@ class TaskRequest extends FormRequest
                 'config.to_lng' => $lng,
                 'config.tolerance' => ['required', 'numeric', 'between:1,45'],
             ],
+            TaskType::Field => [
+                'config.grid' => $grid,
+                'config.mode' => ['required', Rule::in(['coordinate', 'bearing'])],
+                'config.lat' => $lat,
+                'config.lng' => $lng,
+                'config.tolerance' => ['required', 'numeric', 'min:10', 'max:1000'],
+                'config.view_lat' => $lat,
+                'config.view_lng' => ['required', 'numeric'],
+                'config.view_zoom' => ['required', 'integer', 'between:1,20'],
+                ...($this->input('config.mode') === 'bearing' ? ['config.from_lat' => $lat, 'config.from_lng' => $lng] : []),
+            ],
             null => [],
         };
     }
@@ -86,6 +98,11 @@ class TaskRequest extends FormRequest
                 }
             }
 
+            if ($this->input('type') === TaskType::Field->value && $config['mode'] === 'bearing'
+                && Geo::distance($config['from_lat'], $config['from_lng'], $config['lat'], $config['lng']) <= 2 * $config['tolerance']) {
+                $validator->errors()->add('config.lat', 'Das Ziel liegt zu nah am Ausgangspunkt. Es muss mehr als doppelt so weit weg sein wie die erlaubte Abweichung.');
+            }
+
             if ($this->input('type') === TaskType::Bearing->value
                 && (float) $config['from_lat'] === (float) $config['to_lat']
                 && (float) $config['from_lng'] === (float) $config['to_lng']) {
@@ -102,6 +119,10 @@ class TaskRequest extends FormRequest
         $data['config'] = $data['type'] === TaskType::Choice->value
             ? $this->compactOptions($data['config'])
             : array_map(fn ($value) => is_numeric($value) ? $value + 0 : $value, $data['config']);
+
+        if ($data['type'] === TaskType::Field->value) {
+            $data['config']['show_map'] = $this->boolean('config.show_map');
+        }
 
         return $data;
     }

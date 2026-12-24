@@ -357,6 +357,15 @@
 
         map.setView([data.view.lat, data.view.lng], data.view.zoom);
 
+        if (element.dataset.taskMap === 'field') {
+            // Der eigene Standort wird bewusst nicht gezeigt, sonst wäre die Orientierung keine Übung mehr
+            if (data.from) {
+                pin(data.from, 'Start', { interactive: false }).addTo(map);
+                map.panInside(data.from, { padding: [50, 50] });
+            }
+            return;
+        }
+
         if (data.marker) {
             pin(data.marker, null, { interactive: false }).addTo(map);
             return;
@@ -380,6 +389,85 @@
         map.on('click', (event) => place(event.latlng));
     }
 
+    /* ---------- Geländeaufgabe mit GPS ---------- */
+
+    /** Wartet bis zu 20 Sekunden auf eine genaue Position und liefert sonst die beste gemessene. */
+    function locate(onProgress) {
+        const goodEnough = 10;
+        return new Promise((resolve, reject) => {
+            let best = null;
+            let watch = null;
+            let timer = null;
+            const finish = (error) => {
+                clearTimeout(timer);
+                navigator.geolocation.clearWatch(watch);
+                if (best) resolve(best);
+                else reject(error ?? { code: 3 });
+            };
+            timer = setTimeout(finish, 20000);
+            watch = navigator.geolocation.watchPosition(({ coords }) => {
+                if (!best || coords.accuracy < best.accuracy) best = coords;
+                onProgress(best.accuracy);
+                if (best.accuracy <= goodEnough) finish();
+            }, (error) => {
+                // Verweigerte Freigabe ist endgültig, bei allem anderen weiter warten
+                if (error.code === 1) finish(error);
+            }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+        });
+    }
+
+    function setupFieldTask(form) {
+        const button = form.querySelector('button');
+        const status = form.querySelector('[data-field-status]');
+        const say = (text, isError = true) => {
+            form.querySelector('[data-field-error]')?.remove();
+            status.hidden = false;
+            status.className = isError ? 'error' : 'help';
+            status.textContent = text;
+        };
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!window.isSecureContext || !navigator.geolocation) {
+                say('Die Standortabfrage funktioniert nur über eine sichere Verbindung (https). Sag bitte deinem Admin Bescheid.');
+                return;
+            }
+            button.disabled = true;
+            try {
+                say('Verbindung wird geprüft …', false);
+                // Nach einem langen Marsch kann die Sitzung abgelaufen sein, deshalb ein frisches Formular-Token holen
+                const response = await fetch(window.location.href, { cache: 'no-store' });
+                if (response.redirected) {
+                    // Abgemeldet: Die Anmeldung führt danach hierher zurück
+                    window.location.reload();
+                    return;
+                }
+                if (!response.ok) throw new Error(`Status ${response.status}`);
+                const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                form.elements._token.value = page.querySelector('[data-field-task] [name="_token"]').value;
+            } catch {
+                say('Keine Verbindung zum Server. Bleib am Ziel und versuch es gleich noch einmal. Das kostet keine Punkte.');
+                button.disabled = false;
+                return;
+            }
+            try {
+                say('Standort wird bestimmt …', false);
+                const position = await locate((accuracy) => say(`Standort wird bestimmt … (± ${Math.round(accuracy)} m)`, false));
+                form.elements.lat.value = position.latitude;
+                form.elements.lng.value = position.longitude;
+                form.elements.accuracy.value = position.accuracy;
+                form.submit();
+            } catch (error) {
+                say(error.code === 1
+                    ? 'Der Zugriff auf deinen Standort ist gesperrt. Erlaube ihn für diese Seite in den Einstellungen deines Browsers und versuch es noch einmal.'
+                    : 'Dein Standort ließ sich nicht bestimmen. Schalte GPS ein, geh möglichst unter freien Himmel und versuch es noch einmal.');
+                button.disabled = false;
+            }
+        });
+        // Beim Zurückblättern stellt der Browser die Seite mit gesperrtem Knopf wieder her
+        window.addEventListener('pageshow', () => { button.disabled = false; });
+    }
+
     /* ---------- Aufgabenformular im Adminbereich ---------- */
 
     function setupAdminMap(element) {
@@ -391,15 +479,20 @@
             map.gridMode = grid.value;
             map.redrawGrid();
         });
-        const isBearing = element.dataset.adminMap === 'bearing';
-        const points = (isBearing
-            ? [['from_lat', 'from_lng', 'Standort'], ['to_lat', 'to_lng', 'Ziel']]
-            : [['lat', 'lng', 'Gesuchter Punkt']]
-        ).map(([latKey, lngKey, text]) => ({ lat: input(latKey), lng: input(lngKey), text, marker: null,
+        const kind = element.dataset.adminMap;
+        const points = {
+            point: [['lat', 'lng', 'Gesuchter Punkt']],
+            bearing: [['from_lat', 'from_lng', 'Standort'], ['to_lat', 'to_lng', 'Ziel']],
+            field: [['from_lat', 'from_lng', 'Ausgangspunkt'], ['lat', 'lng', 'Ziel']],
+        }[kind].map(([latKey, lngKey, text]) => ({ lat: input(latKey), lng: input(lngKey), text, marker: null,
             utmref: fieldset.querySelector(`[data-utmref="${latKey} ${lngKey}"]`),
         }));
 
+        // Bei Geländeaufgaben gibt es den Ausgangspunkt nur, wenn eine Marschrichtung vorgegeben wird
+        const activePoints = () => points.filter((point) => !point.lat.closest('[data-mode]')?.disabled);
+
         const show = (point) => {
+            if (!activePoints().includes(point)) return;
             const position = [point.lat.valueAsNumber, point.lng.valueAsNumber];
             if (position.some(Number.isNaN)) return;
             point.utmref.value = Utmref.format(...position);
@@ -418,7 +511,7 @@
             show(point);
         };
 
-        if (isBearing) {
+        if (!input('view_zoom')) {
             map.setView([51.2, 10.3], 6);
         } else {
             map.setView([Number(input('view_lat').value), Number(input('view_lng').value)], Number(input('view_zoom').value));
@@ -431,17 +524,36 @@
         }
 
         const focusPoints = (position) => {
-            const markers = points.filter((point) => point.marker).map((point) => point.marker.getLatLng());
-            if (isBearing && markers.length === 2) {
+            const markers = activePoints().filter((point) => point.marker).map((point) => point.marker.getLatLng());
+            if (markers.length === 2) {
                 map.fitBounds(markers, { padding: [60, 60] });
             } else if (map.getZoom() < 13) {
                 map.setView(position, 13, { animate: false });
                 // Aus der Mitte rücken, sonst verriete der Startausschnitt die Lösung
-                if (!isBearing) map.panBy([110, 70], { animate: false });
+                if (kind === 'point') map.panBy([110, 70], { animate: false });
             } else {
                 map.panInside(position, { padding: [60, 60] });
             }
         };
+
+        const mode = fieldset.querySelector('[name="config[mode]"]');
+        const updateMode = () => {
+            const optional = fieldset.querySelector('[data-mode]');
+            optional.disabled = mode.value !== optional.dataset.mode;
+            optional.hidden = optional.disabled;
+            points.forEach((point) => {
+                if (activePoints().includes(point)) {
+                    show(point);
+                } else {
+                    point.marker?.remove();
+                    point.marker = null;
+                }
+            });
+        };
+        if (mode) {
+            updateMode();
+            mode.addEventListener('change', updateMode);
+        }
 
         points.forEach((point) => {
             show(point);
@@ -457,13 +569,14 @@
                 }
             });
         });
-        if (isBearing && points.every((point) => point.marker)) focusPoints();
+        if (kind === 'bearing' && points.every((point) => point.marker)) focusPoints();
 
         map.on('click', (event) => {
-            const free = points.find((point) => !point.marker);
+            const active = activePoints();
+            const free = active.find((point) => !point.marker);
             // Bei zwei Punkten nur noch verschieben, sonst wäre unklar, welcher gemeint ist
             if (free) write(free, event.latlng);
-            else if (!isBearing) write(points[0], event.latlng);
+            else if (active.length === 1) write(active[0], event.latlng);
         });
     }
 
@@ -496,6 +609,7 @@
         element.append(dial.root);
     });
     document.querySelectorAll('[data-task-map]').forEach(setupTaskMap);
+    document.querySelectorAll('[data-field-task]').forEach(setupFieldTask);
     document.querySelectorAll('[data-task-form]').forEach(setupTaskForm);
     document.querySelectorAll('[data-copy]').forEach((button) => {
         button.addEventListener('click', async () => {

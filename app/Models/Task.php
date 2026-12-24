@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\TaskType;
+use App\Support\Geo;
+use App\Support\Utmref;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -46,6 +48,43 @@ class Task extends Model
         return $this->config['grid'] ?? 'geo';
     }
 
+    /** Geländeaufgabe mit Ausgangspunkt und Marschrichtung statt einer Zielkoordinate */
+    public function startsFromPoint(): bool
+    {
+        return $this->type === TaskType::Field && $this->config['mode'] === 'bearing';
+    }
+
+    public function showsMap(): bool
+    {
+        return $this->type->usesMap() && ($this->type !== TaskType::Field || $this->config['show_map']);
+    }
+
+    /**
+     * Angaben, mit denen das Ziel einer Geländeaufgabe zu finden ist.
+     *
+     * @return array<string, string> Beschriftung => Wert
+     */
+    public function fieldInstructions(): array
+    {
+        $c = $this->config;
+        $format = fn (float $lat, float $lng) => $this->grid() === 'utmref'
+            ? Utmref::format($lat, $lng)
+            : Geo::formatDegrees($lat, $lng);
+
+        if (! $this->startsFromPoint()) {
+            return ['Zielkoordinate' => $format($c['lat'], $c['lng'])];
+        }
+
+        $bearing = Geo::bearing($c['from_lat'], $c['from_lng'], $c['lat'], $c['lng']);
+        $distance = Geo::distance($c['from_lat'], $c['from_lng'], $c['lat'], $c['lng']);
+
+        return [
+            'Ausgangspunkt' => $format($c['from_lat'], $c['from_lng']),
+            'Marschrichtung' => ((int) round($bearing) % 360).'°',
+            'Entfernung' => number_format(round($distance), 0, ',', '.').' m',
+        ];
+    }
+
     /** Punkte, die der Benutzer nach Abzug seiner Fehlversuche noch bekommen kann */
     public function availablePoints(User $user): int
     {
@@ -71,6 +110,11 @@ class Task extends Model
             TaskType::Bearing => [
                 'from' => [$this->config['from_lat'], $this->config['from_lng']],
                 'to' => [$this->config['to_lat'], $this->config['to_lng']],
+            ],
+            TaskType::Field => [
+                'view' => $this->view(),
+                // Das Ziel geht nie an den Browser, nur der Ausgangspunkt
+                'from' => $this->startsFromPoint() ? [$this->config['from_lat'], $this->config['from_lng']] : null,
             ],
             default => [],
         };

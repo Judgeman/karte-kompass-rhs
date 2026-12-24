@@ -112,6 +112,25 @@ class DatabaseSeeder extends Seeder
                 'points' => 10, 'penalty' => 3,
             ],
         ]);
+
+        // Als Entwurf: Vor dem Veröffentlichen sollte jemand vor Ort nachsehen, ob die Ziele gut erreichbar sind
+        $this->category('Im Gelände', 'Finde den Zielpunkt draußen, mit Karte, Kompass und Smartphone.', 4, [
+            [
+                'title' => 'Treffpunkt im Schlosspark',
+                'description' => 'Finde den Zielpunkt im Rotenburger Schlosspark. Er liegt an einer Weggabelung.',
+                'type' => TaskType::Field,
+                'config' => $this->field([50.99421, 9.73372], null, 25),
+                'points' => 30, 'penalty' => 5, 'is_published' => false,
+            ],
+            [
+                'title' => 'Vom Brunnen aus',
+                'description' => 'Starte am Brunnen im Rotenburger Schlosspark und geh mit dem Kompass zum Ziel. Zähle dabei deine Schritte.',
+                'explanation' => 'Das Ziel ist die Weggabelung im Westen des Parks.',
+                'type' => TaskType::Field,
+                'config' => $this->field([50.99467, 9.73083], [50.99455, 9.73215], 25),
+                'points' => 30, 'penalty' => 5, 'is_published' => false,
+            ],
+        ]);
     }
 
     /**
@@ -126,7 +145,7 @@ class DatabaseSeeder extends Seeder
         foreach ($tasks as $index => $task) {
             $category->tasks()->firstOrCreate(
                 ['title' => $task['title']],
-                [...$task, 'position' => $index + 1, 'is_published' => true],
+                ['is_published' => true, ...$task, 'position' => $index + 1],
             );
         }
     }
@@ -142,6 +161,21 @@ class DatabaseSeeder extends Seeder
             'grid' => 'utmref',
             'lat' => $position[0], 'lng' => $position[1], 'tolerance' => $tolerance,
             'view_lat' => $view[0], 'view_lng' => $view[1], 'view_zoom' => $view[2],
+        ];
+    }
+
+    /**
+     * @param  array{0: float, 1: float}  $target
+     * @param  array{0: float, 1: float}|null  $from  Ausgangspunkt, falls eine Marschrichtung vorgegeben wird
+     * @return array<string, mixed>
+     */
+    private function field(array $target, ?array $from, int $tolerance): array
+    {
+        return [
+            ...$this->point($target, $tolerance, [50.99480, 9.73200, 17]),
+            'mode' => $from ? 'bearing' : 'coordinate',
+            'show_map' => true,
+            ...($from ? ['from_lat' => $from[0], 'from_lng' => $from[1]] : []),
         ];
     }
 

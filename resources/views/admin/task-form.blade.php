@@ -126,6 +126,56 @@
             </div>
         </fieldset>
 
+        @php
+            $fieldMode = old('config.mode', $config['mode'] ?? 'coordinate');
+            $showMap = old('_token') ? old('config.show_map') : ($config['show_map'] ?? true);
+        @endphp
+        <fieldset class="solution" data-types="field" @disabled($currentType !== 'field') @if ($currentType !== 'field') hidden @endif>
+            <legend>Ziel im Gelände</legend>
+            <div class="columns">
+                <div class="field">
+                    <label for="field-mode">Was bekommen die Benutzer?</label>
+                    <select id="field-mode" name="config[mode]" required>
+                        <option value="coordinate" @selected($fieldMode === 'coordinate')>Zielkoordinate</option>
+                        <option value="bearing" @selected($fieldMode === 'bearing')>Ausgangspunkt, Marschrichtung und Entfernung</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="grid-field">Koordinaten und Gitter</label>
+                    <select id="grid-field" name="config[grid]" required>
+                        @foreach (['utmref' => 'UTMREF', 'geo' => 'Grad und Minuten'] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('config.grid', $task->exists && $task->type->usesMap() ? $task->grid() : 'utmref') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <p class="help">Klicke auf die Karte, um die Punkte zu setzen, danach kannst du sie verschieben. Marschrichtung und Entfernung werden berechnet.
+                Das Ziel wird den Benutzern nie auf der Karte gezeigt. Achte darauf, dass es öffentlich zugänglich und sicher erreichbar ist.</p>
+            <div class="map" data-admin-map="field"></div>
+            <fieldset class="columns" data-mode="bearing">
+                <div class="field">
+                    <label for="utmref-start">Ausgangspunkt UTMREF</label>
+                    <input id="utmref-start" data-utmref="from_lat from_lng" placeholder="32U ME 12345 67890" autocomplete="off">
+                </div>
+                <x-field name="config.from_lat" id="field-from-lat" label="Ausgangspunkt Breite" type="number" step="any" min="-85" max="85" :value="$config['from_lat'] ?? null" required />
+                <x-field name="config.from_lng" id="field-from-lng" label="Ausgangspunkt Länge" type="number" step="any" min="-180" max="180" :value="$config['from_lng'] ?? null" required />
+            </fieldset>
+            <div class="columns">
+                <div class="field">
+                    <label for="utmref-target">Ziel UTMREF</label>
+                    <input id="utmref-target" data-utmref="lat lng" placeholder="32U ME 12345 67890" autocomplete="off">
+                </div>
+                <x-field name="config.lat" id="field-lat" label="Ziel Breite" type="number" step="any" min="-85" max="85" :value="$config['lat'] ?? null" required />
+                <x-field name="config.lng" id="field-lng" label="Ziel Länge" type="number" step="any" min="-180" max="180" :value="$config['lng'] ?? null" required />
+            </div>
+            <x-field name="config.tolerance" id="tolerance-field" label="Erlaubte Abweichung in Metern" type="number" min="10" max="1000" :value="$config['tolerance'] ?? 30" required
+                help="Smartphones messen im Freien auf etwa 5 bis 10 m genau, im Wald schlechter. Empfohlen sind mindestens 25 m, bei Marschrichtungen zusätzlich etwa ein Zehntel der Strecke." />
+            @foreach (['view_lat' => 51.2, 'view_lng' => 10.3, 'view_zoom' => 6] as $key => $default)
+                <input type="hidden" name="config[{{ $key }}]" value="{{ old("config.$key", $config[$key] ?? $default) }}">
+            @endforeach
+            <label class="check"><input type="checkbox" name="config[show_map]" value="1" @checked($showMap)> Karte in der Aufgabe zeigen (dein Ausschnitt von oben). Ohne Haken brauchen die Benutzer eine eigene Karte.</label>
+        </fieldset>
+
         <p class="help">Änderst du den Typ oder die Lösung einer bestehenden Aufgabe, zählen frühere Fehlversuche nicht mehr.</p>
         <label class="check"><input type="checkbox" name="is_published" value="1" @checked(old('_token') ? old('is_published') : $task->is_published)> Veröffentlicht (für alle Benutzer sichtbar)</label>
         <button class="button">Speichern</button>

@@ -56,6 +56,7 @@ nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px;
 .title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1.5rem; }
 
 .button { display: inline-block; font: inherit; font-weight: 600; color: #fff; background: var(--forest); border: 2px solid var(--forest); border-radius: var(--radius); padding: .55rem 1.2rem; cursor: pointer; text-decoration: none; }
+.button + .help { margin-top: .75rem; }
 .button:hover { background: #2b5542; border-color: #2b5542; }
 .button.secondary { color: var(--forest); background: transparent; }
 .button.secondary:hover { background: #dbe7d8; }
@@ -83,6 +84,11 @@ legend { padding: 0; margin-bottom: .5rem; }
 .solution legend { float: left; width: 100%; font-size: 1.1rem; }
 .solution legend + * { clear: both; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 1.25rem; align-items: end; }
+.instructions { margin: 0 0 1rem; }
+.instructions div { margin-bottom: .6rem; }
+.instructions dt { color: var(--muted); font-size: .9rem; }
+.instructions dd { margin: 0; font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.button:disabled { opacity: .6; cursor: wait; }
 .option-row { display: flex; gap: .75rem; align-items: center; margin-bottom: .5rem; }
 .option-row input[type=text] { margin: 0; }
 .option { border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; margin-bottom: .6rem; cursor: pointer; }

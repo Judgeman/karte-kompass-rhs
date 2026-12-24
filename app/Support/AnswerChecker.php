@@ -8,6 +8,9 @@ use Illuminate\Validation\ValidationException;
 
 final class AnswerChecker
 {
+    /** Übliche Schwankung eines Smartphones im Freien, in Metern */
+    private const GPS_NOISE_M = 25;
+
     /** @return array<string, mixed> Validierungsregeln für das Antwortformular */
     public static function rules(Task $task): array
     {
@@ -23,6 +26,11 @@ final class AnswerChecker
                 'lng' => ['required', 'numeric', 'between:-180,180'],
             ],
             TaskType::Bearing => ['value' => ['required', 'numeric', 'between:0,360']],
+            TaskType::Field => [
+                'lat' => ['required', 'numeric', 'between:-90,90'],
+                'lng' => ['required', 'numeric', 'between:-180,180'],
+                'accuracy' => ['required', 'numeric', 'min:0'],
+            ],
         };
     }
 
@@ -42,7 +50,64 @@ final class AnswerChecker
                 : self::checkCoordinates($config, $answer),
             TaskType::MapPoint => self::checkPosition($config, (float) $answer['lat'], (float) $answer['lng']),
             TaskType::Bearing => self::checkBearing($config, (float) $answer['value']),
+            TaskType::Field => self::checkField($config, $answer),
         };
+    }
+
+    /**
+     * Was vom Versuch gespeichert wird. Bei Geländeaufgaben nur der Abstand zum Ziel,
+     * damit keine Standorte der Benutzer in der Datenbank landen.
+     *
+     * @param  array<string, mixed>  $answer
+     * @return array<string, mixed>
+     */
+    public static function storable(Task $task, array $answer): array
+    {
+        return $task->type === TaskType::Field
+            ? ['distance' => (int) round(self::fieldDistance($task->config, $answer))]
+            : $answer;
+    }
+
+    /**
+     * Ob zwei gespeicherte Versuche dieselbe Antwort sind. GPS-Werte schwanken,
+     * deshalb gilt bei Geländeaufgaben fast derselbe Abstand als derselbe Ort.
+     *
+     * @param  array<string, mixed>  $a
+     * @param  array<string, mixed>  $b
+     */
+    public static function isSameAnswer(Task $task, array $a, array $b): bool
+    {
+        return $task->type === TaskType::Field
+            ? abs($a['distance'] - $b['distance']) <= self::GPS_NOISE_M
+            : $a == $b;
+    }
+
+    private static function fieldDistance(array $config, array $answer): float
+    {
+        return Geo::distance($config['lat'], $config['lng'], (float) $answer['lat'], (float) $answer['lng']);
+    }
+
+    private static function checkField(array $config, array $answer): CheckResult
+    {
+        if ((float) $answer['accuracy'] > max($config['tolerance'], self::GPS_NOISE_M)) {
+            throw ValidationException::withMessages([
+                'accuracy' => 'Dein GPS ist gerade zu ungenau (± '.round((float) $answer['accuracy']).' m). '
+                    .'Geh möglichst unter freien Himmel, warte kurz und versuch es noch einmal. Das kostet keine Punkte.',
+            ]);
+        }
+
+        $distance = self::fieldDistance($config, $answer);
+
+        return $distance <= $config['tolerance']
+            ? new CheckResult(true)
+            : new CheckResult(false, 'Bis zum Ziel sind es noch etwa '.self::readableDistance($distance).'.');
+    }
+
+    private static function readableDistance(float $distance): string
+    {
+        return $distance >= 1000
+            ? number_format($distance / 1000, 1, ',', '.').' km'
+            : round($distance).' m';
     }
 
     private static function checkCoordinates(array $config, array $answer): CheckResult
@@ -101,11 +166,7 @@ final class AnswerChecker
             return new CheckResult(true);
         }
 
-        $readable = $distance >= 1000
-            ? number_format($distance / 1000, 1, ',', '.').' km'
-            : round($distance).' m';
-
-        return new CheckResult(false, "Du liegst etwa {$readable} daneben.");
+        return new CheckResult(false, 'Du liegst etwa '.self::readableDistance($distance).' daneben.');
     }
 
     private static function checkBearing(array $config, float $value): CheckResult

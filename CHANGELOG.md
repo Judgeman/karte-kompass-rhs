@@ -2,6 +2,14 @@
 
 ## Unveröffentlicht
 
+### Aufgaben
+
+- Neuer Aufgabentyp „Ziel im Gelände finden“: mit Koordinate oder Marschrichtung zum Zielpunkt gehen, geprüft wird per GPS mit dem Smartphone
+
+### Für Admins
+
+- Zwei Beispiele im Rotenburger Schlosspark als Entwurf (mit `php artisan db:seed` ergänzen)
+
 ## 0.1.0 (24.12.2026)
 
 Die erste Version.

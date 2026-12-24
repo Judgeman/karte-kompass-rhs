@@ -9,7 +9,7 @@
         default => "{$task->points} Punkte",
     };
 @endphp
-<x-layout :title="$task->title" :map="$type->usesMap()">
+<x-layout :title="$task->title" :map="$task->showsMap()">
     <p class="back"><a href="{{ route('categories.show', $task->category) }}">{{ $task->category->name }}</a></p>
     @unless ($task->is_published)
         <p class="notice">Entwurf: Diese Aufgabe sehen nur Admins.</p>
@@ -42,9 +42,9 @@
         </p>
     @endif
 
-    <form method="post" action="{{ route('tasks.answer', $task) }}" @class(['card', 'answer', 'with-map' => $type->usesMap()])>
+    <form method="post" action="{{ route('tasks.answer', $task) }}" @class(['card', 'answer', 'with-map' => $task->showsMap()]) @if ($type === TaskType::Field) data-field-task @endif>
         @csrf
-        @if ($type->usesMap())
+        @if ($task->showsMap())
             <div class="map" data-task-map="{{ $type->value }}" data-map="{{ json_encode($task->mapData()) }}"
                 role="application" aria-label="Karte zur Aufgabe"></div>
         @endif
@@ -82,8 +82,28 @@
                 <p>Der Kompass liegt an deinem Standort. Drehe den Pfeil auf das Ziel und lies die Zahl am Ring ab.</p>
                 <x-field name="value" type="number" step="any" min="0" max="360" label="Marschrichtungszahl in Grad"
                     help="Bezogen auf geografisch Nord, also den oberen Kartenrand" required />
+            @elseif ($type === TaskType::Field)
+                <dl class="instructions">
+                    @foreach ($task->fieldInstructions() as $label => $value)
+                        <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
+                    @endforeach
+                </dl>
+                @if ($task->startsFromPoint())
+                    <p class="help">Die Marschrichtung bezieht sich auf geografisch Nord. Dein Kompass zeigt nach magnetisch Nord, denk an die Missweisung.</p>
+                @endif
+                <p>Geh mit dem Smartphone zum Ziel und tippe erst dort auf den Knopf. Als richtig gilt ein Umkreis von {{ $task->config['tolerance'] }} m.</p>
+                <input type="hidden" name="lat">
+                <input type="hidden" name="lng">
+                <input type="hidden" name="accuracy">
+                <p class="error" data-field-status role="status" hidden></p>
+                @if ($errors->any())
+                    <p class="error" data-field-error>{{ $errors->first() }}</p>
+                @endif
             @endif
-            <button class="button">Antwort prüfen</button>
+            <button class="button">{{ $type === TaskType::Field ? 'Ich bin am Ziel' : 'Antwort prüfen' }}</button>
+            @if ($type === TaskType::Field)
+                <p class="help">Dein Standort wird nur beim Antippen abgefragt und nicht gespeichert, nur der Abstand zum Ziel.</p>
+            @endif
         </div>
     </form>
 </x-layout>

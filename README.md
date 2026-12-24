@@ -11,6 +11,17 @@ Web-App zum Üben von Koordinaten, Karte und Kompass. Benutzer melden sich an, l
 | Koordinaten ablesen | Koordinate eines markierten Punkts eintippen, als UTMREF oder in Grad |
 | Punkt auf der Karte setzen | Einen gesuchten Punkt auf der Karte anklicken |
 | Peilung mit dem Kompass | Kompass auf der Karte drehen und die Marschrichtungszahl ablesen |
+| Ziel im Gelände finden | Mit dem Smartphone zum Zielpunkt gehen, die App prüft per GPS |
+
+### Geländeaufgaben
+
+Benutzer bekommen entweder eine Zielkoordinate oder einen Ausgangspunkt mit Marschrichtung und Entfernung. Am Ziel tippen sie auf „Ich bin am Ziel“. Weder das Ziel noch der eigene Standort erscheinen auf der Karte.
+
+- Die Standortabfrage funktioniert nur über **HTTPS** (Vorgabe der Browser).
+- Gespeichert wird nur der Abstand zum Ziel, nicht der Standort.
+- Ist das GPS ungenauer als die erlaubte Abweichung (mindestens 25 m), zählt der Versuch nicht. Auch fehlender Empfang kostet keine Punkte.
+- Marschrichtungen beziehen sich auf geografisch Nord, die Missweisung müssen die Benutzer selbst berücksichtigen.
+- Wer es darauf anlegt, kann dem Browser einen falschen Standort vorgeben. Das lässt sich in einer Web-App nicht verhindern.
 
 Bei Kartenaufgaben wählt der Admin das Gitter: UTMREF (Standard) oder Grad und Minuten.
 

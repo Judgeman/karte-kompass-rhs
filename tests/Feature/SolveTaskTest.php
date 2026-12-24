@@ -166,7 +166,7 @@ class SolveTaskTest extends TestCase
             ['value' => 125],
             ['value' => 96],
         ];
-        foreach (Task::orderBy('id')->get() as $index => $task) {
+        foreach (Task::where('is_published', true)->orderBy('id')->get() as $index => $task) {
             $this->post("/aufgaben/{$task->id}", $solutions[$index]);
             $this->assertTrue(session('result')['correct'], $task->title);
         }
@@ -175,6 +175,6 @@ class SolveTaskTest extends TestCase
 
         // Erneutes Ausführen legt nichts doppelt an
         $this->seed(DatabaseSeeder::class);
-        $this->assertDatabaseCount('tasks', count($solutions));
+        $this->assertSame(count($solutions), Task::where('is_published', true)->count());
     }
 }

@@ -42,15 +42,17 @@ class TaskController extends Controller
         $answer = $request->validate(AnswerChecker::rules($task), $messages);
         $result = AnswerChecker::check($task, $answer);
 
-        $message = DB::transaction(function () use ($request, $task, $answer, $result) {
+        $stored = AnswerChecker::storable($task, $answer);
+
+        $message = DB::transaction(function () use ($request, $task, $stored, $result) {
             // Zeile sperren, damit ein Doppelklick nicht zweimal gewertet wird
             $user = User::whereKey($request->user()->id)->lockForUpdate()->first();
 
-            return $this->record($user, $task, $answer, $result);
+            return $this->record($user, $task, $stored, $result);
         });
 
         return redirect()->route('tasks.show', $task)
-            ->withInput($answer)
+            ->withInput($stored)
             ->with('result', ['correct' => $result->correct, 'message' => $message]);
     }
 
@@ -64,7 +66,7 @@ class TaskController extends Controller
         $alreadySolved = $task->solutions()->whereBelongsTo($user)->exists();
         $before = $task->availablePoints($user);
         $repeated = ! $result->correct && $task->attempts()->whereBelongsTo($user)->get()
-            ->contains(fn ($attempt) => $attempt->answer == $answer);
+            ->contains(fn ($attempt) => AnswerChecker::isSameAnswer($task, $attempt->answer, $answer));
 
         if (! $repeated) {
             $user->attempts()->create([
