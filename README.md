@@ -101,9 +101,12 @@ Alternativ kannst du die üblichen `MAIL_…`-Werte in der `.env` setzen. Sie ge
 
 Die Links in den E-Mails beginnen mit `APP_URL`, der Wert muss also stimmen.
 
-### Version
+### Version und Release Notes
 
-Die Versionsnummer steht in `config/app.php` unter `version` und erscheint in der Fußzeile. Nach dem Aktualisieren siehst du dort, ob der neue Stand läuft.
+Die Fußzeile zeigt die laufende Version, angemeldete Benutzer kommen von dort zu den Release Notes. Beides wird nur bei einer Veröffentlichung geändert, dazwischen sammeln sich Änderungen:
+
+1. Jede Änderung bekommt eine Zeile unter „Unveröffentlicht“ in `CHANGELOG.md`. In der App ist dieser Abschnitt nicht zu sehen.
+2. Zur Veröffentlichung kommen die Zeilen unter eine neue Überschrift wie `## 0.2.0 (31.01.2027)`, und `version` in `config/app.php` bekommt dieselbe Nummer. Ein Test prüft, dass beide übereinstimmen.
 
 ### Aktualisieren
 

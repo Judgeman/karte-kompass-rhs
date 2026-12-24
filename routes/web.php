@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ReleaseNotesController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\EnsureAdmin;
@@ -27,6 +28,8 @@ Route::middleware(['guest', EnsureInstalled::class])->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/abmelden', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/release-notes', ReleaseNotesController::class)->name('release-notes');
 
     Route::get('/kategorien', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/kategorien/{category}', [CategoryController::class, 'show'])->name('categories.show');

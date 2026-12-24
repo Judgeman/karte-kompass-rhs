@@ -26,6 +26,10 @@ a { color: var(--water); text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--water); outline-offset: 2px; }
 .wrap { width: min(1080px, 100% - 2rem); margin-inline: auto; }
 main { padding-block: 2rem 4rem; flex: 1; }
+.release-notes { max-width: 48rem; }
+.release-notes h2:not(:first-child) { margin-top: 2.5rem; }
+.release-notes h3 { margin: 1.5rem 0 .25rem; font-size: 1.05rem; }
+.release-notes ul { margin: 0; padding-left: 1.25rem; }
 .site-footer { padding-block: 1rem 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--paper); padding: .5rem 1rem; z-index: 2000; }

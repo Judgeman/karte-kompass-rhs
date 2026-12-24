@@ -45,6 +45,13 @@
     @endif
     {{ $slot }}
 </main>
-<footer class="site-footer wrap">{{ config('app.name') }} · Version {{ config('app.version') }}</footer>
+<footer class="site-footer wrap">
+    {{ config('app.name') }} ·
+    @auth
+        <a href="{{ route('release-notes') }}">Version {{ config('app.version') }}</a>
+    @else
+        Version {{ config('app.version') }}
+    @endauth
+</footer>
 </body>
 </html>

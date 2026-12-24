@@ -1,0 +1,29 @@
+# Release Notes
+
+## Unveröffentlicht
+
+## 0.1.0 (24.12.2026)
+
+Die erste Version.
+
+### Aufgaben
+
+- Aufgaben in Kategorien mit Fortschrittsanzeige
+- Fünf Aufgabentypen: Auswahlfrage, Zahl eingeben, Koordinaten ablesen, Punkt auf der Karte setzen und Peilung mit dem Kompass
+- Karten von OpenStreetMap mit Gitter in UTMREF oder in Grad und Minuten
+- Punkte für gelöste Aufgaben, Fehlversuche senken die möglichen Punkte
+- Erklärung zur Lösung, sobald eine Aufgabe gelöst ist
+
+### Zugang
+
+- Registrierung mit Einmal-Code oder über die Freigabeliste
+- Neues Passwort per E-Mail anfordern
+
+### Für Admins
+
+- Admin-Konto beim ersten Aufruf der Seite anlegen
+- Kategorien und Aufgaben verwalten, Aufgaben als Entwurf vorbereiten
+- Einmal-Codes erstellen, Anfragen freigeben oder ablehnen, Punktestände ansehen
+- SMTP-Server einrichten und testen
+- E-Mail an alle Admins bei neuen Einträgen auf der Freigabeliste
+- Zehn Beispielaufgaben rund um Rotenburg an der Fulda
