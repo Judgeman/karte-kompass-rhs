@@ -60,7 +60,7 @@ composer test
 
 ### Aufgaben einspielen
 
-Die Beispielaufgaben liegen als JSON-Dateien im Ordner [`aufgaben/`](aufgaben/README.md), dort ist auch das Format beschrieben. Eigene Dateien spielst du genauso ein:
+Die Beispielaufgaben liegen als JSON-Dateien im Ordner [`aufgaben/`](aufgaben/README.md), dort ist auch das Format beschrieben. Eigene Dateien lädst du unter **Verwaltung → Import und Export** hoch, dort kannst du auch alle Aufgaben als JSON herunterladen. Auf der Kommandozeile geht es so:
 
 ```sh
 php artisan app:import-tasks aufgaben/2-karte.json

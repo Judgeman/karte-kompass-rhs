@@ -1,6 +1,8 @@
 # Aufgaben als JSON
 
-Jede Datei enthält eine Kategorie mit beliebig vielen Aufgaben. Einspielen im Projektordner, einzeln oder alle auf einmal:
+Jede Datei enthält eine Kategorie mit beliebig vielen Aufgaben oder eine Liste mehrerer Kategorien (`[{…}, {…}]`).
+
+Admins laden solche Dateien unter **Verwaltung → Import und Export** hoch und herunter. Auf der Kommandozeile geht es im Projektordner, einzeln oder alle auf einmal:
 
 ```sh
 php artisan app:import-tasks aufgaben/2-karte.json

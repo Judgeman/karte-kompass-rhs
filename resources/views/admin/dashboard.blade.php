@@ -6,6 +6,7 @@
             <a class="button secondary" href="{{ route('admin.categories.create') }}">Neue Kategorie</a>
             <a class="button secondary" href="{{ route('admin.users.index') }}">Benutzer</a>
             <a class="button secondary" href="{{ route('admin.mail.edit') }}">E-Mail</a>
+            <a class="button secondary" href="{{ route('admin.transfer.show') }}">Import und Export</a>
         </p>
     </div>
 

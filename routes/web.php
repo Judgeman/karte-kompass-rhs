@@ -44,6 +44,11 @@ Route::middleware('auth')->group(function () {
         Route::delete('/email', [Admin\MailSettingsController::class, 'destroy'])->name('mail.destroy');
         Route::post('/email/test', [Admin\MailSettingsController::class, 'test'])->middleware('throttle:10,1')->name('mail.test');
 
+        Route::get('/import-export', [Admin\TransferController::class, 'show'])->name('transfer.show');
+        Route::post('/import-export', [Admin\TransferController::class, 'import'])->name('transfer.import');
+        Route::get('/import-export/alle', [Admin\TransferController::class, 'exportAll'])->name('transfer.export-all');
+        Route::get('/import-export/{category}', [Admin\TransferController::class, 'export'])->name('transfer.export');
+
         Route::get('/benutzer', [Admin\UserController::class, 'index'])->name('users.index');
         Route::post('/benutzer/{user}/freigabe', [Admin\UserController::class, 'approve'])->name('users.approve');
         Route::delete('/benutzer/{user}', [Admin\UserController::class, 'reject'])->name('users.reject');

@@ -24,31 +24,38 @@ final class TaskImporter
      */
     public function import(string $path): array
     {
-        $data = $this->read($path);
+        $entries = $this->read($path);
 
-        return DB::transaction(function () use ($data) {
-            $category = Category::firstOrCreate(
-                ['name' => $data['category']['name']],
-                [
-                    'description' => $data['category']['description'] ?? null,
-                    'position' => $data['category']['position'] ?? (int) Category::max('position') + 1,
-                ],
-            );
+        return DB::transaction(function () use ($entries) {
             $result = ['created' => 0, 'skipped' => 0];
 
-            foreach ($data['tasks'] as $index => $task) {
-                $attributes = $this->validated($category, $task, $index + 1);
-                $created = $category->tasks()
-                    ->firstOrCreate(['title' => $attributes['title']], $attributes)
-                    ->wasRecentlyCreated;
-                $result[$created ? 'created' : 'skipped']++;
+            foreach ($entries as $entry) {
+                $category = Category::firstOrCreate(
+                    ['name' => $entry['category']['name']],
+                    [
+                        'description' => $entry['category']['description'] ?? null,
+                        'position' => $entry['category']['position'] ?? (int) Category::max('position') + 1,
+                    ],
+                );
+
+                foreach ($entry['tasks'] as $index => $task) {
+                    $attributes = $this->validated($category, $task, $index + 1);
+                    $created = $category->tasks()
+                        ->firstOrCreate(['title' => $attributes['title']], $attributes)
+                        ->wasRecentlyCreated;
+                    $result[$created ? 'created' : 'skipped']++;
+                }
             }
 
             return $result;
         });
     }
 
-    /** @return array{category: array<string, mixed>, tasks: list<array<string, mixed>>} */
+    /**
+     * Eine Datei enthält eine Kategorie oder eine Liste davon.
+     *
+     * @return list<array{category: array<string, mixed>, tasks: list<array<string, mixed>>}>
+     */
     private function read(string $path): array
     {
         if (! is_file($path) || ! is_readable($path)) {
@@ -56,17 +63,30 @@ final class TaskImporter
         }
 
         try {
-            $data = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+            // Manche Windows-Programme stellen der Datei ein unsichtbares BOM voran
+            $json = preg_replace('/^\xEF\xBB\xBF/', '', (string) file_get_contents($path));
+            $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
             throw new InvalidArgumentException("Kein gültiges JSON: {$exception->getMessage()}");
         }
 
-        $validator = Validator::make(is_array($data) ? $data : [], [
+        $entries = is_array($data) && array_is_list($data) && $data !== [] ? $data : [$data];
+
+        foreach ($entries as $entry) {
+            $this->validateEntry($entry);
+        }
+
+        return $entries;
+    }
+
+    private function validateEntry(mixed $entry): void
+    {
+        $validator = Validator::make(is_array($entry) ? $entry : [], [
             'category' => ['required', 'array'],
             'category.name' => ['required', 'string', 'max:255'],
             'category.description' => ['nullable', 'string', 'max:2000'],
             'category.position' => ['nullable', 'integer', 'min:0', 'max:10000'],
-            'tasks' => ['required', 'list'],
+            'tasks' => ['present', 'list'],
             'tasks.*' => ['array'],
             'tasks.*.type' => ['string'],
         ]);
@@ -74,8 +94,6 @@ final class TaskImporter
         if ($validator->fails()) {
             throw new InvalidArgumentException(implode(' ', $validator->errors()->all()));
         }
-
-        return $data;
     }
 
     /**
@@ -98,7 +116,7 @@ final class TaskImporter
         } catch (ValidationException $exception) {
             $title = is_string($task['title'] ?? null) ? " „{$task['title']}“" : '';
 
-            throw new InvalidArgumentException("Aufgabe {$number}{$title}: ".implode(' ', $exception->validator->errors()->all()));
+            throw new InvalidArgumentException("Kategorie „{$category->name}“, Aufgabe {$number}{$title}: ".implode(' ', $exception->validator->errors()->all()));
         }
 
         return $request->taskData();
