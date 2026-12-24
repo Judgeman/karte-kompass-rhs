@@ -45,5 +45,6 @@
     @endif
     {{ $slot }}
 </main>
+<footer class="site-footer wrap">{{ config('app.name') }} · Version {{ config('app.version') }}</footer>
 </body>
 </html>

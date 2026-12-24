@@ -101,6 +101,10 @@ Alternativ kannst du die üblichen `MAIL_…`-Werte in der `.env` setzen. Sie ge
 
 Die Links in den E-Mails beginnen mit `APP_URL`, der Wert muss also stimmen.
 
+### Version
+
+Die Versionsnummer steht in `config/app.php` unter `version` und erscheint in der Fußzeile. Nach dem Aktualisieren siehst du dort, ob der neue Stand läuft.
+
 ### Aktualisieren
 
 ```sh

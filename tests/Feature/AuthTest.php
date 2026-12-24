@@ -105,6 +105,11 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_version_is_shown_in_footer(): void
+    {
+        $this->get('/')->assertSee('Version '.config('app.version'));
+    }
+
     public function test_guests_are_sent_to_login(): void
     {
         $this->get('/kategorien')->assertRedirect('/anmelden');

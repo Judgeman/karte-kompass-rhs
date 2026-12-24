@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Steht in der Fußzeile. Bei jeder Veröffentlichung hier erhöhen.
+    'version' => '0.1.0',
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
