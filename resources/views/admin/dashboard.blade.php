@@ -5,6 +5,7 @@
             <a class="button" href="{{ route('admin.tasks.create') }}">Neue Aufgabe</a>
             <a class="button secondary" href="{{ route('admin.categories.create') }}">Neue Kategorie</a>
             <a class="button secondary" href="{{ route('admin.users.index') }}">Benutzer</a>
+            <a class="button secondary" href="{{ route('admin.mail.edit') }}">E-Mail</a>
         </p>
     </div>
 

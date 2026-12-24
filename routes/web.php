@@ -35,6 +35,11 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
+        Route::get('/email', [Admin\MailSettingsController::class, 'edit'])->name('mail.edit');
+        Route::put('/email', [Admin\MailSettingsController::class, 'update'])->name('mail.update');
+        Route::delete('/email', [Admin\MailSettingsController::class, 'destroy'])->name('mail.destroy');
+        Route::post('/email/test', [Admin\MailSettingsController::class, 'test'])->middleware('throttle:10,1')->name('mail.test');
+
         Route::get('/benutzer', [Admin\UserController::class, 'index'])->name('users.index');
         Route::post('/benutzer/{user}/freigabe', [Admin\UserController::class, 'approve'])->name('users.approve');
         Route::delete('/benutzer/{user}', [Admin\UserController::class, 'reject'])->name('users.reject');

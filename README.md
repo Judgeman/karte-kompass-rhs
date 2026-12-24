@@ -1,6 +1,6 @@
 # Karte Kompass RHS
 
-Web-App zum Üben von Koordinaten, Karte und Kompass. Benutzer melden sich an, lösen Aufgaben in verschiedenen Kategorien und sammeln Punkte. Admins verwalten Kategorien, Aufgaben und Zugänge im Browser.
+Web-App zum Üben von Koordinaten, Karte und Kompass. Benutzer melden sich an, lösen Aufgaben in verschiedenen Kategorien und sammeln Punkte. Admins verwalten Kategorien, Aufgaben, Zugänge und den E-Mail-Versand im Browser.
 
 ## Aufgabentypen
 
@@ -21,7 +21,7 @@ Punkte gibt es pro Aufgabe einmal, bei der ersten richtigen Lösung. Jeder Fehlv
 ### Zugang
 
 - **Mit Einmal-Code:** Unter „Verwaltung → Benutzer“ Codes erstellen und weitergeben. Das Konto ist sofort aktiv.
-- **Ohne Code:** Wer sich ohne Code einträgt, kommt auf die Freigabeliste und kann sich anmelden, sobald ein Admin die Anfrage freigibt. Ist der E-Mail-Versand eingerichtet, kommt dazu eine Nachricht.
+- **Ohne Code:** Wer sich ohne Code einträgt, kommt auf die Freigabeliste und kann sich anmelden, sobald ein Admin die Anfrage freigibt. Ist der E-Mail-Versand eingerichtet, bekommen die Admins eine Nachricht über die Anfrage und die Person eine über die Freigabe.
 
 ## Einrichten
 
@@ -93,23 +93,11 @@ sudo certbot --nginx -d karte.example.com         # HTTPS, Paket python3-certbot
 
 ### E-Mail einrichten
 
-Für „Passwort vergessen“ und die Nachricht bei einer Freigabe braucht die App einen SMTP-Zugang. In `.env`:
+Trage unter „Verwaltung → E-Mail“ deinen SMTP-Server ein und schick dir dort eine Testnachricht. Die App nutzt ihn für „Passwort vergessen“, für die Nachricht bei einer Freigabe und um alle Admins über neue Einträge auf der Freigabeliste zu informieren (höchstens zehn Nachrichten pro Stunde).
 
-```ini
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.example.com
-MAIL_PORT=587                 # STARTTLS; bei Port 465 zusätzlich MAIL_SCHEME=smtps
-MAIL_USERNAME=karte@example.com
-MAIL_PASSWORD="geheim"
-MAIL_FROM_ADDRESS="karte@example.com"
-```
+Die Zugangsdaten liegen verschlüsselt in der Datenbank. Der Schlüssel dazu ist `APP_KEY` in der `.env`: Geht er verloren, musst du die Einstellungen neu eingeben. Sichere die `.env` deshalb getrennt vom Datenbank-Backup.
 
-Danach übernehmen und testen:
-
-```sh
-sudo -u www-data php artisan optimize
-sudo -u www-data php artisan app:test-mail deine@adresse.de
-```
+Alternativ kannst du die üblichen `MAIL_…`-Werte in der `.env` setzen. Sie gelten nur, solange in der Verwaltung nichts gespeichert ist. Auf der Kommandozeile testest du mit `sudo -u www-data php artisan app:test-mail deine@adresse.de`.
 
 Die Links in den E-Mails beginnen mit `APP_URL`, der Wert muss also stimmen.
 

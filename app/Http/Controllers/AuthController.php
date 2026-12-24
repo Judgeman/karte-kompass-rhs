@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Invitation;
 use App\Models\User;
+use App\Notifications\AccessRequested;
+use App\Support\Mailing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -92,6 +95,8 @@ class AuthController extends Controller
         });
 
         if (! $user->isApproved()) {
+            $this->notifyAdmins($user);
+
             return redirect()->route('login')
                 ->with('status', 'Danke! Du stehst auf der Freigabeliste. Sobald ein Admin dich freigibt, kannst du dich anmelden.');
         }
@@ -100,6 +105,18 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('categories.index');
+    }
+
+    private function notifyAdmins(User $user): void
+    {
+        if (! Mailing::isConfigured()) {
+            return;
+        }
+
+        // Höchstens zehn Nachrichten pro Stunde, damit niemand die Postfächer der Admins fluten kann
+        RateLimiter::attempt('access-requested', 10, fn () => Mailing::attempt(
+            fn () => Notification::send(User::where('is_admin', true)->get(), new AccessRequested($user->name))
+        ), 3600);
     }
 
     /** @return array<string, mixed> */

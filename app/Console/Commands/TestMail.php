@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Mailing;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 #[Signature('app:test-mail {email : Empfänger der Testnachricht}')]
@@ -15,9 +15,7 @@ class TestMail extends Command
     public function handle(): int
     {
         try {
-            Mail::raw('Der E-Mail-Versand von '.config('app.name').' funktioniert.', fn ($message) => $message
-                ->to($this->argument('email'))
-                ->subject('Testnachricht'));
+            Mailing::sendTest($this->argument('email'));
         } catch (Throwable $exception) {
             $this->error('Versand gescheitert: '.$exception->getMessage());
 
@@ -26,7 +24,7 @@ class TestMail extends Command
 
         $mailer = config('mail.default');
         $this->info($mailer === 'log'
-            ? 'MAIL_MAILER steht auf "log": Die Nachricht steht nur in storage/logs und wurde nicht verschickt.'
+            ? 'Der E-Mail-Versand ist nicht eingerichtet: Die Nachricht steht nur in storage/logs und wurde nicht verschickt.'
             : "Testnachricht über \"{$mailer}\" verschickt.");
 
         return self::SUCCESS;
