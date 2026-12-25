@@ -116,6 +116,37 @@ sudo certbot --nginx -d karte.example.com         # HTTPS, Paket python3-certbot
 
 **Rufe die Seite danach sofort auf und lege dein Admin-Konto an.** Bis dahin könnte das jeder tun, der die Adresse kennt.
 
+### Nur SFTP, keine Kommandozeile auf dem Server
+
+Der Server braucht PHP 8.3 oder neuer mit `pdo_sqlite` und `mbstring`, HTTPS und bei Apache `mod_rewrite`. Die Domain oder Subdomain muss auf den Unterordner **`public`** zeigen, sonst wären `.env` und Datenbank öffentlich abrufbar.
+
+Auf dem eigenen Rechner (PHP und Composer nötig) vorbereiten:
+
+```sh
+git clone https://github.com/Judgeman/karte-kompass-rhs.git karte-upload
+cd karte-upload
+composer install --no-dev --optimize-autoloader
+cp .env.example .env
+```
+
+In `.env` die Werte von oben eintragen, dann:
+
+```sh
+php artisan key:generate --force
+php artisan migrate --force
+php artisan db:seed --force      # optional: Beispielaufgaben
+```
+
+`php artisan optimize` hier nicht ausführen, es würde Pfade des eigenen Rechners festschreiben.
+
+Dann den ganzen Ordner außer `.git` und `tests` hochladen, auch versteckte Dateien wie `public/.htaccess`. **Die `.env` kommt zuletzt**: Ohne sie läuft die App nicht, und niemand kann dir beim Anlegen des Admin-Kontos zuvorkommen. PHP muss in `storage`, `bootstrap/cache` und `database` schreiben dürfen.
+
+Zum Aktualisieren im selben Ordner `git pull` und `composer install --no-dev --optimize-autoloader` ausführen und hochladen, aber **`.env`, `database/database.sqlite` und `storage` auf dem Server nie überschreiben**. Kamen in `database/migrations` neue Dateien dazu, vor dem Hochladen zusätzlich:
+
+1. Auf dem Server `.env` umbenennen, damit währenddessen niemand etwas speichert.
+2. `database/database.sqlite` herunterladen, eine Kopie als Backup behalten und lokal `php artisan migrate --force` ausführen.
+3. Neue Dateien und die Datenbank hochladen, dann `.env` zurückbenennen.
+
 ### E-Mail einrichten
 
 Trage unter „Verwaltung → E-Mail“ deinen SMTP-Server ein und schick dir dort eine Testnachricht. Die App nutzt ihn für „Passwort vergessen“, für die Nachricht bei einer Freigabe und um alle Admins über neue Einträge auf der Freigabeliste zu informieren (höchstens zehn Nachrichten pro Stunde).
