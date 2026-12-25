@@ -56,13 +56,20 @@
             {
                 "title": "Von Lispenhausen nach Bebra",
                 "location": "Lispenhausen",
-                "description": "Auf einer Karte im Maßstab 1:25.000 misst du vom Bahnhof Lispenhausen bis zum Bahnhof Bebra 12,8 cm. Wie weit ist das in der Natur?",
-                "explanation": "1 cm auf der Karte sind 25.000 cm, also 250 m. 12,8 × 250 m = 3.200 m.",
+                "description": "Miss auf der Karte im Maßstab 1:25.000 die Luftlinie vom Bahnhof Lispenhausen (A) bis zum Bahnhof Bebra (B). Wie weit ist das in der Natur?",
+                "explanation": "Das Lineal zeigt 12,8 cm. 1 cm auf der Karte sind 25.000 cm, also 250 m. 12,8 × 250 m = 3.200 m.",
                 "type": "number",
                 "config": {
                     "value": 3200,
-                    "tolerance": 0,
-                    "unit": "m"
+                    "tolerance": 75,
+                    "unit": "m",
+                    "show_map": true,
+                    "grid": "utmref",
+                    "scale": 25000,
+                    "from_lat": 50.99002,
+                    "from_lng": 9.76709,
+                    "to_lat": 50.96899,
+                    "to_lng": 9.7982
                 },
                 "points": 10,
                 "penalty": 3,

@@ -78,7 +78,11 @@ class Task extends Model
 
     public function showsMap(): bool
     {
-        return $this->type->usesMap() && ($this->type !== TaskType::Field || $this->config['show_map']);
+        return match ($this->type) {
+            // Beide zeigen ihre Karte nur auf Wunsch des Admins
+            TaskType::Number, TaskType::Field => $this->config['show_map'] ?? false,
+            default => $this->type->usesMap(),
+        };
     }
 
     /** Lösungshilfe: die Marschrichtung, umgerechnet für einen Kompass, der nach magnetisch Nord zeigt */
@@ -156,6 +160,11 @@ class Task extends Model
                 'marker' => [$this->config['lat'], $this->config['lng']],
             ],
             TaskType::MapPoint => ['view' => $this->view()],
+            TaskType::Number => [
+                'from' => [$this->config['from_lat'], $this->config['from_lng']],
+                'to' => [$this->config['to_lat'], $this->config['to_lng']],
+                'scale' => $this->config['scale'],
+            ],
             TaskType::Bearing => [
                 'from' => [$this->config['from_lat'], $this->config['from_lng']],
                 'to' => [$this->config['to_lat'], $this->config['to_lng']],

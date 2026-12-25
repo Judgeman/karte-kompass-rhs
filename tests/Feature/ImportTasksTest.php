@@ -100,4 +100,24 @@ class ImportTasksTest extends TestCase
 
         $this->assertDatabaseCount('tasks', 1);
     }
+
+    public function test_migration_gives_unchanged_scale_examples_a_map(): void
+    {
+        $this->artisan('app:import-tasks', ['files' => glob(base_path('aufgaben/*.json'))]);
+        $tasks = Task::whereIn('title', ['Luftlinie zum Alheimer', 'Von Lispenhausen nach Bebra'])->orderBy('id')->get();
+        $expected = $tasks->map->only('description', 'explanation', 'config')->all();
+        $old = [
+            'Auf einer Karte im Maßstab 1:50.000 misst du vom Rotenburger Schloss bis zum Gipfel des Alheimers 9,2 cm. Wie weit ist das in der Natur?',
+            'Auf einer Karte im Maßstab 1:25.000 misst du vom Bahnhof Lispenhausen bis zum Bahnhof Bebra 12,8 cm. Wie weit ist das in der Natur?',
+        ];
+        $tasks->each(fn (Task $task, int $index) => $task->update(['description' => $old[$index], 'config' => ['value' => 1, 'tolerance' => 0, 'unit' => 'm']]));
+        $own = $tasks[0]->replicate()->fill(['description' => 'Selbst geschrieben']);
+        $own->save();
+
+        (require database_path('migrations/2026_01_06_000000_add_maps_to_scale_examples.php'))->up();
+
+        $this->assertEquals($expected, $tasks->map(fn (Task $task) => $task->refresh()->only('description', 'explanation', 'config'))->all());
+        $this->assertSame('Selbst geschrieben', $own->refresh()->description);
+        $this->assertFalse($own->showsMap());
+    }
 }

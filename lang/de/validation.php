@@ -61,6 +61,7 @@ return [
         'config.value' => 'Richtige Zahl',
         'config.tolerance' => 'Toleranz',
         'config.unit' => 'Einheit',
+        'config.scale' => 'Maßstab',
         'hint_cost' => 'Preis der Lösungshilfe',
         'config.declination' => 'Missweisung',
         'config.mode' => 'Vorgabe',

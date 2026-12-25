@@ -68,6 +68,12 @@
                 </fieldset>
                 @error('option') <p class="error">{{ $message }}</p> @enderror
             @elseif ($type === TaskType::Number)
+                @if ($task->showsMap())
+                    <p>Zieh die beiden Enden des Lineals auf A und B. Du kannst auch auf die Karte tippen, dann springt das nähere Ende dorthin.</p>
+                    <p class="reading">Lineal: <output data-ruler-reading></output></p>
+                    <p class="help">Das Lineal rechnet mit dem Maßstab 1:{{ number_format($task->config['scale'], 0, ',', '.') }}, egal wie weit du hineinzoomst.
+                        <button type="button" class="link action" data-ruler-reset>Lineal in den Ausschnitt holen</button></p>
+                @endif
                 <x-field name="value" type="number" step="any" required
                     :label="'Deine Antwort'.(($task->config['unit'] ?? null) ? ' in '.$task->config['unit'] : '')" />
             @elseif ($type === TaskType::Coordinates && $task->grid() === 'utmref')

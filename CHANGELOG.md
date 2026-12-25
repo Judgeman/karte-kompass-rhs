@@ -6,6 +6,7 @@
 
 - Neuer Aufgabentyp „Ziel im Gelände finden“: mit Koordinate oder Marschrichtung zum Zielpunkt gehen, geprüft wird per GPS mit dem Smartphone
 - Lösungshilfe für die Missweisung bei Marschrichtungen im Gelände, sie kostet Punkte
+- Karte mit digitalem Lineal: Strecken in Zentimetern messen wie auf einer gedruckten Karte 1:25.000 oder 1:50.000
 - Aufgaben nach Ort filtern: alle Aufgaben eines Orts auf einer Seite, mit Fortschritt
 - Neue Aufgaben rund um Lispenhausen, Bebra, Ronshausen und Bad Hersfeld
 

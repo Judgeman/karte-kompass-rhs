@@ -7,7 +7,7 @@ Web-App zum Üben von Koordinaten, Karte und Kompass. Benutzer melden sich an, l
 | Typ | Was Benutzer tun |
 | --- | --- |
 | Auswahlfrage | Eine von bis zu sechs Antworten wählen |
-| Zahl eingeben | Zum Beispiel eine Entfernung aus dem Maßstab berechnen |
+| Zahl eingeben | Zum Beispiel eine Entfernung aus dem Maßstab berechnen, auf Wunsch mit Karte und digitalem Lineal |
 | Koordinaten ablesen | Koordinate eines markierten Punkts eintippen, als UTMREF oder in Grad |
 | Punkt auf der Karte setzen | Einen gesuchten Punkt auf der Karte anklicken |
 | Peilung mit dem Kompass | Kompass auf der Karte drehen und die Marschrichtungszahl ablesen |

@@ -8,13 +8,20 @@
         {
             "title": "Luftlinie zum Alheimer",
             "location": "Rotenburg",
-            "description": "Auf einer Karte im Maßstab 1:50.000 misst du vom Rotenburger Schloss bis zum Gipfel des Alheimers 9,2 cm. Wie weit ist das in der Natur?",
-            "explanation": "1 cm auf der Karte sind 50.000 cm, also 500 m. 9,2 × 500 m = 4.600 m.",
+            "description": "Miss auf der Karte im Maßstab 1:50.000 die Luftlinie vom Rotenburger Schloss (A) bis zum Gipfel des Alheimers (B). Wie weit ist das in der Natur?",
+            "explanation": "Das Lineal zeigt 9,2 cm. 1 cm auf der Karte sind 50.000 cm, also 500 m. 9,2 × 500 m = 4.600 m.",
             "type": "number",
             "config": {
                 "value": 4600,
-                "tolerance": 0,
-                "unit": "m"
+                "tolerance": 100,
+                "unit": "m",
+                "show_map": true,
+                "grid": "utmref",
+                "scale": 50000,
+                "from_lat": 50.99518,
+                "from_lng": 9.72887,
+                "to_lat": 51.03653,
+                "to_lng": 9.73183
             },
             "points": 10,
             "penalty": 3,

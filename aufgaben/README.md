@@ -55,7 +55,7 @@ php artisan app:import-tasks aufgaben/*.json
 | `type` | Felder in `config` |
 | --- | --- |
 | `choice` (Auswahlfrage) | `options` (2 bis 6 Antworten), `correct` (Nummer der richtigen Antwort, **gezählt ab 0**) |
-| `number` (Zahl eingeben) | `value`, `tolerance`, `unit` (optional) |
+| `number` (Zahl eingeben) | `value`, `tolerance`, `unit` (optional). Mit Karte und Lineal zusätzlich `show_map: true`, `grid`, `scale` (10000, 25000, 50000 oder 100000), `from_lat`, `from_lng`, `to_lat`, `to_lng` |
 | `coordinates` (Koordinaten ablesen) | `grid`, `lat`, `lng`, `tolerance` in Metern, `view_lat`, `view_lng`, `view_zoom` |
 | `map_point` (Punkt auf der Karte setzen) | wie `coordinates` |
 | `bearing` (Peilung mit dem Kompass) | `grid`, `from_lat`, `from_lng`, `to_lat`, `to_lng`, `tolerance` in Grad |

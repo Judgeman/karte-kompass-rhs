@@ -137,6 +137,27 @@ class AdminTest extends TestCase
         $this->assertDatabaseCount('tasks', 0);
     }
 
+    public function test_number_task_with_map_and_ruler(): void
+    {
+        $this->admin();
+        $map = ['value' => 500, 'tolerance' => 50, 'unit' => 'm', 'show_map' => '1', 'grid' => 'utmref', 'scale' => 25000,
+            'from_lat' => 51, 'from_lng' => 9, 'to_lat' => 51.0045, 'to_lng' => 9];
+        $store = fn (array $config) => $this->post('/admin/aufgaben', $this->taskInput(['type' => 'number', 'config' => $config]));
+
+        $store(['scale' => 30000] + $map)->assertSessionHasErrors('config.scale');
+        $store(['to_lat' => 51] + $map)->assertSessionHasErrors('config.to_lat');
+        $store($map)->assertSessionHasNoErrors();
+        $task = Task::sole();
+        $this->assertTrue($task->showsMap());
+        $this->get("/aufgaben/{$task->id}")->assertOk()->assertSee('data-task-map="number"', false)->assertSee('1:25.000');
+        $this->get("/admin/aufgaben/{$task->id}/edit")->assertOk();
+
+        // Ohne Haken bleibt von der Karte nichts übrig
+        $this->put("/admin/aufgaben/{$task->id}", $this->taskInput(['type' => 'number', 'config' => array_diff_key($map, ['show_map' => 0])]))->assertSessionHasNoErrors();
+        $this->assertSame(['value' => 500, 'tolerance' => 50, 'unit' => 'm'], $task->refresh()->config);
+        $this->get("/aufgaben/{$task->id}")->assertOk()->assertDontSee('data-task-map', false);
+    }
+
     public function test_changing_points_keeps_points_already_earned(): void
     {
         $task = Task::factory()->create();

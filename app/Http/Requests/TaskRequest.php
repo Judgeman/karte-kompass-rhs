@@ -11,6 +11,9 @@ use Illuminate\Validation\Validator;
 /** Der Zugriff ist über die Admin-Middleware der Route geschützt. */
 class TaskRequest extends FormRequest
 {
+    /** Übliche Maßstäbe topografischer Karten */
+    public const MAP_SCALES = [10000, 25000, 50000, 100000];
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
@@ -46,6 +49,14 @@ class TaskRequest extends FormRequest
                 'config.value' => ['required', 'numeric'],
                 'config.tolerance' => ['required', 'numeric', 'min:0'],
                 'config.unit' => ['nullable', 'string', 'max:20'],
+                ...($this->boolean('config.show_map') ? [
+                    'config.grid' => $grid,
+                    'config.scale' => ['required', 'integer', Rule::in(self::MAP_SCALES)],
+                    'config.from_lat' => $lat,
+                    'config.from_lng' => $lng,
+                    'config.to_lat' => $lat,
+                    'config.to_lng' => $lng,
+                ] : []),
             ],
             TaskType::Coordinates, TaskType::MapPoint => [
                 'config.grid' => $grid,
@@ -109,7 +120,8 @@ class TaskRequest extends FormRequest
                 $validator->errors()->add('config.lat', 'Das Ziel liegt zu nah am Ausgangspunkt. Es muss mehr als doppelt so weit weg sein wie die erlaubte Abweichung.');
             }
 
-            if ($this->input('type') === TaskType::Bearing->value
+            if (($this->input('type') === TaskType::Bearing->value
+                || ($this->input('type') === TaskType::Number->value && $this->boolean('config.show_map')))
                 && (float) $config['from_lat'] === (float) $config['to_lat']
                 && (float) $config['from_lng'] === (float) $config['to_lng']) {
                 $validator->errors()->add('config.to_lat', 'Standort und Ziel müssen verschieden sein.');
@@ -128,6 +140,10 @@ class TaskRequest extends FormRequest
             ? $this->compactOptions($data['config'])
             : array_map(fn ($value) => is_numeric($value) ? $value + 0 : $value, $data['config']);
 
+        // Nur speichern, wenn gewählt: Sonst sähen ältere Aufgaben beim Speichern geändert aus und Fehlversuche verfielen
+        if ($data['type'] === TaskType::Number->value && $this->boolean('config.show_map')) {
+            $data['config']['show_map'] = true;
+        }
         if ($data['type'] === TaskType::Field->value) {
             $data['config']['show_map'] = $this->boolean('config.show_map');
         }

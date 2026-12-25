@@ -74,6 +74,47 @@
                 <x-field name="config.tolerance" id="tolerance-number" label="Erlaubte Abweichung" type="number" step="any" min="0" :value="$config['tolerance'] ?? 0" required />
                 <x-field name="config.unit" label="Einheit (optional)" maxlength="20" placeholder="m" :value="$config['unit'] ?? null" />
             </div>
+            @php $showRuler = old('_token') ? old('config.show_map') : ($config['show_map'] ?? false); @endphp
+            <label class="check"><input type="checkbox" name="config[show_map]" value="1" data-toggles="ruler-fields" @checked($showRuler)> Karte mit Lineal zeigen, um eine Strecke zu messen</label>
+            <fieldset id="ruler-fields" @disabled(! $showRuler) @if (! $showRuler) hidden @endif>
+                <p class="help">Setze A und B per Klick auf die Karte, danach kannst du sie verschieben. Die Benutzer messen dazwischen mit einem Lineal, das Zentimeter im gewählten Maßstab anzeigt.</p>
+                <div class="columns">
+                    <div class="field">
+                        <label for="ruler-scale">Maßstab</label>
+                        <select id="ruler-scale" name="config[scale]" required>
+                            @foreach (\App\Http\Requests\TaskRequest::MAP_SCALES as $scale)
+                                <option value="{{ $scale }}" @selected((int) old('config.scale', $config['scale'] ?? 25000) === $scale)>1:{{ number_format($scale, 0, ',', '.') }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="grid-ruler">Kartengitter</label>
+                        <select id="grid-ruler" name="config[grid]" required>
+                            @foreach (['utmref' => 'UTMREF', 'geo' => 'Grad und Minuten'] as $value => $label)
+                                <option value="{{ $value }}" @selected(old('config.grid', $config['grid'] ?? 'utmref') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="map" data-admin-map="ruler"></div>
+                <p class="help" data-distance>Setze A und B, dann steht hier die Entfernung.</p>
+                <div class="columns">
+                    <div class="field">
+                        <label for="utmref-ruler-from">A UTMREF</label>
+                        <input id="utmref-ruler-from" data-utmref="from_lat from_lng" placeholder="32U ME 12345 67890" autocomplete="off">
+                    </div>
+                    <x-field name="config.from_lat" id="ruler-from-lat" label="A Breite" type="number" step="any" min="-85" max="85" :value="$config['from_lat'] ?? null" required />
+                    <x-field name="config.from_lng" id="ruler-from-lng" label="A Länge" type="number" step="any" min="-180" max="180" :value="$config['from_lng'] ?? null" required />
+                </div>
+                <div class="columns">
+                    <div class="field">
+                        <label for="utmref-ruler-to">B UTMREF</label>
+                        <input id="utmref-ruler-to" data-utmref="to_lat to_lng" placeholder="32U ME 12345 67890" autocomplete="off">
+                    </div>
+                    <x-field name="config.to_lat" id="ruler-to-lat" label="B Breite" type="number" step="any" min="-85" max="85" :value="$config['to_lat'] ?? null" required />
+                    <x-field name="config.to_lng" id="ruler-to-lng" label="B Länge" type="number" step="any" min="-180" max="180" :value="$config['to_lng'] ?? null" required />
+                </div>
+            </fieldset>
         </fieldset>
 
         @php $isPoint = in_array($currentType, ['coordinates', 'map_point'], true); @endphp

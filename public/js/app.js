@@ -93,12 +93,12 @@
     /* ---------- Karte ---------- */
 
     /** gridMode: 'utmref' oder 'geo' */
-    function createMap(element, gridMode) {
+    function createMap(element, gridMode, scaleBar = true) {
         const tiles = JSON.parse(document.body.dataset.tiles);
         const map = L.map(element, { maxZoom: tiles.max_zoom, scrollWheelZoom: true });
         map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
         L.tileLayer(tiles.tile_url, { attribution: tiles.attribution, maxZoom: tiles.max_zoom }).addTo(map);
-        L.control.scale({ imperial: false }).addTo(map);
+        if (scaleBar) L.control.scale({ imperial: false }).addTo(map);
         map.gridMode = gridMode;
         addGrid(map);
         return map;
@@ -327,9 +327,91 @@
         return marker;
     }
 
+    const formatCentimetres = (metres, scale) => `${(metres * 100 / scale).toFixed(1).replace('.', ',')} cm`;
+
+    /** Lineal mit zwei Enden, das die Strecke in Zentimetern einer gedruckten Karte im Maßstab 1:scale anzeigt */
+    function setupRuler(map, { from, to, scale }, form) {
+        const reading = form.querySelector('[data-ruler-reading]');
+        map.fitBounds([from, to], { padding: [50, 50] });
+        pin(from, 'A', { interactive: false }).addTo(map);
+        pin(to, 'B', { interactive: false }).addTo(map);
+
+        const body = L.polyline([], { color: '#fff', weight: 12, opacity: .85, interactive: false }).addTo(map);
+        const marks = L.polyline([], { color: '#143f5a', weight: 2, interactive: false }).addTo(map);
+        const label = L.tooltip({ permanent: true, direction: 'top', offset: [0, -10], className: 'ruler-label' });
+        const html = `<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true">
+            <circle r="17" fill="rgb(255 255 255 / .35)" stroke="#fff" stroke-width="7"/><circle r="17" fill="none" stroke="#1f658f" stroke-width="4"/>
+            <path d="M-14 0H-4M4 0H14M0-14V-4M0 4V14" stroke="#143f5a" stroke-width="1.5"/></svg>`;
+        const ends = ['linkes', 'rechtes'].map((side) => L.marker(map.getCenter(), {
+            draggable: true,
+            zIndexOffset: 1000,
+            icon: L.divIcon({ className: 'ruler-end', html, iconSize: [44, 44] }),
+            title: `Lineal, ${side} Ende`,
+            alt: `Lineal, ${side} Ende. Mit den Pfeiltasten verschieben.`,
+        }).addTo(map));
+
+        const draw = () => {
+            const [start, end] = ends.map((marker) => marker.getLatLng());
+            const [a, b] = [start, end].map((position) => map.latLngToLayerPoint(position));
+            const metres = map.distance(start, end);
+            const centimetres = metres * 100 / scale;
+            const length = a.distanceTo(b);
+            const lines = [[start, end]];
+            // Striche für jeden vollen Zentimeter, solange sie sich nicht drängen
+            if (length / centimetres >= 5) {
+                const step = b.subtract(a).divideBy(centimetres);
+                const side = L.point(-step.y, step.x).divideBy(length / centimetres);
+                for (let i = 0; i <= centimetres; i += 1) {
+                    const tick = a.add(step.multiplyBy(i));
+                    const reach = side.multiplyBy(i % 5 === 0 ? 6 : 4);
+                    lines.push([tick.subtract(reach), tick.add(reach)].map((point) => map.layerPointToLatLng(point)));
+                }
+            }
+            body.setLatLngs([start, end]);
+            marks.setLatLngs(lines);
+            const text = formatCentimetres(metres, scale);
+            label.setLatLng(map.layerPointToLatLng(a.add(b).divideBy(2))).setContent(text);
+            if (!map.hasLayer(label)) label.addTo(map);
+            reading.textContent = text;
+        };
+        const reset = () => {
+            const { x, y } = map.getSize();
+            ends[0].setLatLng(map.containerPointToLatLng([x * .25, y * .5]));
+            ends[1].setLatLng(map.containerPointToLatLng([x * .75, y * .5]));
+            draw();
+        };
+
+        const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+        ends.forEach((marker) => {
+            marker.on('drag', draw);
+            marker.getElement().addEventListener('keydown', (event) => {
+                if (!arrows[event.key]) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const move = L.point(arrows[event.key]).multiplyBy(event.shiftKey ? 20 : 2);
+                marker.setLatLng(map.layerPointToLatLng(map.latLngToLayerPoint(marker.getLatLng()).add(move)));
+                draw();
+            });
+        });
+        map.on('click', ({ latlng }) => {
+            const distance = (marker) => map.distance(marker.getLatLng(), latlng);
+            (distance(ends[0]) <= distance(ends[1]) ? ends[0] : ends[1]).setLatLng(latlng);
+            draw();
+        });
+        map.on('zoomend', draw);
+        form.querySelector('[data-ruler-reset]').addEventListener('click', reset);
+        reset();
+    }
+
     function setupTaskMap(element) {
         const data = JSON.parse(element.dataset.map);
-        const map = createMap(element, data.grid);
+        // Beim Messen mit dem Lineal würde der Maßstabsbalken die Umrechnung vorwegnehmen
+        const map = createMap(element, data.grid, element.dataset.taskMap !== 'number');
+
+        if (element.dataset.taskMap === 'number') {
+            setupRuler(map, data, element.closest('form'));
+            return;
+        }
 
         if (element.dataset.taskMap === 'bearing') {
             const dialSize = map.getSize().x < 500 ? 220 : 240;
@@ -509,12 +591,22 @@
             point: [['lat', 'lng', 'Gesuchter Punkt']],
             bearing: [['from_lat', 'from_lng', 'Standort'], ['to_lat', 'to_lng', 'Ziel']],
             field: [['from_lat', 'from_lng', 'Ausgangspunkt'], ['lat', 'lng', 'Ziel']],
+            ruler: [['from_lat', 'from_lng', 'A'], ['to_lat', 'to_lng', 'B']],
         }[kind].map(([latKey, lngKey, text]) => ({ lat: input(latKey), lng: input(lngKey), text, marker: null,
             utmref: fieldset.querySelector(`[data-utmref="${latKey} ${lngKey}"]`),
         }));
 
         // Bei Geländeaufgaben gibt es den Ausgangspunkt nur, wenn eine Marschrichtung vorgegeben wird
         const activePoints = () => points.filter((point) => !point.lat.closest('[data-mode]')?.disabled);
+
+        const showDistance = () => {
+            const [from, to] = points.map((point) => point.marker?.getLatLng());
+            if (kind !== 'ruler' || !from || !to) return;
+            const metres = map.distance(from, to);
+            fieldset.querySelector('[data-distance]').textContent = `Von A nach B sind es ${Math.round(metres).toLocaleString('de-DE')} m Luftlinie, `
+                + `das Lineal zeigt ${formatCentimetres(metres, input('scale').value)}. Erlaube bei der Lösung etwas Abweichung, 2 mm auf der Karte sind hier ${input('scale').value / 500} m.`;
+        };
+        if (kind === 'ruler') input('scale').addEventListener('change', showDistance);
 
         const show = (point) => {
             if (!activePoints().includes(point)) return;
@@ -524,10 +616,12 @@
             point.utmref.setCustomValidity('');
             if (point.marker) {
                 point.marker.setLatLng(position);
+                showDistance();
                 return;
             }
             point.marker = pin(position, point.text, { draggable: true }).addTo(map);
             point.marker.on('dragend', () => write(point, point.marker.getLatLng()));
+            showDistance();
         };
         const write = (point, position) => {
             const wrapped = position.wrap();
@@ -595,7 +689,7 @@
                 }
             });
         });
-        if (kind === 'bearing' && points.every((point) => point.marker)) focusPoints();
+        if (['bearing', 'ruler'].includes(kind) && points.every((point) => point.marker)) focusPoints();
 
         map.on('click', (event) => {
             const active = activePoints();
@@ -617,12 +711,18 @@
                 fieldset.disabled = !active;
                 const element = fieldset.querySelector('[data-admin-map]');
                 // Leaflet braucht ein sichtbares Element, deshalb erst jetzt anlegen
-                if (active && element && !element.dataset.ready) {
+                if (active && element && !element.closest('[hidden]') && !element.dataset.ready) {
                     element.dataset.ready = '1';
                     setupAdminMap(element);
                 }
             });
         };
+        form.querySelectorAll('[data-toggles]').forEach((checkbox) => checkbox.addEventListener('change', () => {
+            const fields = document.getElementById(checkbox.dataset.toggles);
+            fields.hidden = !checkbox.checked;
+            fields.disabled = !checkbox.checked;
+            update();
+        }));
         type.addEventListener('change', update);
         update();
     }
