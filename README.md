@@ -34,6 +34,12 @@ Punkte gibt es pro Aufgabe einmal, bei der ersten richtigen Lösung. Jeder Fehlv
 - **Mit Einmal-Code:** Unter „Verwaltung → Benutzer“ Codes erstellen und weitergeben. Das Konto ist sofort aktiv.
 - **Ohne Code:** Wer sich ohne Code einträgt, kommt auf die Freigabeliste und kann sich anmelden, sobald ein Admin die Anfrage freigibt. Ist der E-Mail-Versand eingerichtet, bekommen die Admins eine Nachricht über die Anfrage und die Person eine über die Freigabe.
 
+## Ausprobieren ohne Installation
+
+[In GitHub Codespaces öffnen](https://codespaces.new/Judgeman/karte-kompass-rhs) startet die App samt Beispielaufgaben in der Cloud. Der erste Start dauert ein paar Minuten, danach öffnet sich die Seite zur Einrichtung. Die Adresse steht auch im Reiter „Ports“ und funktioniert auf dem Smartphone, solange du dort mit demselben GitHub-Konto angemeldet bist.
+
+Das ist nur zum Testen gedacht: Löschst du den Codespace unter [github.com/codespaces](https://github.com/codespaces), sind auch alle Daten darin weg.
+
 ## Einrichten
 
 Voraussetzungen: PHP 8.3 oder neuer mit `pdo_sqlite` oder `pdo_mysql`, dazu Composer. Node.js wird nicht gebraucht.

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Invitation;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -123,5 +124,14 @@ class AuthTest extends TestCase
         $this->artisan('app:make-admin', ['email' => $user->email])->assertSuccessful();
         $this->assertTrue($user->fresh()->is_admin);
         $this->artisan('app:make-admin', ['email' => 'niemand@example.com'])->assertFailed();
+    }
+
+    public function test_links_use_app_url_when_forced(): void
+    {
+        config(['app.url' => 'https://karte.example.com', 'app.force_url' => true]);
+        (new AppServiceProvider($this->app))->boot();
+
+        $this->assertSame('https://karte.example.com/anmelden', route('login'));
+        $this->assertSame('https://karte.example.com/css/app.css', asset('css/app.css'));
     }
 }
