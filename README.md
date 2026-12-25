@@ -141,11 +141,13 @@ php artisan db:seed --force      # optional: Beispielaufgaben
 
 Dann den ganzen Ordner außer `.git` und `tests` hochladen, auch versteckte Dateien wie `public/.htaccess`. **Die `.env` kommt zuletzt**: Ohne sie läuft die App nicht, und niemand kann dir beim Anlegen des Admin-Kontos zuvorkommen. PHP muss in `storage`, `bootstrap/cache` und `database` schreiben dürfen.
 
-Zum Aktualisieren im selben Ordner `git pull` und `composer install --no-dev --optimize-autoloader` ausführen und hochladen, aber **`.env`, `database/database.sqlite` und `storage` auf dem Server nie überschreiben**. Kamen in `database/migrations` neue Dateien dazu, vor dem Hochladen zusätzlich:
+#### Aktualisieren per SFTP
 
-1. Auf dem Server `.env` umbenennen, damit währenddessen niemand etwas speichert.
-2. `database/database.sqlite` herunterladen, eine Kopie als Backup behalten und lokal `php artisan migrate --force` ausführen.
-3. Neue Dateien und die Datenbank hochladen, dann `.env` zurückbenennen.
+1. Im selben Ordner `git pull` und `composer install --no-dev --optimize-autoloader` ausführen.
+2. Hochladen, aber **`.env`, `database/database.sqlite` und `storage` auf dem Server nie überschreiben**. Der Ordner `vendor` muss nur mit, wenn Composer etwas geändert hat.
+3. Die Seite als Admin öffnen. Passt die Datenbank noch nicht zur neuen Version, erscheint der Knopf **„Datenbank aktualisieren“**. Bis dahin sehen alle anderen eine Hinweisseite.
+
+Vor der Änderung sichert die App eine SQLite-Datenbank nach `storage/app/backups`. Um eine Sicherung zurückzuspielen, lädst du sie herunter und ersetzt damit `database/database.sqlite`. Dazu gehören dann auch die Programmdateien der vorherigen Version.
 
 ### E-Mail einrichten
 
@@ -164,7 +166,9 @@ Die Fußzeile zeigt die laufende Version, angemeldete Benutzer kommen von dort z
 1. Jede Änderung bekommt eine Zeile unter „Unveröffentlicht“ in `CHANGELOG.md`. In der App ist dieser Abschnitt nicht zu sehen.
 2. Zur Veröffentlichung kommen die Zeilen unter eine neue Überschrift wie `## 0.2.0 (31.01.2027)`, und `version` in `config/app.php` bekommt dieselbe Nummer. Ein Test prüft, dass beide übereinstimmen.
 
-### Aktualisieren
+### Aktualisieren mit Kommandozeile
+
+Ohne Kommandozeile siehe [Aktualisieren per SFTP](#aktualisieren-per-sftp).
 
 ```sh
 cd /var/www/karte-kompass-rhs

@@ -44,6 +44,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/email', [Admin\MailSettingsController::class, 'destroy'])->name('mail.destroy');
         Route::post('/email/test', [Admin\MailSettingsController::class, 'test'])->middleware('throttle:10,1')->name('mail.test');
 
+        Route::get('/aktualisieren', [Admin\UpdateController::class, 'show'])->name('update.show');
+        Route::post('/aktualisieren', [Admin\UpdateController::class, 'run'])->name('update.run');
+
         Route::get('/import-export', [Admin\TransferController::class, 'show'])->name('transfer.show');
         Route::post('/import-export', [Admin\TransferController::class, 'import'])->name('transfer.import');
         Route::get('/import-export/alle', [Admin\TransferController::class, 'exportAll'])->name('transfer.export-all');

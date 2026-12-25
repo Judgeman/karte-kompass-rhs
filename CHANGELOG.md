@@ -12,6 +12,7 @@
 ### Für Admins
 
 - Vier Geländeaufgaben in Rotenburg, Bebra und Bad Hersfeld als Entwurf (neue Beispiele mit `php artisan db:seed` ergänzen)
+- Knopf „Datenbank aktualisieren“ nach dem Hochladen einer neuen Version, mit automatischer Sicherung
 - Import und Export: Aufgaben als JSON-Dateien hochladen und herunterladen, die Beispiele liegen im Ordner `aufgaben`
 
 ## 0.1.0 (24.12.2026)
