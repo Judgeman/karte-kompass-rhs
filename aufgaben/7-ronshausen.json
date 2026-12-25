@@ -8,6 +8,7 @@
         "tasks": [
             {
                 "title": "Gipfel des Kehlbergs",
+                "location": "Ronshausen",
                 "description": "Der markierte Punkt ist der Gipfel des Kehlbergs bei Ronshausen. Lies seine UTMREF-Koordinate ab, mit je 3 Ziffern.",
                 "explanation": "Mit je 3 Ziffern gibst du ein Quadrat von 100 Metern an: 32U NB 620 445.",
                 "type": "coordinates",
@@ -26,6 +27,7 @@
             },
             {
                 "title": "Treffpunkt in Ronshausen",
+                "location": "Ronshausen",
                 "description": "Jemand gibt dir die Koordinate 32U NB 6038 4448 durch. Setze den Punkt auf der Karte.",
                 "explanation": "Die Koordinate führt zur evangelischen Kirche in Ronshausen.",
                 "type": "map_point",
@@ -53,6 +55,7 @@
         "tasks": [
             {
                 "title": "Vom Lingelkopf zum Hühnerkopf",
+                "location": "Ronshausen",
                 "description": "Bei Ronshausen liegen der Lingelkopf mit 263 m und der Hühnerkopf mit 417 m. Wie viele Höhenmeter liegen zwischen den beiden Gipfeln?",
                 "explanation": "417 m − 263 m = 154 m.",
                 "type": "number",
@@ -76,6 +79,7 @@
         "tasks": [
             {
                 "title": "Vom Bahnhof Ronshausen zum Kehlberg",
+                "location": "Ronshausen",
                 "description": "Du stehst am Bahnhof Ronshausen und willst zum Kehlberg. Welche Marschrichtungszahl stellst du ein?",
                 "explanation": "Der Kehlberg liegt fast genau im Osten, die Peilung beträgt rund 81°.",
                 "type": "bearing",

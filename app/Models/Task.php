@@ -7,12 +7,14 @@ use App\Support\Geo;
 use App\Support\Utmref;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'title', 'description', 'explanation', 'type', 'config', 'points', 'penalty', 'hint_cost', 'position', 'is_published'])]
+#[Fillable(['category_id', 'title', 'location', 'description', 'explanation', 'type', 'config', 'points', 'penalty', 'hint_cost', 'position', 'is_published'])]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
@@ -28,6 +30,18 @@ class Task extends Model
             'config' => 'array',
             'is_published' => 'boolean',
         ];
+    }
+
+    /** Veröffentlichte Aufgaben eines Orts, in der Reihenfolge der Übersicht */
+    #[Scope]
+    protected function inLocation(Builder $query, string $location): void
+    {
+        $query->select('tasks.*')
+            ->join('categories', 'categories.id', '=', 'tasks.category_id')
+            ->where('tasks.location', $location)
+            ->where('tasks.is_published', true)
+            ->orderBy('categories.position')->orderBy('categories.name')
+            ->orderBy('tasks.position')->orderBy('tasks.id');
     }
 
     public function category(): BelongsTo

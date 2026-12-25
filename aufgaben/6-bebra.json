@@ -8,6 +8,7 @@
         "tasks": [
             {
                 "title": "Wasserturm in Bebra",
+                "location": "Bebra",
                 "description": "Der markierte Punkt ist der Wasserturm in Bebra. Lies seine UTMREF-Koordinate am Gitter ab, mit je 4 Ziffern.",
                 "explanation": "Der Wasserturm liegt bei 32U NB 5640 4620.",
                 "type": "coordinates",
@@ -26,6 +27,7 @@
             },
             {
                 "title": "Treffpunkt in Bebra",
+                "location": "Bebra",
                 "description": "Als Treffpunkt wird dir 32U NB 5549 4691 durchgegeben. Setze den Punkt auf der Karte.",
                 "explanation": "Der Treffpunkt ist die Auferstehungskirche.",
                 "type": "map_point",
@@ -53,6 +55,7 @@
         "tasks": [
             {
                 "title": "Von Bebra nach Ronshausen",
+                "location": "Bebra",
                 "description": "Vom Bahnhof Bebra bis zum Bahnhof Ronshausen sind es 4,7 km Luftlinie. Wie viele Zentimeter sind das auf einer Karte im Maßstab 1:25.000?",
                 "explanation": "1 cm auf der Karte sind 250 m, 1 km sind also 4 cm. 4,7 × 4 cm = 18,8 cm.",
                 "type": "number",
@@ -76,6 +79,7 @@
         "tasks": [
             {
                 "title": "Vom Wasserturm zum Kesselsberg",
+                "location": "Bebra",
                 "description": "Du stehst am Wasserturm in Bebra und willst zum Kesselsberg. Welche Marschrichtungszahl stellst du ein?",
                 "explanation": "Der Kesselsberg liegt im Nordnordosten, die Peilung beträgt rund 19°.",
                 "type": "bearing",
@@ -102,6 +106,7 @@
         "tasks": [
             {
                 "title": "In der Mende-Anlage",
+                "location": "Bebra",
                 "description": "Starte am Ausgangspunkt in der August-Wilhelm-Mende-Anlage in Bebra und geh mit dem Kompass zum Ziel. Zähle dabei deine Schritte.",
                 "explanation": "Das Ziel ist die Weggabelung am Teich.",
                 "type": "field",

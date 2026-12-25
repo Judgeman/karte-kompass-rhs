@@ -8,6 +8,7 @@
         "tasks": [
             {
                 "title": "Stiftsruine in Bad Hersfeld",
+                "location": "Bad Hersfeld",
                 "description": "Der markierte Punkt ist die Stiftsruine in Bad Hersfeld. Lies ihre UTMREF-Koordinate am Gitter ab, mit je 4 Ziffern.",
                 "explanation": "Die Stiftsruine liegt bei 32U NB 4946 3523.",
                 "type": "coordinates",
@@ -26,6 +27,7 @@
             },
             {
                 "title": "Aussicht über Bad Hersfeld",
+                "location": "Bad Hersfeld",
                 "description": "Jemand schickt dich zu einem Aussichtspunkt bei 32U NB 4839 3491. Setze den Punkt auf der Karte.",
                 "explanation": "Die Koordinate führt zum Robert-Heil-Turm auf dem Tageberg.",
                 "type": "map_point",
@@ -53,6 +55,7 @@
         "tasks": [
             {
                 "title": "Von Bad Hersfeld nach Bebra",
+                "location": "Bad Hersfeld",
                 "description": "Vom Bahnhof Bad Hersfeld bis zum Bahnhof Bebra sind es 12,4 km Luftlinie. Wie viele Minuten bist du mindestens unterwegs, wenn du 4 km in der Stunde gehst?",
                 "explanation": "Für 1 km brauchst du 15 Minuten. 12,4 × 15 = 186 Minuten, also gut 3 Stunden. Auf echten Wegen dauert es länger, weil sie nicht schnurgerade verlaufen.",
                 "type": "number",
@@ -76,6 +79,7 @@
         "tasks": [
             {
                 "title": "Vom Bahnhof Bad Hersfeld zum Tageberg",
+                "location": "Bad Hersfeld",
                 "description": "Du stehst am Bahnhof Bad Hersfeld und willst zum Tageberg. Welche Marschrichtungszahl stellst du ein?",
                 "explanation": "Der Tageberg liegt im Westsüdwesten, die Peilung beträgt rund 251°.",
                 "type": "bearing",
@@ -102,6 +106,7 @@
         "tasks": [
             {
                 "title": "Treffpunkt in der Hersfelder Altstadt",
+                "location": "Bad Hersfeld",
                 "description": "Finde den Zielpunkt in der Altstadt von Bad Hersfeld. Dort steht ein Denkmal.",
                 "explanation": "Das Ziel ist das Lingg-Denkmal am Linggplatz.",
                 "type": "field",

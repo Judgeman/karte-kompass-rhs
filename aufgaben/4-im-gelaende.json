@@ -7,6 +7,7 @@
     "tasks": [
         {
             "title": "Treffpunkt im Schlosspark",
+            "location": "Rotenburg",
             "description": "Finde den Zielpunkt im Rotenburger Schlosspark. Er liegt an einer Weggabelung.",
             "type": "field",
             "config": {
@@ -26,6 +27,7 @@
         },
         {
             "title": "Vom Brunnen aus",
+            "location": "Rotenburg",
             "description": "Starte am Brunnen im Rotenburger Schlosspark und geh mit dem Kompass zum Ziel. Zähle dabei deine Schritte.",
             "explanation": "Das Ziel ist die Weggabelung im Westen des Parks.",
             "type": "field",

@@ -8,6 +8,7 @@
         "tasks": [
             {
                 "title": "Kirche in Lispenhausen",
+                "location": "Lispenhausen",
                 "description": "Der markierte Punkt ist die Kirche in Lispenhausen. Lies ihre UTMREF-Koordinate am Gitter ab, mit je 4 Ziffern.",
                 "explanation": "Erst rechts, dann hoch: Die Kirche liegt bei 32U NB 5397 4906.",
                 "type": "coordinates",
@@ -26,6 +27,7 @@
             },
             {
                 "title": "Treffpunkt in Lispenhausen",
+                "location": "Lispenhausen",
                 "description": "Ihr trefft euch bei 32U NB 5383 4899. Setze den Punkt auf der Karte.",
                 "explanation": "Der Treffpunkt ist der Bahnhof Lispenhausen.",
                 "type": "map_point",
@@ -53,6 +55,7 @@
         "tasks": [
             {
                 "title": "Von Lispenhausen nach Bebra",
+                "location": "Lispenhausen",
                 "description": "Auf einer Karte im Maßstab 1:25.000 misst du vom Bahnhof Lispenhausen bis zum Bahnhof Bebra 12,8 cm. Wie weit ist das in der Natur?",
                 "explanation": "1 cm auf der Karte sind 25.000 cm, also 250 m. 12,8 × 250 m = 3.200 m.",
                 "type": "number",
@@ -76,6 +79,7 @@
         "tasks": [
             {
                 "title": "Von Lispenhausen nach Rotenburg",
+                "location": "Lispenhausen",
                 "description": "Du stehst am Bahnhof Lispenhausen. Welche Marschrichtungszahl führt dich zum Rotenburger Schloss?",
                 "explanation": "Das Schloss liegt im Westen, etwas nach Norden versetzt. Die Peilung beträgt rund 282°.",
                 "type": "bearing",

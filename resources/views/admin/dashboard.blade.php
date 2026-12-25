@@ -31,11 +31,12 @@
             @else
                 <div class="table-scroll">
                     <table>
-                        <thead><tr><th>Aufgabe</th><th>Typ</th><th>Status</th><th class="num">Punkte</th><th class="num">Gelöst von</th></tr></thead>
+                        <thead><tr><th>Aufgabe</th><th>Ort</th><th>Typ</th><th>Status</th><th class="num">Punkte</th><th class="num">Gelöst von</th></tr></thead>
                         <tbody>
                         @foreach ($category->tasks as $task)
                             <tr>
                                 <td><a href="{{ route('admin.tasks.edit', $task) }}">{{ $task->title }}</a></td>
+                                <td>{{ $task->location }}</td>
                                 <td>{{ $task->type->label() }}</td>
                                 <td>{{ $task->is_published ? 'Veröffentlicht' : 'Entwurf' }}</td>
                                 <td class="num">{{ $task->points }}</td>

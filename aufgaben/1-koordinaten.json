@@ -7,6 +7,7 @@
     "tasks": [
         {
             "title": "Wo liegt das Rotenburger Schloss?",
+            "location": "Rotenburg",
             "description": "Der markierte Punkt ist das Landgräfliche Schloss. Lies seine UTMREF-Koordinate am Gitter ab, mit je 4 Ziffern.",
             "explanation": "Erst rechts, dann hoch: Lies die Linie links vom Punkt ab und schätze die Zehntel bis zum Punkt. Dann dasselbe mit der Linie unter dem Punkt. Das Schloss liegt bei 32U NB 5114 4954.",
             "type": "coordinates",
@@ -25,6 +26,7 @@
         },
         {
             "title": "Treffpunkt an der Fulda",
+            "location": "Rotenburg",
             "description": "Als Treffpunkt wird dir 32U NB 5110 4967 durchgegeben. Setze den Punkt auf der Karte.",
             "explanation": "Der Treffpunkt ist die Alte Fuldabrücke. 511 und 496 sind die Gitterlinien links und unter dem Punkt, die letzte Ziffer steht jeweils für weitere 10-Meter-Schritte.",
             "type": "map_point",
@@ -43,6 +45,7 @@
         },
         {
             "title": "Gipfel des Alheimers",
+            "location": "Rotenburg",
             "description": "Der markierte Punkt ist der Gipfel des Alheimers nördlich von Rotenburg. Lies seine UTMREF-Koordinate ab, mit je 3 Ziffern.",
             "explanation": "Mit je 3 Ziffern gibst du ein Quadrat von 100 Metern an: 32U NB 513 541.",
             "type": "coordinates",

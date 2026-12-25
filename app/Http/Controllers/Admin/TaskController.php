@@ -70,6 +70,7 @@ class TaskController extends Controller
             'task' => $task,
             'categories' => Category::orderBy('position')->orderBy('name')->get(),
             'types' => TaskType::cases(),
+            'locations' => Task::whereNotNull('location')->distinct()->orderBy('location')->pluck('location'),
         ]);
     }
 }

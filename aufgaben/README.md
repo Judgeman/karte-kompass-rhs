@@ -27,6 +27,7 @@ php artisan app:import-tasks aufgaben/*.json
     "tasks": [
         {
             "title": "Höhenunterschied",
+            "location": "Rotenburg",
             "description": "Wie viele Höhenmeter liegen zwischen 256 m und 549 m?",
             "explanation": "549 m − 256 m = 293 m",
             "type": "number",
@@ -42,6 +43,7 @@ php artisan app:import-tasks aufgaben/*.json
 | Feld | Bedeutung |
 | --- | --- |
 | `title`, `description` | Titel und Aufgabenstellung |
+| `location` | Ort, nach dem Benutzer filtern können, optional. Weglassen, wenn er die Lösung verraten würde |
 | `explanation` | Erklärung nach dem Lösen, optional |
 | `type`, `config` | Aufgabentyp und Lösung, siehe unten |
 | `points`, `penalty` | Punkte und Abzug je Fehlversuch |

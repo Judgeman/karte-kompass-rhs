@@ -25,7 +25,7 @@ class TransferTest extends TestCase
     {
         return Category::with('tasks')->orderBy('name')->get()->map(fn ($category) => [
             $category->only('name', 'description', 'position'),
-            $category->tasks->map->only('title', 'description', 'explanation', 'type', 'config', 'points', 'penalty', 'hint_cost', 'is_published', 'position')->all(),
+            $category->tasks->map->only('title', 'location', 'description', 'explanation', 'type', 'config', 'points', 'penalty', 'hint_cost', 'is_published', 'position')->all(),
         ])->all();
     }
 

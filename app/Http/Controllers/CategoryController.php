@@ -20,7 +20,18 @@ class CategoryController extends Controller
             ->orderBy('position')->orderBy('name')
             ->get();
 
-        return view('categories.index', ['categories' => $categories, 'points' => $user->totalPoints()]);
+        $locations = $categories->flatMap->publishedTasks
+            ->whereNotNull('location')
+            ->groupBy('location')
+            ->sortKeys(SORT_NATURAL | SORT_FLAG_CASE);
+        $location = $request->query('ort');
+
+        return view('categories.index', [
+            'categories' => $categories,
+            'points' => $user->totalPoints(),
+            'locations' => $locations,
+            'location' => is_string($location) && $locations->has($location) ? $location : null,
+        ]);
     }
 
     public function show(Request $request, Category $category): View

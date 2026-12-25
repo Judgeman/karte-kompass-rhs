@@ -19,7 +19,11 @@ class TaskController extends Controller
         $this->ensureVisible($request, $task);
 
         $user = $request->user();
-        $next = $task->category->publishedTasks()
+        $location = $this->location($request, $task);
+        $candidates = $location === null
+            ? $task->category->publishedTasks()
+            : Task::inLocation($location);
+        $next = $candidates
             ->whereKeyNot($task->id)
             ->whereDoesntHave('solutions', fn ($query) => $query->whereBelongsTo($user))
             ->first();
@@ -30,6 +34,7 @@ class TaskController extends Controller
             'available' => $task->availablePoints($user),
             'hintUsed' => $task->hintUses()->whereBelongsTo($user)->exists(),
             'next' => $next,
+            'location' => $location,
         ]);
     }
 
@@ -52,7 +57,7 @@ class TaskController extends Controller
             return $this->record($user, $task, $stored, $result);
         });
 
-        return redirect()->route('tasks.show', $task)
+        return redirect()->route('tasks.show', ['task' => $task, 'ort' => $this->location($request, $task)])
             ->withInput($stored)
             ->with('result', ['correct' => $result->correct, 'message' => $message]);
     }
@@ -68,7 +73,7 @@ class TaskController extends Controller
             $request->user()->hintUses()->createOrFirst(['task_id' => $task->id], ['points' => $task->hint_cost]);
         }
 
-        return redirect()->route('tasks.show', $task);
+        return redirect()->route('tasks.show', ['task' => $task, 'ort' => $this->location($request, $task)]);
     }
 
     /**
@@ -113,6 +118,12 @@ class TaskController extends Controller
         $cost = $before - $after;
 
         return trim($result->feedback.' '.($cost > 0 ? "Das kostet {$cost} Punkte, möglich sind noch {$after}." : 'Versuch es noch einmal.'));
+    }
+
+    /** Der Ort, wenn die Aufgabe über den Ortsfilter geöffnet wurde */
+    private function location(Request $request, Task $task): ?string
+    {
+        return $task->location !== null && $request->query('ort') === $task->location ? $task->location : null;
     }
 
     private function ensureVisible(Request $request, Task $task): void

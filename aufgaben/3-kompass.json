@@ -7,6 +7,7 @@
     "tasks": [
         {
             "title": "Vom Schloss zum Alheimer",
+            "location": "Rotenburg",
             "description": "Du stehst am Rotenburger Schloss und willst zum Alheimer. Welche Marschrichtungszahl stellst du ein?",
             "explanation": "Der Alheimer liegt fast genau im Norden, die Peilung beträgt rund 3°.",
             "type": "bearing",
@@ -24,6 +25,7 @@
         },
         {
             "title": "Von Rotenburg nach Bebra",
+            "location": "Rotenburg",
             "description": "Du stehst am Bahnhof Rotenburg. In welcher Richtung liegt der Bahnhof Bebra?",
             "explanation": "Bebra liegt im Südosten, die Peilung beträgt rund 125°.",
             "type": "bearing",
@@ -41,6 +43,7 @@
         },
         {
             "title": "Der Weg zurück",
+            "location": "Rotenburg",
             "description": "Vom Schloss aus bist du mit der Marschrichtungszahl 276 zum Emanuelsberg gegangen. Welche Zahl stellst du für den Rückweg ein?",
             "explanation": "Die Gegenrichtung liegt genau 180° entfernt: 276° − 180° = 96°. Bei Zahlen unter 180° rechnest du plus 180°.",
             "type": "number",

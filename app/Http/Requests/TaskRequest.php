@@ -17,6 +17,7 @@ class TaskRequest extends FormRequest
         return [
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'title' => ['required', 'string', 'max:255'],
+            'location' => ['nullable', 'string', 'max:100'],
             'description' => ['required', 'string', 'max:10000'],
             'explanation' => ['nullable', 'string', 'max:10000'],
             'type' => ['required', Rule::enum(TaskType::class)],
@@ -120,6 +121,7 @@ class TaskRequest extends FormRequest
     public function taskData(): array
     {
         $data = $this->validated();
+        $data['location'] = trim($data['location'] ?? '') ?: null;
         $data['hint_cost'] ??= 0;
         $data['is_published'] = $this->boolean('is_published');
         $data['config'] = $data['type'] === TaskType::Choice->value

@@ -14,6 +14,13 @@
         </div>
 
         <x-field name="title" label="Titel" :value="$task->title" maxlength="255" required />
+        <x-field name="location" label="Ort (optional)" :value="$task->location" maxlength="100" list="locations" autocomplete="off"
+            help="Danach können Benutzer filtern. Lass das Feld leer, wenn der Ort die Lösung verraten würde." />
+        <datalist id="locations">
+            @foreach ($locations as $location)
+                <option value="{{ $location }}"></option>
+            @endforeach
+        </datalist>
         <x-field name="description" label="Aufgabenstellung" type="textarea" :value="$task->description" required />
         <x-field name="explanation" label="Erklärung (optional)" type="textarea" rows="3" :value="$task->explanation" help="Wird gezeigt, sobald die Aufgabe gelöst ist" />
 

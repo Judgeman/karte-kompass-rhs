@@ -7,6 +7,7 @@
     "tasks": [
         {
             "title": "Luftlinie zum Alheimer",
+            "location": "Rotenburg",
             "description": "Auf einer Karte im Maßstab 1:50.000 misst du vom Rotenburger Schloss bis zum Gipfel des Alheimers 9,2 cm. Wie weit ist das in der Natur?",
             "explanation": "1 cm auf der Karte sind 50.000 cm, also 500 m. 9,2 × 500 m = 4.600 m.",
             "type": "number",
@@ -21,6 +22,7 @@
         },
         {
             "title": "Höhenunterschied",
+            "location": "Rotenburg",
             "description": "Der Emanuelsberg am Stadtrand ist 256 m hoch, der Alheimer 549 m. Wie viele Höhenmeter liegen zwischen den beiden Gipfeln?",
             "explanation": "549 m − 256 m = 293 m. Unterwegs kommen mehr zusammen, weil du dazwischen ins Fuldatal hinabsteigst.",
             "type": "number",

@@ -27,7 +27,7 @@ final class TaskExporter
         }
 
         return [
-            ...$task->only(['title', 'description', 'explanation']),
+            ...$task->only(['title', 'location', 'description', 'explanation']),
             'type' => $task->type->value,
             'config' => $config,
             'points' => $task->points,

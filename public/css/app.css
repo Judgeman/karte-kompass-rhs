@@ -111,6 +111,13 @@ progress::-webkit-progress-bar { background: var(--line); }
 progress::-webkit-progress-value { background: var(--contour); }
 progress::-moz-progress-bar { background: var(--contour); }
 
+.filter { gap: .5rem; margin-bottom: 1.5rem; }
+.filter a { display: inline-block; padding: .4rem .9rem; border: 1px solid #7c9083; border-radius: 99px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.filter a:hover { border-color: var(--forest); }
+.filter a[aria-current] { background: var(--forest); border-color: var(--forest); color: #fff; font-weight: 600; text-decoration: none; }
+.filter .count { font-size: .85rem; font-variant-numeric: tabular-nums; opacity: .8; }
+.progress:not(.category .progress) { margin-bottom: 1.5rem; }
+
 .task-list { list-style: none; padding: 0 1.5rem; }
 .task-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
 .task-list li:first-child { border: 0; }

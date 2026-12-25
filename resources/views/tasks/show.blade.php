@@ -10,7 +10,13 @@
     };
 @endphp
 <x-layout :title="$task->title" :map="$task->showsMap()">
-    <p class="back"><a href="{{ route('categories.show', $task->category) }}">{{ $task->category->name }}</a></p>
+    <p class="back">
+        @if ($location)
+            <a href="{{ route('categories.index', ['ort' => $location]) }}">Aufgaben in {{ $location }}</a>
+        @else
+            <a href="{{ route('categories.show', $task->category) }}">{{ $task->category->name }}</a>
+        @endif
+    </p>
     @unless ($task->is_published)
         <p class="notice">Entwurf: Diese Aufgabe sehen nur Admins.</p>
     @endunless
@@ -35,14 +41,14 @@
     @if ($solution)
         <p class="actions">
             @if ($next)
-                <a class="button" href="{{ route('tasks.show', $next) }}">Nächste Aufgabe</a>
+                <a class="button" href="{{ route('tasks.show', ['task' => $next, 'ort' => $location]) }}">Nächste Aufgabe</a>
             @else
-                <a class="button" href="{{ route('categories.index') }}">Zur Übersicht</a>
+                <a class="button" href="{{ route('categories.index', ['ort' => $location]) }}">Zur Übersicht</a>
             @endif
         </p>
     @endif
 
-    <form method="post" action="{{ route('tasks.answer', $task) }}" @class(['card', 'answer', 'with-map' => $task->showsMap()]) @if ($type === TaskType::Field) data-field-task @endif>
+    <form method="post" action="{{ route('tasks.answer', ['task' => $task, 'ort' => $location]) }}" @class(['card', 'answer', 'with-map' => $task->showsMap()]) @if ($type === TaskType::Field) data-field-task @endif>
         @csrf
         @if ($task->showsMap())
             <div class="map" data-task-map="{{ $type->value }}" data-map="{{ json_encode($task->mapData()) }}"
@@ -112,7 +118,7 @@
 
     @if ($task->hint() !== null && ! $hintUsed && ! $solution)
         @php $hintPrice = min($task->hint_cost, $available); @endphp
-        <form class="card" method="post" action="{{ route('tasks.hint', $task) }}" data-fresh-token
+        <form class="card" method="post" action="{{ route('tasks.hint', ['task' => $task, 'ort' => $location]) }}" data-fresh-token
             @if ($hintPrice > 0) data-confirm="Lösungshilfe für {{ $hintPrice }} Punkte zeigen? Möglich sind danach noch {{ $available - $hintPrice }} Punkte." @endif>
             @csrf
             <h2>Kommst du nicht weiter?</h2>

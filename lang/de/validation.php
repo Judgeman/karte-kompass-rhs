@@ -36,6 +36,7 @@ return [
         'password' => 'Passwort',
         'category_id' => 'Kategorie',
         'title' => 'Titel',
+        'location' => 'Ort',
         'description' => 'Beschreibung',
         'explanation' => 'Erklärung',
         'type' => 'Aufgabentyp',
