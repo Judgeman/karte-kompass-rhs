@@ -416,6 +416,24 @@
         });
     }
 
+    /** Der Browser meldet jede Sperre gleich, deshalb die möglichen Ursachen eingrenzen. */
+    function blockedLocationHelp(error) {
+        if (window.self !== window.top) {
+            return 'In einem eingebetteten Fenster gibt der Browser den Standort nicht heraus. Öffne diese Seite in einem eigenen Browser-Tab.';
+        }
+        if ((document.permissionsPolicy ?? document.featurePolicy)?.allowsFeature('geolocation') === false) {
+            return 'Der Server verbietet die Standortabfrage (Permissions-Policy). Sag bitte deinem Admin Bescheid.';
+        }
+        const system = /Android/.test(navigator.userAgent)
+            ? 'Android-Einstellungen → Standort → App-Berechtigungen → dein Browser'
+            : /iPhone|iPad/.test(navigator.userAgent)
+                ? 'iPhone-Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → dein Browser'
+                : 'Einstellungen deines Geräts → Datenschutz → Standort → dein Browser';
+        return 'Dein Browser gibt den Standort nicht heraus. Oft fehlt die Freigabe für den Browser selbst: '
+            + `${system}. Prüfe auch die Freigabe für diese Seite im Browser und lade die Seite danach neu. `
+            + `Das kostet keine Punkte. (Meldung: ${error.message || 'keine'})`;
+    }
+
     /**
      * Holt ein frisches Formular-Token, weil nach einem langen Marsch die Sitzung abgelaufen sein kann.
      * Liefert false, wenn der Benutzer abgemeldet ist; die Anmeldung führt danach hierher zurück.
@@ -466,7 +484,7 @@
                 form.submit();
             } catch (error) {
                 say(error.code === 1
-                    ? 'Der Zugriff auf deinen Standort ist gesperrt. Erlaube ihn für diese Seite in den Einstellungen deines Browsers und versuch es noch einmal.'
+                    ? blockedLocationHelp(error)
                     : 'Dein Standort ließ sich nicht bestimmen. Schalte GPS ein, geh möglichst unter freien Himmel und versuch es noch einmal.');
                 button.disabled = false;
             }
