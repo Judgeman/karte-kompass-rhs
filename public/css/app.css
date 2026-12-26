@@ -305,6 +305,8 @@ tr:last-child td { border-bottom: 0; }
     nav { gap: .25rem .9rem; font-size: .95rem; }
     .site-header .wrap { position: relative; }
     .site-header .score { position: absolute; top: .85rem; right: 0; }
+    /* Eigene Zeile, sonst liegt der Punktestand bei mittlerer Breite über den Links */
+    .site-header nav:has(.score) { flex-basis: 100%; }
     .toolbar { gap: .5rem .9rem; margin-bottom: .75rem; }
     .toolbar .toggle { padding: .3rem .7rem; }
     .practice .map { height: 60vh; }

@@ -12,6 +12,10 @@
 - Kommen mit einem Update neue Aufgaben, zeigt die Verwaltung einen Hinweis mit einem Knopf zum Einspielen
 - QR-Code zu jedem Einmal-Code, zum Scannen mit dem Handy
 
+### Behoben
+
+- Bei Tablet-Breite verdeckte der Punktestand den Link „Abmelden“
+
 ## 0.3.0 (26.12.2026)
 
 ### Folien
