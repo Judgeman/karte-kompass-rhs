@@ -2,6 +2,14 @@
 
 ## Unveröffentlicht
 
+## 0.2.0 (26.12.2026)
+
+### Neue Oberfläche
+
+- Jeder Punkt ist ein Höhenmeter: Der Weg führt von der Fulda über den Alheimer bis zur Wasserkuppe
+- Eine kleine Feier für jede gelöste Aufgabe und eine große für jeden erreichten Gipfel
+- Gezeichnete Bilder für die Kategorien, und Aufgaben als Stationen auf einem Weg
+
 ### Aufgaben
 
 - Neuer Aufgabentyp „Ziel im Gelände finden“: mit Koordinate oder Marschrichtung zum Zielpunkt gehen, geprüft wird per GPS mit dem Smartphone
@@ -12,9 +20,14 @@
 
 ### Für Admins
 
-- Vier Geländeaufgaben in Rotenburg, Bebra und Bad Hersfeld als Entwurf (neue Beispiele mit `php artisan db:seed` ergänzen)
 - Knopf „Datenbank aktualisieren“ nach dem Hochladen einer neuen Version, mit automatischer Sicherung
-- Import und Export: Aufgaben als JSON-Dateien hochladen und herunterladen, die Beispiele liegen im Ordner `aufgaben`
+- Import und Export: Aufgaben als JSON-Dateien hochladen und herunterladen. Die neuen Beispiele liegen im Ordner `aufgaben`, die vier Geländeaufgaben sind Entwürfe
+- Bild einer Kategorie auswählen
+
+### Behoben
+
+- Melden sich viele gleichzeitig an oder antworten im selben Moment, bricht das nicht mehr mit einem Fehler ab
+- Eine Gruppe im selben WLAN kann sich gemeinsam anmelden, bis zu 60 Anmeldungen pro Minute
 
 ## 0.1.0 (24.12.2026)
 

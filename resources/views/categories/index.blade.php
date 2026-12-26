@@ -1,6 +1,16 @@
 <x-layout :title="$location ? 'Aufgaben in '.$location : 'Aufgaben'">
-    <h1>Hallo {{ auth()->user()->name }}</h1>
-    <p class="lead">Du hast bisher <strong>{{ $points }} Punkte</strong> gesammelt.</p>
+    @php $ascent = new App\Support\Ascent($points); @endphp
+    <section class="panorama">
+        <div class="panorama-text">
+            <h1>Hallo {{ auth()->user()->name }}</h1>
+            <p class="altitude"><strong>{{ $ascent->height() }} m</strong> über dem Meer</p>
+            <p>{{ $ascent->next() ? "Nächster Gipfel: {$ascent->next()}, noch {$ascent->metresToNext()} Höhenmeter. Jeder Punkt bringt dich einen Meter hinauf." : 'Höher geht es hier nicht. Du hast alle Gipfel erreicht!' }}</p>
+            @if ($next)
+                <p class="actions"><a class="button sign" href="{{ route('tasks.show', ['task' => $next, 'ort' => $location]) }}">{{ $points > 0 ? 'Weiter' : 'Los geht’s' }}: {{ $next->title }}</a></p>
+            @endif
+        </div>
+        <x-ascent :$points />
+    </section>
 
     @if ($categories->isEmpty())
         <p class="card">Hier gibt es noch keine Aufgaben. Schau bald wieder vorbei.</p>
@@ -40,13 +50,16 @@
                     $solved = $category->publishedTasks->where('solved', true)->count();
                 @endphp
                 <li class="card category">
-                    <h2><a href="{{ route('categories.show', $category) }}">{{ $category->name }}</a></h2>
-                    @if ($category->description)
-                        <p>{{ $category->description }}</p>
-                    @endif
-                    <div class="progress">
-                        <progress value="{{ $solved }}" max="{{ $total }}" aria-label="Fortschritt in {{ $category->name }}"></progress>
-                        <span>{{ $solved }} von {{ $total }} gelöst</span>
+                    <x-category-picture :$category :$solved :$total />
+                    <div>
+                        <h2><a href="{{ route('categories.show', $category) }}">{{ $category->name }}</a></h2>
+                        @if ($category->description)
+                            <p>{{ $category->description }}</p>
+                        @endif
+                        <div class="progress">
+                            <progress value="{{ $solved }}" max="{{ $total }}" aria-label="Fortschritt in {{ $category->name }}"></progress>
+                            <span>{{ $solved }} von {{ $total }} gelöst</span>
+                        </div>
                     </div>
                 </li>
             @endforeach

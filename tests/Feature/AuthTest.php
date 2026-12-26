@@ -134,4 +134,15 @@ class AuthTest extends TestCase
         $this->assertSame('https://karte.example.com/anmelden', route('login'));
         $this->assertSame('https://karte.example.com/css/app.css', asset('css/app.css'));
     }
+
+    public function test_a_whole_group_can_log_in_from_the_same_network(): void
+    {
+        User::factory()->admin()->create();
+
+        foreach (range(1, 60) as $number) {
+            $this->post('/anmelden', ['email' => "person{$number}@example.com", 'password' => 'falsch'])->assertRedirect();
+        }
+        $this->post('/anmelden', ['email' => 'person61@example.com', 'password' => 'falsch'])
+            ->assertStatus(429)->assertSee('Warte eine Minute');
+    }
 }

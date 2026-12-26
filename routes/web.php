@@ -17,13 +17,13 @@ Route::middleware(['guest', EnsureInstalled::class])->group(function () {
 
     Route::view('/', 'welcome')->name('welcome');
     Route::get('/anmelden', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/anmelden', [AuthController::class, 'login'])->middleware('throttle:20,1');
+    Route::post('/anmelden', [AuthController::class, 'login'])->middleware('throttle:60,1');
     Route::get('/passwort-vergessen', [PasswordResetController::class, 'showRequest'])->name('password.request');
     Route::post('/passwort-vergessen', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/passwort-neu/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
     Route::post('/passwort-neu', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
     Route::get('/registrieren', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/registrieren', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/registrieren', [AuthController::class, 'register'])->middleware('throttle:60,1');
 });
 
 Route::middleware('auth')->group(function () {

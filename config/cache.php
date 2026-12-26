@@ -17,6 +17,9 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    // Zähler für zu viele Anmeldeversuche. In SQLite brächen gleichzeitige Anmeldungen mit „database is locked“ ab.
+    'limiter' => env('CACHE_LIMITER', 'file'),
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores

@@ -2,6 +2,11 @@
     use App\Enums\TaskType;
     $type = $task->type;
     $result = session('result');
+    $points = auth()->user()->totalPoints();
+    $gained = $result['gained'] ?? 0;
+    $ascent = new App\Support\Ascent($points);
+    $newPeak = $ascent->newPeakSince($points - $gained);
+    $station = $stations->search(fn ($station) => $station->is($task));
     $pointsText = match (true) {
         $solution !== null => "gelöst mit {$solution->points} von {$task->points} Punkten",
         $available < $task->points => "noch {$available} von {$task->points} Punkten möglich",
@@ -21,11 +26,33 @@
         <p class="notice">Entwurf: Diese Aufgabe sehen nur Admins.</p>
     @endunless
 
+    @if ($station !== false && $stations->count() > 1)
+        <div class="stations">
+            <span>Station {{ $station + 1 }} von {{ $stations->count() }}</span>
+            <span class="dots" aria-hidden="true">
+                @foreach ($stations as $dot)<i @class(['solved' => $dot->solved, 'here' => $loop->index === $station])></i>@endforeach
+            </span>
+        </div>
+    @endif
     <h1>{{ $task->title }}</h1>
     <p class="help">{{ $type->label() }}, {{ $pointsText }}</p>
     <p class="task-text">{!! nl2br(e($task->description)) !!}</p>
 
-    @if ($result)
+    @if ($gained > 0)
+        <section class="success" role="status" data-celebrate="{{ $newPeak ? 'peak' : 'solved' }}">
+            <p class="gain" aria-hidden="true">+<span data-count-from="0">{{ $gained }}</span></p>
+            <div>
+                <h2>Richtig!</h2>
+                <p>{{ $result['message'] }} Du stehst jetzt auf {{ $ascent->height() }} m Höhe.</p>
+                @if (! $newPeak && $ascent->next())
+                    <p>Nächster Gipfel: {{ $ascent->next() }}, noch {{ $ascent->metresToNext() }} Höhenmeter.</p>
+                @endif
+            </div>
+            @if ($newPeak)
+                <p class="stamp"><span>Gipfel erreicht</span><strong>{{ $newPeak }}</strong><span>{{ App\Support\Ascent::PEAKS[$newPeak] }} m</span></p>
+            @endif
+        </section>
+    @elseif ($result)
         <div @class(['notice', 'good' => $result['correct'], 'bad' => ! $result['correct']]) role="status">
             <strong>{{ $result['correct'] ? 'Richtig!' : 'Noch nicht richtig.' }}</strong> {{ $result['message'] }}
         </div>
@@ -41,7 +68,7 @@
     @if ($solution)
         <p class="actions">
             @if ($next)
-                <a class="button" href="{{ route('tasks.show', ['task' => $next, 'ort' => $location]) }}">Nächste Aufgabe</a>
+                <a class="button sign" href="{{ route('tasks.show', ['task' => $next, 'ort' => $location]) }}">Nächste Aufgabe</a>
             @else
                 <a class="button" href="{{ route('categories.index', ['ort' => $location]) }}">Zur Übersicht</a>
             @endif

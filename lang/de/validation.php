@@ -53,6 +53,8 @@ return [
         'note' => 'Notiz',
         'utmref' => 'UTMREF-Koordinate',
         'position' => 'Reihenfolge',
+        'picture' => 'Bild',
+        'category.picture' => 'Bild der Kategorie',
         'config' => 'Lösung',
         'config.grid' => 'Koordinatengitter',
         'config.options' => 'Antworten',

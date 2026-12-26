@@ -22,6 +22,7 @@ php artisan app:import-tasks aufgaben/*.json
     "category": {
         "name": "Karte",
         "description": "Maßstab, Entfernungen, Höhen und Kartenzeichen.",
+        "picture": "map",
         "position": 2
     },
     "tasks": [

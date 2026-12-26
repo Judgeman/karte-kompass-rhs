@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\TaskType;
+use App\Models\Category;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Utmref;
@@ -196,5 +197,37 @@ class SolveTaskTest extends TestCase
         // Erneutes Ausführen legt nichts doppelt an
         $this->seed(DatabaseSeeder::class);
         $this->assertSame(count($solutions), Task::where('is_published', true)->count());
+    }
+
+    public function test_success_shows_height_and_new_peak(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $category = Category::factory()->create();
+        [$first, $second] = Task::factory()->for($category)->count(2)
+            ->sequence(['points' => 70, 'position' => 1], ['points' => 10, 'position' => 2, 'title' => 'Danach'])
+            ->create(['type' => 'number', 'config' => ['value' => 5, 'tolerance' => 0, 'unit' => null]]);
+
+        $this->get('/kategorien')->assertSee('185 m')->assertSee('noch 71 Höhenmeter');
+        $this->get("/aufgaben/{$first->id}")->assertSee('Station 1 von 2')->assertDontSee('data-celebrate', false);
+
+        $this->followingRedirects()->post("/aufgaben/{$first->id}", ['value' => 5])
+            ->assertSee('data-celebrate="solved"', false)->assertSee('auf 255 m Höhe')->assertDontSee('Gipfel erreicht');
+        $this->get('/kategorien')->assertSee('Weiter: Danach');
+        $this->followingRedirects()->post("/aufgaben/{$second->id}", ['value' => 5])
+            ->assertSee('data-celebrate="peak"', false)->assertSee('Gipfel erreicht')->assertSee('Emanuelsberg');
+
+        // Noch einmal richtig zu antworten, wird nicht wieder gefeiert
+        $this->followingRedirects()->post("/aufgaben/{$second->id}", ['value' => 5])->assertSee('schon gelöst')->assertDontSee('data-celebrate', false);
+    }
+
+    public function test_every_category_picture_can_be_shown(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach (array_keys(Category::PICTURES) as $picture) {
+            Task::factory()->for(Category::factory()->create(['picture' => $picture]))->create();
+        }
+
+        $html = $this->get('/kategorien')->assertOk()->getContent();
+        $this->assertSame(count(Category::PICTURES), preg_match_all('/<div class="picture">\s*<svg/', $html));
     }
 }

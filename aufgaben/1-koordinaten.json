@@ -2,6 +2,7 @@
     "category": {
         "name": "Koordinaten",
         "description": "UTMREF-Koordinaten ablesen und auf der Karte wiederfinden.",
+        "picture": "coordinates",
         "position": 1
     },
     "tasks": [

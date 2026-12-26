@@ -25,12 +25,16 @@ class CategoryController extends Controller
             ->groupBy('location')
             ->sortKeys(SORT_NATURAL | SORT_FLAG_CASE);
         $location = $request->query('ort');
+        $location = is_string($location) && $locations->has($location) ? $location : null;
 
         return view('categories.index', [
             'categories' => $categories,
             'points' => $user->totalPoints(),
             'locations' => $locations,
-            'location' => is_string($location) && $locations->has($location) ? $location : null,
+            'location' => $location,
+            'next' => $categories->flatMap->publishedTasks
+                ->when($location, fn ($tasks) => $tasks->where('location', $location))
+                ->firstWhere('solved', false),
         ]);
     }
 

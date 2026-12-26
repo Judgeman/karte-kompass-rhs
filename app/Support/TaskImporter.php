@@ -7,6 +7,7 @@ use App\Models\Category;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use JsonException;
@@ -34,6 +35,7 @@ final class TaskImporter
                     ['name' => $entry['category']['name']],
                     [
                         'description' => $entry['category']['description'] ?? null,
+                        'picture' => $entry['category']['picture'] ?? 'hill',
                         'position' => $entry['category']['position'] ?? (int) Category::max('position') + 1,
                     ],
                 );
@@ -85,6 +87,7 @@ final class TaskImporter
             'category' => ['required', 'array'],
             'category.name' => ['required', 'string', 'max:255'],
             'category.description' => ['nullable', 'string', 'max:2000'],
+            'category.picture' => ['nullable', Rule::in(array_keys(Category::PICTURES))],
             'category.position' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'tasks' => ['present', 'list'],
             'tasks.*' => ['array'],

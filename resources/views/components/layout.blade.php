@@ -11,6 +11,7 @@
         <script defer src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
         <script defer src="{{ asset('js/utmref.js') }}?v={{ filemtime(public_path('js/utmref.js')) }}"></script>
     @endif
+    <link rel="preload" href="{{ asset('fonts/barlow-condensed-latin-700-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <script defer src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
 </head>
@@ -27,7 +28,7 @@
                 @if (auth()->user()->is_admin)
                     <a href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.*')) aria-current="true" @endif>Verwaltung</a>
                 @endif
-                <span class="score">{{ auth()->user()->totalPoints() }} Punkte</span>
+                <span class="score"><span @if ($gained = session('result.gained')) data-count-from="{{ auth()->user()->totalPoints() - $gained }}" @endif>{{ auth()->user()->totalPoints() }}</span> Punkte</span>
                 <form method="post" action="{{ route('logout') }}">@csrf<button class="link">Abmelden</button></form>
             @else
                 <a href="{{ route('login') }}">Anmelden</a>
@@ -52,6 +53,7 @@
     @else
         Version {{ config('app.version') }}
     @endauth
+    · Höhenlinien im Hintergrund: Copernicus-Daten der Europäischen Union (EU-DEM)
 </footer>
 </body>
 </html>

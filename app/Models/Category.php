@@ -8,11 +8,22 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'description', 'position'])]
+#[Fillable(['name', 'description', 'picture', 'position'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
+
+    /** Bilder zur Auswahl, gezeichnet in resources/views/components/picture. Nur hill entsteht je Kategorie neu. */
+    public const PICTURES = [
+        'hill' => 'Höhenlinien',
+        'coordinates' => 'Kartengitter',
+        'map' => 'Wanderkarte',
+        'compass' => 'Kompass',
+        'terrain' => 'Landschaft',
+    ];
+
+    protected $attributes = ['picture' => 'hill'];
 
     public function tasks(): HasMany
     {

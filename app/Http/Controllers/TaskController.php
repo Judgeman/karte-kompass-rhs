@@ -23,17 +23,17 @@ class TaskController extends Controller
         $candidates = $location === null
             ? $task->category->publishedTasks()
             : Task::inLocation($location);
-        $next = $candidates
-            ->whereKeyNot($task->id)
-            ->whereDoesntHave('solutions', fn ($query) => $query->whereBelongsTo($user))
-            ->first();
+        $stations = $candidates
+            ->withExists(['solutions as solved' => fn ($query) => $query->whereBelongsTo($user)])
+            ->get();
 
         return view('tasks.show', [
             'task' => $task,
             'solution' => $task->solutions()->whereBelongsTo($user)->first(),
             'available' => $task->availablePoints($user),
             'hintUsed' => $task->hintUses()->whereBelongsTo($user)->exists(),
-            'next' => $next,
+            'stations' => $stations,
+            'next' => $stations->first(fn (Task $station) => ! $station->solved && $station->isNot($task)),
             'location' => $location,
         ]);
     }
@@ -50,16 +50,22 @@ class TaskController extends Controller
 
         $stored = AnswerChecker::storable($task, $answer);
 
+        $before = $request->user()->totalPoints();
         $message = DB::transaction(function () use ($request, $task, $stored, $result) {
-            // Zeile sperren, damit ein Doppelklick nicht zweimal gewertet wird
-            $user = User::whereKey($request->user()->id)->lockForUpdate()->first();
+            // Sperrt die Zeile, damit ein Doppelklick nicht zweimal gewertet wird. Bewusst als Schreibzugriff ganz am
+            // Anfang: Nur so wartet SQLite auf andere, statt mit „database is locked“ abzubrechen.
+            User::whereKey($request->user()->id)->touch();
 
-            return $this->record($user, $task, $stored, $result);
+            return $this->record($request->user(), $task, $stored, $result);
         });
 
         return redirect()->route('tasks.show', ['task' => $task, 'ort' => $this->location($request, $task)])
             ->withInput($stored)
-            ->with('result', ['correct' => $result->correct, 'message' => $message]);
+            ->with('result', [
+                'correct' => $result->correct,
+                'message' => $message,
+                'gained' => $request->user()->totalPoints() - $before,
+            ]);
     }
 
     /** Schaltet die Lösungshilfe frei und zieht ihren Preis von den möglichen Punkten ab. */

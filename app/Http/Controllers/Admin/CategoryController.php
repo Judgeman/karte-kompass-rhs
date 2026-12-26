@@ -53,6 +53,7 @@ class CategoryController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('categories')->ignore($category)],
             'description' => ['nullable', 'string', 'max:2000'],
+            'picture' => ['required', Rule::in(array_keys(Category::PICTURES))],
             'position' => ['required', 'integer', 'min:0', 'max:10000'],
         ]);
     }

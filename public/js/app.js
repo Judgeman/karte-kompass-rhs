@@ -727,12 +727,112 @@
         update();
     }
 
+    /* ---------- Bewegung ---------- */
+
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /** Ruft step mit 0 bis 1 auf, zum Ende hin langsamer */
+    function animate(duration, step) {
+        const start = performance.now();
+        const frame = (now) => {
+            const share = Math.min(Math.max((now - start) / duration, 0), 1);
+            step(1 - (1 - share) ** 3);
+            if (share < 1) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+    }
+
+    /** Die Nadel pendelt sich ein wie bei einem echten Kompass und folgt dann dem Mauszeiger */
+    function swingNeedle(dial, element) {
+        let angle = -70;
+        let target = 42;
+        let speed = 0;
+        let running = false;
+        const frame = () => {
+            speed = (speed + (norm(target - angle + 180) - 180) * .012) * .955;
+            angle += speed;
+            dial.setAngle(angle);
+            running = Math.abs(speed) > .02 || Math.abs(norm(target - angle + 180) - 180) > .1;
+            if (running) requestAnimationFrame(frame);
+        };
+        const start = () => {
+            if (running) return;
+            running = true;
+            requestAnimationFrame(frame);
+        };
+        window.addEventListener('pointermove', (event) => {
+            if (event.pointerType !== 'mouse') return;
+            const box = element.getBoundingClientRect();
+            const [x, y] = [event.clientX - box.x - box.width / 2, event.clientY - box.y - box.height / 2];
+            if (Math.hypot(x, y) < 20) return;
+            target = (Math.atan2(x, -y) * 180) / Math.PI;
+            start();
+        });
+        start();
+    }
+
+    /** Lässt die Fahne vom letzten Stand zum neuen hinaufwandern */
+    function climb(element) {
+        const ridge = element.querySelector('.way').getAttribute('points').split(' ').map((point) => point.split(',').map(Number));
+        const to = Number(element.dataset.ascent);
+        let from = 0;
+        try {
+            from = Math.min(Number(sessionStorage.getItem('ascent')) || 0, to);
+            sessionStorage.setItem('ascent', to);
+        } catch { /* Ohne Speicher beginnt der Weg eben unten */ }
+        if (from === to) return;
+        animate(1800, (share) => {
+            const position = (from + (to - from) * share) * (ridge.length - 1);
+            const index = Math.min(Math.floor(position), ridge.length - 2);
+            const [x, y] = [0, 1].map((axis) => ridge[index][axis] + (ridge[index + 1][axis] - ridge[index][axis]) * (position - index));
+            element.style.setProperty('--x', `${x}%`);
+            element.style.setProperty('--y', `${y}%`);
+        });
+    }
+
+    function celebrate(element) {
+        const peak = element.dataset.celebrate === 'peak';
+        const colors = ['#f6c630', '#b92a24', '#7fb069', '#1f658f', '#fff'];
+        const layer = document.createElement('div');
+        layer.className = 'confetti';
+        layer.setAttribute('aria-hidden', 'true');
+        const origin = element.querySelector('.gain').getBoundingClientRect();
+        const flights = Array.from({ length: peak ? 110 : 40 }, (_, index) => {
+            const piece = document.createElement('i');
+            piece.style.background = colors[index % colors.length];
+            piece.style.left = `${origin.x + origin.width / 2}px`;
+            piece.style.top = `${origin.y + origin.height / 2}px`;
+            layer.append(piece);
+            const direction = Math.random() * 2 * Math.PI;
+            const reach = (peak ? 160 : 90) + Math.random() * (peak ? 420 : 200);
+            const [x, y] = [Math.cos(direction) * reach, Math.sin(direction) * reach * .7 - 80];
+            return [piece, x, y];
+        });
+        document.body.append(layer);
+        Promise.all(flights.map(([piece, x, y]) => piece.animate([
+            { transform: 'translate(0, 0) rotate(0)', opacity: 1 },
+            { transform: `translate(${x}px, ${y}px) rotate(${x * 2}deg)`, opacity: 1, offset: .35, easing: 'ease-in' },
+            { opacity: 1, offset: .75 },
+            { transform: `translate(${x * 1.15}px, ${y + 420}px) rotate(${x * 5}deg)`, opacity: 0 },
+        ], { duration: 1500 + Math.random() * 900, easing: 'cubic-bezier(.1, .8, .3, 1)', fill: 'forwards' }).finished)).finally(() => layer.remove());
+    }
+
     /* ---------- Start ---------- */
+
+    if (!calm) {
+        document.querySelectorAll('[data-count-from]').forEach((element) => {
+            const [from, to] = [Number(element.dataset.countFrom), Number(element.textContent)];
+            animate(900, (share) => { element.textContent = Math.round(from + (to - from) * share); });
+        });
+        document.querySelectorAll('[data-ascent]').forEach(climb);
+        document.querySelectorAll('[data-celebrate]').forEach(celebrate);
+    }
 
     document.querySelectorAll('[data-dial-preview]').forEach((element) => {
         const dial = createDial();
         dial.setAngle(42);
         element.append(dial.root);
+        if (!calm) swingNeedle(dial, element);
     });
     document.querySelectorAll('[data-task-map]').forEach(setupTaskMap);
     document.querySelectorAll('[data-field-task]').forEach(setupFieldTask);

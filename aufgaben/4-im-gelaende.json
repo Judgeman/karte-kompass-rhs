@@ -2,6 +2,7 @@
     "category": {
         "name": "Im Gelände",
         "description": "Finde den Zielpunkt draußen, mit Karte, Kompass und Smartphone.",
+        "picture": "terrain",
         "position": 4
     },
     "tasks": [

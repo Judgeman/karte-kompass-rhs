@@ -189,3 +189,10 @@ Die Kartenbilder lädt der Browser der Benutzer direkt von OpenStreetMap, dabei 
 
 - Missweisung und Gitternord: Peilungen beziehen sich auf geografisch Nord. In Deutschland weicht Gitternord bis zu etwa 2,5° davon ab
 - UTMREF-Sonderzonen um Südnorwegen und Spitzbergen
+
+## Gestaltung
+
+- Die Bilder der Kategorien liegen als SVG in `resources/views/components/picture`. Ein neues braucht zusätzlich einen Eintrag in `Category::PICTURES`.
+- Die Gipfel und ihre Höhen stehen in `app/Support/Ascent.php`. Ein Punkt entspricht einem Höhenmeter, gestartet wird an der Fulda bei 185 m.
+- Die Schrift [Barlow](https://github.com/jpt/barlow) liegt in `public/fonts` und steht unter der SIL Open Font License.
+- Die Höhenlinien in `public/img/hoehenlinien.svg` zeigen die Gegend zwischen Rotenburg und dem Alheimer. Erstellt mit Daten und Informationen von Copernicus, finanziert von der Europäischen Union (EU-DEM).

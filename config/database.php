@@ -41,7 +41,7 @@ return [
             'busy_timeout' => null,
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            'transaction_mode' => 'IMMEDIATE', // wirkt ab PHP 8.4
         ],
 
         'mysql' => [

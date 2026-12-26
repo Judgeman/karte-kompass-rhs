@@ -12,7 +12,7 @@ final class TaskExporter
     public function category(Category $category): array
     {
         return [
-            'category' => $category->only(['name', 'description', 'position']),
+            'category' => $category->only(['name', 'description', 'picture', 'position']),
             'tasks' => $category->tasks->map($this->task(...))->values()->all(),
         ];
     }

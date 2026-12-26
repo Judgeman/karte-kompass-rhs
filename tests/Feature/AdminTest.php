@@ -93,10 +93,12 @@ class AdminTest extends TestCase
         $this->admin();
         $this->get('/admin/aufgaben/create')->assertRedirect('/admin/kategorien/create');
 
-        $this->post('/admin/kategorien', ['name' => 'Karte', 'position' => 1])->assertRedirect('/admin');
+        $this->get('/admin/kategorien/create')->assertOk()->assertSee('value="compass"', false);
+        $this->post('/admin/kategorien', ['name' => 'Karte', 'position' => 1, 'picture' => 'admin.users'])->assertSessionHasErrors('picture');
+        $this->post('/admin/kategorien', ['name' => 'Karte', 'position' => 1, 'picture' => 'map'])->assertRedirect('/admin');
         $category = Category::sole();
         $this->get("/admin/kategorien/{$category->id}/edit")->assertOk();
-        $this->put("/admin/kategorien/{$category->id}", ['name' => 'Kartenkunde', 'position' => 1]);
+        $this->put("/admin/kategorien/{$category->id}", ['name' => 'Kartenkunde', 'position' => 1, 'picture' => 'compass']);
         $this->assertSame('Kartenkunde', $category->fresh()->name);
 
         $task = Task::factory()->for($category)->create();

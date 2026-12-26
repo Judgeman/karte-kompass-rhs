@@ -3,6 +3,7 @@
         "category": {
             "name": "Koordinaten",
             "description": "UTMREF-Koordinaten ablesen und auf der Karte wiederfinden.",
+            "picture": "coordinates",
             "position": 1
         },
         "tasks": [
@@ -50,6 +51,7 @@
         "category": {
             "name": "Karte",
             "description": "Maßstab, Entfernungen, Höhen und Kartenzeichen.",
+            "picture": "map",
             "position": 2
         },
         "tasks": [
@@ -81,6 +83,7 @@
         "category": {
             "name": "Kompass",
             "description": "Himmelsrichtungen und Marschrichtungszahlen.",
+            "picture": "compass",
             "position": 3
         },
         "tasks": [

@@ -2,6 +2,7 @@
     "category": {
         "name": "Kompass",
         "description": "Himmelsrichtungen und Marschrichtungszahlen.",
+        "picture": "compass",
         "position": 3
     },
     "tasks": [
