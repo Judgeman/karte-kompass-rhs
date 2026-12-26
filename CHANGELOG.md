@@ -2,12 +2,13 @@
 
 ## Unveröffentlicht
 
-- Druckblatt für Einmal-Codes: Kärtchen mit QR-Code zum Ausschneiden, 8 pro A4-Seite
+## 0.4.0 (26.12.2026)
+
+### Für alle
+
 - Abzeichen: Für jeden erreichten Gipfel gibt es ein eigenes Bild samt Geschichte zum Berg, zu sehen unter „Abzeichen“. Wer schon Gipfel erreicht hat, bekommt sie rückwirkend. Alle anderen bleiben bis zum Gipfel geheim
 - Ein neues Abzeichen wird einmal im Vollbild gefeiert
 - Freie Karte: Statt „Ergebnis überprüfen“ steht dort jetzt „Details einblenden“
-
-## 0.4.0 (26.12.2026)
 
 ### Für Admins
 
@@ -16,6 +17,7 @@
 - Sicherungen von Datenbank und Folienbildern anlegen, herunterladen und wiederherstellen. Vor jedem Update entsteht automatisch eine
 - Kommen mit einem Update neue Aufgaben, zeigt die Verwaltung einen Hinweis mit einem Knopf zum Einspielen
 - QR-Code zu jedem Einmal-Code, zum Scannen mit dem Handy
+- Druckblatt für Einmal-Codes: Kärtchen mit QR-Code zum Ausschneiden, 8 pro A4-Seite
 
 ### Behoben
 
