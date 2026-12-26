@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Freie Karte: „Mein Standort“ zeigt die eigene Position samt Genauigkeit und führt sie beim Gehen nach
+
 ## 0.3.0 (26.12.2026)
 
 ### Folien

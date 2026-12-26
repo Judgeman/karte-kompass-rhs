@@ -562,6 +562,11 @@
             ruler: [ruler.layer, () => ruler.reset(.85)],
             compass: [compassLayer, centreCompass],
         };
+        const positionLayer = L.layerGroup();
+        const updateCheck = () => {
+            const layers = [...Object.values(tools).map(([layer]) => layer), positionLayer];
+            find('check').hidden = !layers.some((layer) => map.hasLayer(layer));
+        };
         section.querySelectorAll('[data-tool]').forEach((button) => {
             const [layer, reset] = tools[button.dataset.tool];
             const parts = section.querySelectorAll(`[data-for="${button.dataset.tool}"]`);
@@ -575,9 +580,10 @@
                 }
                 button.setAttribute('aria-pressed', show);
                 parts.forEach((part) => { part.hidden = !show; });
-                find('check').hidden = !Object.values(tools).some(([other]) => map.hasLayer(other));
+                updateCheck();
             });
         });
+        setupOwnPosition(section, map, positionLayer, updateCheck);
         section.querySelectorAll('[data-reset]').forEach((button) => {
             button.addEventListener('click', tools[button.dataset.reset][1]);
         });
@@ -593,6 +599,74 @@
             } catch { /* Dann beginnt der nächste Besuch wieder am Startpunkt */ }
         });
         updateScale();
+    }
+
+    /** Zeigt den Standort des Geräts und führt ihn nach, bis der Knopf wieder ausgeschaltet wird. */
+    function setupOwnPosition(section, map, layer, onChange) {
+        const find = (name) => section.querySelector(`[data-${name}]`);
+        const button = find('locate');
+        const status = find('position-status');
+        const centre = find('position-centre');
+        const parts = section.querySelectorAll('[data-for="position"]');
+        const circle = L.circle([0, 0], { radius: 0, interactive: false, color: '#1f6f9f', weight: 1, fillOpacity: .12 }).addTo(layer);
+        const dot = L.circleMarker([0, 0], { radius: 8, interactive: false, color: '#fff', weight: 3, fillColor: '#1f6f9f', fillOpacity: 1 }).addTo(layer);
+        let watch = null;
+
+        const say = (text, isError = false) => {
+            status.className = isError ? 'error' : 'reading';
+            status.textContent = text;
+        };
+        const stop = () => {
+            navigator.geolocation?.clearWatch(watch);
+            watch = null;
+            layer.remove();
+            button.setAttribute('aria-pressed', false);
+            parts.forEach((part) => { part.hidden = true; });
+            centre.hidden = true;
+            onChange();
+        };
+        const show = ({ coords }) => {
+            // Eine letzte Meldung kann noch nach dem Ausschalten eintreffen
+            if (watch === null) return;
+            const position = [coords.latitude, coords.longitude];
+            circle.setLatLng(position).setRadius(coords.accuracy);
+            dot.setLatLng(position);
+            if (!map.hasLayer(layer)) {
+                layer.addTo(map);
+                map.panTo(position);
+                parts.forEach((part) => { part.hidden = false; });
+                centre.hidden = false;
+                onChange();
+            }
+            say(`Mein Standort: auf ± ${Math.round(coords.accuracy).toLocaleString('de-DE')} m genau`);
+            find('own-position').textContent = Math.abs(coords.latitude) < 80 ? Utmref.format(...position, 4) : '';
+        };
+        const fail = (error) => {
+            if (watch === null) return;
+            if (error.code === 1) {
+                stop();
+                status.parentElement.hidden = false;
+                say(blockedLocationHelp(error), true);
+            } else if (!map.hasLayer(layer)) {
+                say('Noch kein Standort gefunden. Schalte GPS ein und geh möglichst unter freien Himmel, die Suche läuft weiter.');
+            }
+        };
+
+        button.addEventListener('click', () => {
+            if (watch !== null) {
+                stop();
+                return;
+            }
+            status.parentElement.hidden = false;
+            if (!window.isSecureContext || !navigator.geolocation) {
+                say('Die Standortabfrage funktioniert nur über eine sichere Verbindung (https). Sag bitte deinem Admin Bescheid.', true);
+                return;
+            }
+            button.setAttribute('aria-pressed', true);
+            say('Standort wird bestimmt …');
+            watch = navigator.geolocation.watchPosition(show, fail, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+        });
+        centre.addEventListener('click', () => map.panTo(dot.getLatLng()));
     }
 
     /* ---------- Geländeaufgabe mit GPS ---------- */
@@ -637,7 +711,7 @@
                 : 'Einstellungen deines Geräts → Datenschutz → Standort → dein Browser';
         return 'Dein Browser gibt den Standort nicht heraus. Oft fehlt die Freigabe für den Browser selbst: '
             + `${system}. Prüfe auch die Freigabe für diese Seite im Browser und lade die Seite danach neu. `
-            + `Das kostet keine Punkte. (Meldung: ${error.message || 'keine'})`;
+            + `(Meldung: ${error.message || 'keine'})`;
     }
 
     /**
@@ -690,7 +764,7 @@
                 form.submit();
             } catch (error) {
                 say(error.code === 1
-                    ? blockedLocationHelp(error)
+                    ? `${blockedLocationHelp(error)} Das kostet keine Punkte.`
                     : 'Dein Standort ließ sich nicht bestimmen. Schalte GPS ein, geh möglichst unter freien Himmel und versuch es noch einmal.');
                 button.disabled = false;
             }

@@ -204,6 +204,8 @@ Die Bilder liegen in `storage/app/private/folien`. **Dieser Ordner gehört ins B
 
 Unter „Freie Karte“ üben Benutzer ohne Aufgabe mit Lineal und Kompass. Der Startpunkt steht in `config/map.php`. Der Maßstab geht von 96 Pixeln je Zoll aus und ist auf dem Bildschirm deshalb nur ungefähr, das Lineal rechnet immer mit dem angezeigten Wert.
 
+„Mein Standort“ zeigt die eigene Position und braucht wie die Aufgaben im Gelände HTTPS. Die App schickt den Standort nicht an deinen Server. Die Kartenbilder für den angezeigten Ausschnitt kommen wie immer von OpenStreetMap.
+
 ## Gestaltung
 
 - Die Bilder der Kategorien liegen als SVG in `resources/views/components/picture`. Ein neues braucht zusätzlich einen Eintrag in `Category::PICTURES`.

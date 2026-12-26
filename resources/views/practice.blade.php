@@ -12,6 +12,7 @@
             <div role="group" aria-label="Werkzeuge einblenden">
                 <button type="button" class="toggle" data-tool="ruler" aria-pressed="false">Lineal</button>
                 <button type="button" class="toggle" data-tool="compass" aria-pressed="false">Kompass</button>
+                <button type="button" class="toggle" data-locate aria-pressed="false">Mein Standort</button>
             </div>
         </div>
 
@@ -21,6 +22,11 @@
         </div>
 
         <div class="readings">
+            <div data-for="position" hidden>
+                <p class="reading" data-position-status role="status"></p>
+                <p class="help" data-position-centre hidden>Lies deine Koordinate zuerst selbst am Gitter ab.
+                    <button type="button" class="link action">Karte auf mich zentrieren</button></p>
+            </div>
             <div data-for="ruler" hidden>
                 <p class="reading">Lineal: <output data-ruler-reading></output></p>
                 <p class="help">Zieh die Enden an ihren Platz oder tippe auf die Karte. Die Zentimeter gelten für den angezeigten Maßstab.
@@ -36,6 +42,7 @@
         <details class="check-result" data-check hidden>
             <summary>Ergebnis überprüfen</summary>
             <dl class="instructions">
+                <div data-for="position" hidden><dt>Dein Standort</dt><dd data-own-position></dd></div>
                 <div data-for="ruler" hidden><dt>Luftlinie in der Natur</dt><dd data-ruler-distance></dd></div>
                 <div data-for="compass" hidden><dt>Marschrichtung, bezogen auf geografisch Nord</dt><dd data-compass-angle></dd></div>
                 <div data-for="compass" hidden><dt>Standort des Kompasses</dt><dd data-compass-position></dd></div>
