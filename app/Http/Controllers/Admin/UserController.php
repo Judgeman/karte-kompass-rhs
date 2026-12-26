@@ -7,6 +7,7 @@ use App\Models\Invitation;
 use App\Models\User;
 use App\Notifications\AccountApproved;
 use App\Support\Mailing;
+use App\Support\QrCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -73,6 +74,17 @@ class UserController extends Controller
         }
 
         return back()->with('status', $data['count'] > 1 ? "{$data['count']} Codes erstellt." : 'Code erstellt.');
+    }
+
+    public function showInvitation(Invitation $invitation): View
+    {
+        abort_if($invitation->used_at !== null, 404);
+
+        return view('admin.invitation', [
+            'invitation' => $invitation,
+            'link' => $invitation->link(),
+            'qrCode' => QrCode::svg($invitation->link()),
+        ]);
     }
 
     public function destroyInvitation(Invitation $invitation): RedirectResponse

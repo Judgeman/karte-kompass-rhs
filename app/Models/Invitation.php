@@ -29,6 +29,12 @@ class Invitation extends Model
         return substr($code, 0, 5).'-'.substr($code, 5);
     }
 
+    /** Öffnet die Registrierung mit eingetragenem Code */
+    public function link(): string
+    {
+        return route('register', ['code' => $this->code]);
+    }
+
     /** Gleicht Kleinschreibung, Leerzeichen und fehlende Bindestriche beim Abtippen aus. */
     public static function normalizeCode(string $code): string
     {

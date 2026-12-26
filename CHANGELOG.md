@@ -2,8 +2,6 @@
 
 ## Unveröffentlicht
 
-- Kommen mit einem Update neue Aufgaben, zeigt die Verwaltung einen Hinweis mit einem Knopf zum Einspielen
-
 ## 0.4.0 (26.12.2026)
 
 ### Für Admins
@@ -11,6 +9,8 @@
 - Updates als Zip-Paket unter „Verwaltung → Update und Sicherung“ hochladen. Die App prüft das Paket, zeigt die Änderungen und tauscht nur die Programmdateien aus, Daten und Einstellungen bleiben unberührt
 - Geht bei einem Update etwas schief, kommt die vorherige Version samt Datenbank zurück
 - Sicherungen von Datenbank und Folienbildern anlegen, herunterladen und wiederherstellen. Vor jedem Update entsteht automatisch eine
+- Kommen mit einem Update neue Aufgaben, zeigt die Verwaltung einen Hinweis mit einem Knopf zum Einspielen
+- QR-Code zu jedem Einmal-Code, zum Scannen mit dem Handy
 
 ## 0.3.0 (26.12.2026)
 

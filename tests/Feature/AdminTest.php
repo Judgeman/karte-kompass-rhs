@@ -91,6 +91,17 @@ class AdminTest extends TestCase
         $this->get($confirm)->assertSee('nichts zurückzusetzen');
     }
 
+    public function test_qr_code_of_an_unused_code(): void
+    {
+        $code = Invitation::create(['code' => 'ABCDE-23456', 'note' => 'Lehrgang']);
+        $this->admin()->get('/admin/benutzer')->assertSee("/admin/codes/{$code->id}", false);
+        $this->get("/admin/codes/{$code->id}")->assertOk()->assertSee('<svg', false)->assertSee('/registrieren?code=ABCDE-23456', false)->assertSee('Lehrgang');
+
+        $code->update(['used_at' => now()]);
+        $this->get("/admin/codes/{$code->id}")->assertNotFound();
+        $this->actingAs(User::factory()->create())->get("/admin/codes/{$code->id}")->assertForbidden();
+    }
+
     public function test_create_and_delete_codes(): void
     {
         $this->admin()->post('/admin/codes', ['count' => 3, 'note' => 'Lehrgang']);

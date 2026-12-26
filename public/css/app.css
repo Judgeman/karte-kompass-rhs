@@ -262,6 +262,11 @@ tr:last-child td { border-bottom: 0; }
 .handle { cursor: grab; }
 .handle svg { display: block; }
 .ruler-label { font-weight: 700; font-size: 14px; color: #143f5a; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+.invitation { text-align: center; }
+.invitation .actions { justify-content: center; }
+/* Weißer Rand und dunkle Punkte, sonst erkennen manche Kameras den Code nicht */
+.qr-code { width: min(20rem, 100%); margin: 0 auto 1rem; background: #fff; }
+.qr-code svg { display: block; width: 100%; height: auto; }
 .reading { font-size: 1.1rem; }
 .reading output { font-weight: 700; font-variant-numeric: tabular-nums; }
 .pin { display: grid; place-items: center; }

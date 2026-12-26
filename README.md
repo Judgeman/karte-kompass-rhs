@@ -33,7 +33,7 @@ Unter „Verwaltung → Benutzer“ setzt ein Admin Punkte, Antworten und genutz
 
 ### Zugang
 
-- **Mit Einmal-Code:** Unter „Verwaltung → Benutzer“ Codes erstellen und weitergeben. Das Konto ist sofort aktiv.
+- **Mit Einmal-Code:** Unter „Verwaltung → Benutzer“ Codes erstellen und weitergeben, auch als Link oder QR-Code. Das Konto ist sofort aktiv.
 - **Ohne Code:** Wer sich ohne Code einträgt, kommt auf die Freigabeliste und kann sich anmelden, sobald ein Admin die Anfrage freigibt. Ist der E-Mail-Versand eingerichtet, bekommen die Admins eine Nachricht über die Anfrage und die Person eine über die Freigabe.
 
 ## Ausprobieren ohne Installation

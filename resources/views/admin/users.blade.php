@@ -50,7 +50,8 @@
                             <td>{{ $invitation->note }}</td>
                             <td>{{ $invitation->created_at->format('d.m.Y') }}</td>
                             <td class="row-actions">
-                                <button type="button" class="link action" data-copy="{{ route('register', ['code' => $invitation->code]) }}">Link kopieren</button>
+                                <button type="button" class="link action" data-copy="{{ $invitation->link() }}">Link kopieren</button>
+                                <a href="{{ route('admin.invitations.show', $invitation) }}" aria-label="QR-Code für {{ $invitation->code }}">QR-Code</a>
                                 <form method="post" action="{{ route('admin.invitations.destroy', $invitation) }}" data-confirm="Code {{ $invitation->code }} löschen?">
                                     @csrf @method('DELETE')<button class="link danger">Löschen</button>
                                 </form>
