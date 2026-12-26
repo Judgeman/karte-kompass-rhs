@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Druckblatt für Einmal-Codes: Kärtchen mit QR-Code zum Ausschneiden, 8 pro A4-Seite
+
 ## 0.4.0 (26.12.2026)
 
 ### Für Admins

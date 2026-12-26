@@ -40,6 +40,7 @@
             <button class="button">Codes erstellen</button>
         </form>
         @if ($invitations->isNotEmpty())
+            <p><a href="{{ route('admin.invitations.print') }}">Kärtchen mit QR-Codes drucken</a></p>
             <div class="table-scroll">
                 <table>
                     <thead><tr><th>Offener Code</th><th>Notiz</th><th>Erstellt am</th><th><span class="sr-only">Aktionen</span></th></tr></thead>

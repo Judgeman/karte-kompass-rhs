@@ -76,6 +76,21 @@ class UserController extends Controller
         return back()->with('status', $data['count'] > 1 ? "{$data['count']} Codes erstellt." : 'Code erstellt.');
     }
 
+    /** Kärtchen zum Ausschneiden, auf Wunsch nur die mit einer bestimmten Notiz */
+    public function printInvitations(Request $request): View
+    {
+        $open = Invitation::unused()->oldest('id')->get();
+        $note = $request->string('notiz')->toString();
+
+        return view('admin.invitation-sheet', [
+            'invitations' => $note === '' ? $open : $open->where('note', $note)->values(),
+            'notes' => $open->pluck('note')->filter()->unique()->values(),
+            'note' => $note,
+            'address' => preg_replace('#^https?://#', '', route('register')),
+            'perPage' => 8,
+        ]);
+    }
+
     public function showInvitation(Invitation $invitation): View
     {
         abort_if($invitation->used_at !== null, 404);

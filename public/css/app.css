@@ -290,6 +290,31 @@ tr:last-child td { border-bottom: 0; }
 .compass .needle:focus-visible { outline: none; }
 .compass .needle:focus-visible line:not(.grab) { stroke: var(--water); stroke-width: 4; }
 
+/* Druckblatt: 8 Kärtchen je A4-Seite, zusammen 190 × 272 mm */
+.sheet-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 0 1rem; }
+.sheet-filter .button { margin-bottom: 1.1rem; }
+.sheet { display: grid; grid-template-columns: 95mm 95mm; width: 190mm; margin: 0 auto 1.5rem; background: #fff; color: #000; }
+.code-card { display: grid; grid-template-columns: 40mm 1fr; align-items: center; gap: 2mm; height: 68mm; padding: 3mm; overflow: hidden; border: 1px dashed #888; font-size: 9.5pt; line-height: 1.3; }
+.code-card .qr-code { width: 40mm; margin: 0; }
+.code-card h2 { font-size: 13pt; margin: 0 0 1.5mm; }
+.code-card p { margin: 0 0 1.5mm; }
+.code-card code { font-size: 12pt; font-weight: 700; white-space: nowrap; }
+.code-card .address { overflow-wrap: anywhere; font-weight: 600; }
+.code-card .note { color: #555; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media screen and (max-width: 800px) {
+    .sheet { grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 95mm; }
+    .code-card { height: auto; min-height: 68mm; }
+}
+@page { size: A4; margin: 10mm; }
+@media print {
+    .no-print, .site-header, .site-footer, .skip { display: none; }
+    body:has(.sheet) { background: #fff; }
+    body:has(.sheet) main { max-width: none; margin: 0; padding: 0; }
+    .sheet { margin: 0; break-after: page; }
+    .sheet:last-child { break-after: auto; }
+    .code-card { break-inside: avoid; }
+}
+
 @media (max-width: 800px) {
     .inline-form { grid-template-columns: 1fr; }
     .inline-form .button { justify-self: start; }

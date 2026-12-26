@@ -102,6 +102,21 @@ class AdminTest extends TestCase
         $this->actingAs(User::factory()->create())->get("/admin/codes/{$code->id}")->assertForbidden();
     }
 
+    public function test_print_sheet_shows_open_codes(): void
+    {
+        $this->admin()->get('/admin/codes/druck')->assertOk()->assertSee('keine offenen Codes');
+        foreach (range(1, 9) as $i) {
+            Invitation::create(['code' => "AAAAA-2222{$i}", 'note' => $i === 9 ? 'Frühjahr' : 'Herbst']);
+        }
+        Invitation::create(['code' => 'BBBBB-22222', 'note' => 'Herbst', 'used_at' => now()]);
+
+        $page = $this->get('/admin/codes/druck')->assertOk()->assertSee('9 Kärtchen auf 2 Seiten')->assertDontSee('BBBBB-22222');
+        $this->assertSame(9, substr_count($page->getContent(), '<svg'));
+        $this->assertSame(2, substr_count($page->getContent(), 'class="sheet"'));
+        $this->get('/admin/codes/druck?notiz=Frühjahr')->assertSee('1 Kärtchen auf 1 Seite')->assertSee('AAAAA-22229')->assertDontSee('AAAAA-22221');
+        $this->actingAs(User::factory()->create())->get('/admin/codes/druck')->assertForbidden();
+    }
+
     public function test_create_and_delete_codes(): void
     {
         $this->admin()->post('/admin/codes', ['count' => 3, 'note' => 'Lehrgang']);
