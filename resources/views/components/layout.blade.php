@@ -30,6 +30,7 @@
             @auth
                 <a href="{{ route('categories.index') }}" @if (request()->routeIs('categories.*', 'tasks.*')) aria-current="true" @endif>Aufgaben</a>
                 <a href="{{ route('practice') }}" @if (request()->routeIs('practice')) aria-current="true" @endif>Freie Karte</a>
+                <a href="{{ route('badges') }}" @if (request()->routeIs('badges')) aria-current="true" @endif>Abzeichen</a>
                 @if (App\Models\Deck::anyPublished())
                     <a href="{{ route('decks.index') }}" @if (request()->routeIs('decks.*')) aria-current="true" @endif>Folien</a>
                 @endif

@@ -43,7 +43,7 @@
         </div>
 
         <details class="check-result" data-check hidden>
-            <summary>Ergebnis überprüfen</summary>
+            <summary><span class="when-closed">Details einblenden</span><span class="when-open">Details ausblenden</span></summary>
             <dl class="instructions">
                 <div data-for="position" hidden><dt>Dein Standort</dt><dd data-own-position></dd></div>
                 <div data-for="ruler" hidden><dt>Luftlinie in der Natur</dt><dd data-ruler-distance></dd></div>

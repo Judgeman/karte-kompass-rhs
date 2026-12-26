@@ -3,6 +3,9 @@
 ## Unveröffentlicht
 
 - Druckblatt für Einmal-Codes: Kärtchen mit QR-Code zum Ausschneiden, 8 pro A4-Seite
+- Abzeichen: Für jeden erreichten Gipfel gibt es ein eigenes Bild samt Geschichte zum Berg, zu sehen unter „Abzeichen“. Wer schon Gipfel erreicht hat, bekommt sie rückwirkend
+- Ein neues Abzeichen wird einmal im Vollbild gefeiert
+- Freie Karte: Statt „Ergebnis überprüfen“ steht dort jetzt „Details einblenden“
 
 ## 0.4.0 (26.12.2026)
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DeckController;
 use App\Http\Controllers\PasswordResetController;
@@ -33,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/release-notes', ReleaseNotesController::class)->name('release-notes');
 
     Route::view('/karte', 'practice')->name('practice');
+
+    Route::get('/abzeichen', BadgeController::class)->name('badges');
 
     Route::get('/folien', [DeckController::class, 'index'])->name('decks.index');
     Route::get('/folien/bilder/{image}', [DeckController::class, 'image'])->name('decks.image');

@@ -1002,13 +1002,13 @@
         });
     }
 
-    function celebrate(element) {
-        const peak = element.dataset.celebrate === 'peak';
+    /** Konfetti fliegt aus der Mitte des Elements. Im Vollbild muss es im Dialog liegen, sonst verdeckt er es. */
+    function throwConfetti(source, { peak = false, parent = document.body } = {}) {
         const colors = ['#f6c630', '#b92a24', '#7fb069', '#1f658f', '#fff'];
         const layer = document.createElement('div');
         layer.className = 'confetti';
         layer.setAttribute('aria-hidden', 'true');
-        const origin = element.querySelector('.gain').getBoundingClientRect();
+        const origin = source.getBoundingClientRect();
         const flights = Array.from({ length: peak ? 110 : 40 }, (_, index) => {
             const piece = document.createElement('i');
             piece.style.background = colors[index % colors.length];
@@ -1020,13 +1020,24 @@
             const [x, y] = [Math.cos(direction) * reach, Math.sin(direction) * reach * .7 - 80];
             return [piece, x, y];
         });
-        document.body.append(layer);
+        parent.append(layer);
         Promise.all(flights.map(([piece, x, y]) => piece.animate([
             { transform: 'translate(0, 0) rotate(0)', opacity: 1 },
             { transform: `translate(${x}px, ${y}px) rotate(${x * 2}deg)`, opacity: 1, offset: .35, easing: 'ease-in' },
             { opacity: 1, offset: .75 },
             { transform: `translate(${x * 1.15}px, ${y + 420}px) rotate(${x * 5}deg)`, opacity: 0 },
-        ], { duration: 1500 + Math.random() * 900, easing: 'cubic-bezier(.1, .8, .3, 1)', fill: 'forwards' }).finished)).finally(() => layer.remove());
+        ], { duration: 1500 + Math.random() * 900, easing: 'cubic-bezier(.1, .8, .3, 1)', fill: 'forwards' }).finished)).catch(() => {}).finally(() => layer.remove());
+    }
+
+    /** Vollbildfeier für ein neues Abzeichen, der Server liefert sie nur direkt nach dem Lösen mit */
+    function openParty(dialog) {
+        dialog.showModal();
+        // Der Fokus auf „Weiter“ scrollt auf kleinen Bildschirmen am Abzeichen vorbei
+        dialog.scrollTop = 0;
+        if (calm) return;
+        const burst = () => dialog.open && dialog.querySelectorAll('.party-medal').forEach((medal) => throwConfetti(medal, { peak: true, parent: dialog }));
+        // Das Abzeichen landet nach gut einer Sekunde
+        [1000, 2100, 3300].forEach((delay) => setTimeout(burst, delay));
     }
 
     /* ---------- Start ---------- */
@@ -1046,8 +1057,9 @@
             }), { threshold: 1 });
             document.querySelectorAll('.category .picture').forEach((picture) => observer.observe(picture));
         }
-        document.querySelectorAll('[data-celebrate]').forEach(celebrate);
+        document.querySelectorAll('[data-celebrate="solved"]').forEach((element) => throwConfetti(element.querySelector('.gain')));
     }
+    document.querySelectorAll('[data-party]').forEach(openParty);
 
     document.querySelectorAll('[data-dial-preview]').forEach((element) => {
         const dial = createDial();

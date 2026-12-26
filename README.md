@@ -236,6 +236,6 @@ Unter „Freie Karte“ üben Benutzer ohne Aufgabe mit Lineal und Kompass. Der 
 ## Gestaltung
 
 - Die Bilder der Kategorien liegen als SVG in `resources/views/components/picture`. Ein neues braucht zusätzlich einen Eintrag in `Category::PICTURES`.
-- Die Gipfel und ihre Höhen stehen in `app/Support/Ascent.php`. Ein Punkt entspricht einem Höhenmeter, gestartet wird an der Fulda bei 185 m.
+- Die Gipfel und ihre Höhen stehen in `app/Support/Ascent.php`. Ein Punkt entspricht einem Höhenmeter, gestartet wird an der Fulda bei 185 m. Zu jedem Gipfel gehört ein Abzeichen: Titel und Geschichte stehen in `app/Support/Badges.php`, das Bild liegt in `resources/views/components/badge`.
 - Die Schrift [Barlow](https://github.com/jpt/barlow) liegt in `public/fonts` und steht unter der SIL Open Font License.
 - Die Höhenlinien in `public/img/hoehenlinien.svg` zeigen die Gegend zwischen Rotenburg und dem Alheimer. Erstellt mit Daten und Informationen von Copernicus, finanziert von der Europäischen Union (EU-DEM).

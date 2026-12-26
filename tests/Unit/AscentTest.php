@@ -28,10 +28,10 @@ class AscentTest extends TestCase
 
     public function test_new_peak_is_reported_once(): void
     {
-        $this->assertSame('Emanuelsberg', (new Ascent(75))->newPeakSince(70));
-        $this->assertSame('Sahlberg', (new Ascent(140))->newPeakSince(70));
-        $this->assertNull((new Ascent(80))->newPeakSince(75));
-        $this->assertNull((new Ascent(80))->newPeakSince(80));
+        $this->assertSame(['Emanuelsberg' => 256], (new Ascent(75))->newPeaksSince(70));
+        $this->assertSame(['Emanuelsberg', 'Herrnberg', 'Sahlberg'], array_keys((new Ascent(140))->newPeaksSince(70)));
+        $this->assertSame([], (new Ascent(80))->newPeaksSince(75));
+        $this->assertSame([], (new Ascent(80))->newPeaksSince(80));
     }
 
     public function test_the_drawn_way_only_goes_up(): void

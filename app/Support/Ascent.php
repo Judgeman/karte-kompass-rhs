@@ -47,10 +47,10 @@ final readonly class Ascent
         return $this->next() === null ? 0 : self::PEAKS[$this->next()] - $this->height();
     }
 
-    /** Der höchste Gipfel, der seit diesem früheren Punktestand dazukam */
-    public function newPeakSince(int $points): ?string
+    /** @return array<string, int> die Gipfel, die seit diesem früheren Punktestand dazukamen */
+    public function newPeaksSince(int $points): array
     {
-        return array_key_last(array_diff_key($this->reached(), (new self($points))->reached()));
+        return array_diff_key($this->reached(), (new self($points))->reached());
     }
 
     /** Fortschritt auf dem gezeichneten Weg von 0 bis 1, mit gleich langen Etappen zwischen den Gipfeln */

@@ -5,7 +5,8 @@
     $points = auth()->user()->totalPoints();
     $gained = $result['gained'] ?? 0;
     $ascent = new App\Support\Ascent($points);
-    $newPeak = $ascent->newPeakSince($points - $gained);
+    $newPeaks = array_keys($ascent->newPeaksSince($points - $gained));
+    $newPeak = end($newPeaks) ?: null;
     $station = $stations->search(fn ($station) => $station->is($task));
     $pointsText = match (true) {
         $solution !== null => "gelöst mit {$solution->points} von {$task->points} Punkten",
@@ -47,11 +48,17 @@
                 @if (! $newPeak && $ascent->next())
                     <p>Nächster Gipfel: {{ $ascent->next() }}, noch {{ $ascent->metresToNext() }} Höhenmeter.</p>
                 @endif
+                @if ($newPeaks)
+                    <p>{{ count($newPeaks) > 1 ? 'Neue Abzeichen' : 'Neues Abzeichen' }}: <a href="{{ route('badges') }}">{{ implode(', ', array_map(fn (string $peak) => App\Support\Badges::ALL[$peak]['title'], $newPeaks)) }}</a></p>
+                @endif
             </div>
             @if ($newPeak)
                 <p class="stamp"><span>Gipfel erreicht</span><strong>{{ $newPeak }}</strong><span>{{ App\Support\Ascent::PEAKS[$newPeak] }} m</span></p>
             @endif
         </section>
+        @if ($newPeaks)
+            <x-badge-party :peaks="$newPeaks" />
+        @endif
     @elseif ($result)
         <div @class(['notice', 'good' => $result['correct'], 'bad' => ! $result['correct']]) role="status">
             <strong>{{ $result['correct'] ? 'Richtig!' : 'Noch nicht richtig.' }}</strong> {{ $result['message'] }}

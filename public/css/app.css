@@ -339,7 +339,69 @@ tr:last-child td { border-bottom: 0; }
     .category-head .picture { flex-basis: 40%; }
 }
 
+/* Abzeichen */
+.badge { display: block; width: 100%; height: auto; }
+.badge-edge { fill: var(--forest); }
+.badge-rim { fill: var(--sign); }
+.badge-line { fill: none; stroke: var(--forest); stroke-width: 3; }
+.badge-ribbon { fill: var(--red); stroke: var(--forest); stroke-width: 2.5; }
+.badge-fold { fill: #7a1713; }
+.badge text { fill: #fff; font: 700 23px var(--display); text-anchor: middle; }
+.badge.locked { filter: grayscale(1) contrast(.45) brightness(1.35); opacity: .55; }
+.badges { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.badges .card { text-align: center; }
+.badges .badge { width: min(12rem, 80%); margin: 0 auto .9rem; transition: transform .25s; }
+.badges .card:hover .badge:not(.locked) { transform: rotate(-3deg) scale(1.05); }
+.badges h2 { margin-bottom: .15rem; }
+.badges p { margin-bottom: .5rem; text-wrap: balance; }
+.success a { color: #fff; }
+.badges .open { background: rgb(255 255 255 / .6); border-style: dashed; }
+
+/* Vollbildfeier für ein neues Abzeichen */
+.party { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden auto; background: radial-gradient(circle at 50% 38%, #3f7a5b, #1d3b2e 55%, #0f2119); color: #fff; text-align: center; }
+.party[open] { display: grid; }
+.party::backdrop { background: #0f2119; }
+.party-rays { position: fixed; left: 50%; top: 38%; width: 220vmax; height: 220vmax; margin: -110vmax; border-radius: 50%; background: repeating-conic-gradient(rgb(246 198 48 / .2) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(closest-side, #000 5%, transparent 62%); mask: radial-gradient(closest-side, #000 5%, transparent 62%); pointer-events: none; }
+.party-hills { position: fixed; inset: auto 0 0; width: 100%; height: 34vh; pointer-events: none; }
+.party-hills path { fill: #163026; }
+.party-hills path + path { fill: #0f2119; }
+.party-content { position: relative; align-self: center; justify-self: center; width: min(46rem, 100%); padding: 1.5rem 1.25rem 2rem; }
+.party h2 { font-size: clamp(2.4rem, 1.6rem + 4vw, 4.2rem); color: var(--sign); margin-bottom: 1rem; }
+.party-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem clamp(1rem, 4vw, 2rem); }
+.party-badges > div { flex: 0 1 26rem; }
+.party-badges > div:not(:only-child) { flex-basis: clamp(8rem, 36vw, 13rem); min-width: 0; }
+.party-medal { position: relative; width: min(100%, 19rem, 40vh); margin: 0 auto 1rem; perspective: 900px; }
+.party-medal .badge { position: relative; filter: drop-shadow(0 14px 22px rgb(0 0 0 / .45)); }
+.party-medal::before { content: ""; position: absolute; inset: 0 0 6%; border-radius: 50%; border: 6px solid var(--sign); opacity: 0; }
+.party h3 { font: 700 2rem/1.1 var(--display); margin: 0 0 .25rem; }
+.party-badges > div:not(:only-child) h3 { font-size: 1.5rem; }
+.party .where { color: var(--sign); font-weight: 600; margin-bottom: .5rem; }
+.party .actions { justify-content: center; align-items: center; margin-top: 1.25rem; }
+.party .actions a:not(.button) { color: #fff; }
+.party :focus-visible { outline-color: #fff; }
+
+@media (max-width: 370px) { .brand { font-size: 1.15rem; gap: .4rem; } }
+
+/* Handy im Querformat: Abzeichen links, Text rechts */
+@media (max-height: 520px) and (min-width: 560px) {
+    .party-content { padding-block: .75rem; }
+    .party h2 { font-size: 2rem; margin-bottom: .5rem; }
+    .party-badges > div:only-child { flex-basis: 100%; display: grid; grid-template-columns: auto 1fr; align-content: center; column-gap: 1.5rem; text-align: left; }
+    .party-medal { width: 48vh; margin-bottom: 0; }
+    .party-badges > div:only-child .party-medal { grid-row: 1 / span 4; }
+    .party .actions { margin: .5rem 0 0; }
+}
+
+details:not([open]) .when-open, details[open] .when-closed { display: none; }
+
 @media (prefers-reduced-motion: no-preference) {
+    .party[open] { animation: fade .3s both; }
+    .party-rays { animation: spin 60s linear infinite; }
+    .party h2 { animation: party-text .5s 1.15s cubic-bezier(.3, 1.5, .5, 1) both; }
+    .party-medal .badge { animation: medal 1.1s .15s cubic-bezier(.2, .8, .3, 1) both; }
+    .party-medal::before { animation: shock .9s 1s ease-out; }
+    .party h3, .party .where, .party .story { animation: party-text .45s 1.4s ease-out both; }
+    .party .actions { animation: party-text .45s 1.75s ease-out both; }
     .success { animation: rise .5s cubic-bezier(.2, .9, .3, 1.2) both; }
     .stamp { animation: stamp .45s .7s cubic-bezier(.3, 1.4, .5, 1) both; }
     .notice.bad { animation: shake .45s; }
@@ -358,6 +420,11 @@ tr:last-child td { border-bottom: 0; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
 @keyframes stamp { from { opacity: 0; transform: rotate(8deg) scale(2.4); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes medal { from { opacity: 0; transform: translateY(60vh) rotateY(-1080deg) scale(.2); } 72% { opacity: 1; transform: translateY(-6%) rotateY(0) scale(1.18); } 86% { transform: scale(.95); } }
+@keyframes shock { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+@keyframes party-text { from { opacity: 0; transform: translateY(18px) scale(.94); } }
 @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 @keyframes swing { 20% { transform: rotate(38deg); } 45% { transform: rotate(-24deg); } 68% { transform: rotate(12deg); } 86% { transform: rotate(-5deg); } }
 @keyframes drop { from { transform: translateY(-60px); } 65% { transform: translateY(0); } 82% { transform: translateY(-7px); } }
