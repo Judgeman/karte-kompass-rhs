@@ -55,7 +55,7 @@ class DatabaseUpdateTest extends TestCase
 
         $this->assertTrue(Schema::hasColumn('tasks', 'location'));
         $this->get('/admin')->assertOk()->assertSee('Die Datenbank ist aktuell.');
-        $this->get('/admin/aktualisieren')->assertSee('nichts zu tun')->assertDontSee('<button class="button">', false);
+        $this->get('/admin/aktualisieren')->assertSee('Update und Sicherung')->assertDontSee('Datenbank aktualisieren');
         $this->actingAs($this->user)->get('/kategorien')->assertOk();
     }
 

@@ -15,7 +15,7 @@ class EnsureDatabaseUpdated
     public function handle(Request $request, Closure $next): Response
     {
         // Die Einrichtung bleibt offen, sonst könnte ohne Admin-Konto niemand die Datenbank aktualisieren
-        if ($request->is('einrichtung', 'anmelden', 'abmelden', 'admin/aktualisieren') || $this->update->pending() === []) {
+        if ($request->is('einrichtung', 'anmelden', 'abmelden', 'admin/aktualisieren', 'admin/aktualisieren/abschluss') || $this->update->pending() === []) {
             return $next($request);
         }
 

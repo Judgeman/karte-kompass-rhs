@@ -53,6 +53,16 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/aktualisieren', [Admin\UpdateController::class, 'show'])->name('update.show');
         Route::post('/aktualisieren', [Admin\UpdateController::class, 'run'])->name('update.run');
+        Route::post('/aktualisieren/paket', [Admin\UpdateController::class, 'upload'])->name('update.upload');
+        Route::delete('/aktualisieren/paket', [Admin\UpdateController::class, 'discard'])->name('update.discard');
+        Route::post('/aktualisieren/start', [Admin\UpdateController::class, 'start'])->middleware('throttle:10,1')->name('update.start');
+        Route::post('/aktualisieren/abschluss', [Admin\UpdateController::class, 'finish'])->name('update.finish');
+
+        Route::post('/sicherungen', [Admin\BackupController::class, 'store'])->name('backups.store');
+        Route::get('/sicherungen/{name}', [Admin\BackupController::class, 'download'])->name('backups.download');
+        Route::delete('/sicherungen/{name}', [Admin\BackupController::class, 'destroy'])->name('backups.destroy');
+        Route::get('/sicherungen/{name}/wiederherstellen', [Admin\BackupController::class, 'confirmRestore'])->name('backups.confirm-restore');
+        Route::post('/sicherungen/{name}/wiederherstellen', [Admin\BackupController::class, 'restore'])->middleware('throttle:10,1')->name('backups.restore');
 
         Route::get('/import-export', [Admin\TransferController::class, 'show'])->name('transfer.show');
         Route::post('/import-export', [Admin\TransferController::class, 'import'])->name('transfer.import');

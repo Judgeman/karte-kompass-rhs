@@ -143,13 +143,38 @@ php artisan db:seed --force      # optional: Beispielaufgaben
 
 Dann den ganzen Ordner außer `.git` und `tests` hochladen, auch versteckte Dateien wie `public/.htaccess`. **Die `.env` kommt zuletzt**: Ohne sie läuft die App nicht, und niemand kann dir beim Anlegen des Admin-Kontos zuvorkommen. PHP muss in `storage`, `bootstrap/cache` und `database` schreiben dürfen.
 
-#### Aktualisieren per SFTP
+### Aktualisieren mit Update-Paket
 
-1. Im selben Ordner `git pull` und `composer install --no-dev --optimize-autoloader` ausführen.
-2. Hochladen, aber **`.env`, `database/database.sqlite` und `storage` auf dem Server nie überschreiben**. Der Ordner `vendor` muss nur mit, wenn Composer etwas geändert hat.
-3. Die Seite als Admin öffnen. Passt die Datenbank noch nicht zur neuen Version, erscheint der Knopf **„Datenbank aktualisieren“**. Bis dahin sehen alle anderen eine Hinweisseite.
+Ab Version 0.4.0 geht das im Browser unter **„Verwaltung → Update und Sicherung“**:
 
-Vor der Änderung sichert die App eine SQLite-Datenbank nach `storage/app/backups`. Um eine Sicherung zurückzuspielen, lädst du sie herunter und ersetzt damit `database/database.sqlite`. Dazu gehören dann auch die Programmdateien der vorherigen Version.
+1. Zip-Datei hochladen. Die App prüft sie und zeigt, was sich ändert. Große Pakete schickt der Browser in kleinen Teilen, das Upload-Limit des Servers spielt deshalb keine Rolle.
+2. Mit dem eigenen Passwort bestätigen. Die App legt eine Sicherung an, tauscht die Programmdateien aus und passt die Datenbank an. Alle anderen sehen solange eine Hinweisseite.
+
+`.env`, Datenbank, `storage` und `bootstrap/cache` fasst ein Paket nie an. Hast du seit dem letzten Paket Programmdateien auf dem Server von Hand geändert, nennt die App sie vor dem Update.
+
+Schlägt etwas fehl, kommt die vorherige Version samt Datenbank von selbst zurück, auch wenn die neue gar nicht startet. Wird das Browserfenster mittendrin geschlossen, geschieht das beim nächsten Aufruf der Seite nach 10 Minuten. Mit MySQL oder MariaDB kommen nur die Dateien zurück, die Datenbank sicherst du dort selbst.
+
+**Voraussetzung:** PHP muss alle Programmdateien ersetzen dürfen. Fehlt das Recht, zeigt die App den passenden Befehl. Der Preis dafür ist, dass eine Sicherheitslücke in der App dann auch deren Dateien ändern könnte. Ein Paket kann beliebigen Code enthalten, jeder Admin kann also den Server verändern. Ernenne nur Personen, denen du das zutraust.
+
+Ein Paket aus dem letzten Commit baust du so (braucht git, Composer und die PHP-Erweiterung `zip` auf dem eigenen Rechner):
+
+```sh
+php deploy/paket-bauen.php ~/Downloads
+```
+
+Hochladen im Browser klappt nicht? Leg das Paket per SFTP als `storage/app/updates/paket.zip` ab und öffne die Seite.
+
+### Sicherungen
+
+Auf derselben Seite legst du Sicherungen an, lädst sie herunter und spielst sie zurück. Sie enthalten die SQLite-Datenbank und die Bilder der Folien, aber nicht die `.env`. Sie liegen in `storage/app/backups`. Um eine heruntergeladene Sicherung zu benutzen, legst du sie per SFTP unter ihrem ursprünglichen Namen wieder dorthin.
+
+Vor jedem Update und jeder Wiederherstellung entsteht automatisch eine, die letzten 10 davon bleiben erhalten. **Gegen einen Ausfall des Servers helfen nur Sicherungen, die du herunterlädst.**
+
+### Aktualisieren per SFTP
+
+1. Ein Update-Paket auf dem eigenen Rechner entpacken und den Inhalt über die Installation hochladen. Es enthält weder `.env` noch Datenbank noch `storage`, es kann also nichts davon überschreiben.
+2. Die Seite als Admin öffnen. Passt die Datenbank noch nicht zur neuen Version, erscheint der Knopf **„Datenbank aktualisieren“**. Bis dahin sehen alle anderen eine Hinweisseite.
+3. Hast du auf dem Server schon einmal `php artisan optimize` ausgeführt, lösche dort alle `.php`-Dateien in `bootstrap/cache`. Sonst fehlen neue Seiten. Ein Update-Paket erledigt das selbst.
 
 ### E-Mail einrichten
 
@@ -170,7 +195,7 @@ Die Fußzeile zeigt die laufende Version, angemeldete Benutzer kommen von dort z
 
 ### Aktualisieren mit Kommandozeile
 
-Ohne Kommandozeile siehe [Aktualisieren per SFTP](#aktualisieren-per-sftp).
+Nur für Installationen mit `git clone`. Bleib bei einem Weg: Nach einem Update-Paket meldet `git pull` geänderte Dateien.
 
 ```sh
 cd /var/www/karte-kompass-rhs
@@ -198,7 +223,7 @@ Unter „Verwaltung → Folien“ legen Admins Foliensätze an, ändern Texte un
 
 Ein Foliensatz lässt sich samt Bildern als JSON-Datei herunterladen und einspielen. Ist die Datei zu groß für einen Upload, legst du sie per SFTP in `storage/app/folien-import`, dann erscheint sie auf derselben Seite. Nach dem Einspielen kannst du sie dort löschen.
 
-Die Bilder liegen in `storage/app/private/folien`. **Dieser Ordner gehört ins Backup**, die automatische Sicherung beim Aktualisieren enthält nur die Datenbank.
+Die Bilder liegen in `storage/app/private/folien` und sind in den [Sicherungen](#sicherungen) enthalten.
 
 ## Freie Karte
 

@@ -16,7 +16,7 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     // Steht in der Fußzeile. Muss zum neuesten Eintrag in CHANGELOG.md passen.
-    'version' => '0.3.0',
+    'version' => '0.4.0',
 
     /*
     |--------------------------------------------------------------------------
