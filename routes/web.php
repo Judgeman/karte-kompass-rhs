@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DeckController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ReleaseNotesController;
 use App\Http\Controllers\SetupController;
@@ -33,6 +34,10 @@ Route::middleware('auth')->group(function () {
 
     Route::view('/karte', 'practice')->name('practice');
 
+    Route::get('/folien', [DeckController::class, 'index'])->name('decks.index');
+    Route::get('/folien/bilder/{image}', [DeckController::class, 'image'])->name('decks.image');
+    Route::get('/folien/{deck}', [DeckController::class, 'show'])->name('decks.show');
+
     Route::get('/kategorien', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/kategorien/{category}', [CategoryController::class, 'show'])->name('categories.show');
     Route::get('/aufgaben/{task}', [TaskController::class, 'show'])->name('tasks.show');
@@ -61,6 +66,28 @@ Route::middleware('auth')->group(function () {
         Route::delete('/benutzer/{user}/fortschritt', [Admin\UserController::class, 'reset'])->name('users.reset');
         Route::post('/codes', [Admin\UserController::class, 'storeInvitations'])->name('invitations.store');
         Route::delete('/codes/{invitation}', [Admin\UserController::class, 'destroyInvitation'])->name('invitations.destroy');
+
+        Route::prefix('folien')->group(function () {
+            Route::get('/', [Admin\DeckController::class, 'index'])->name('decks.index');
+            Route::post('/', [Admin\DeckController::class, 'store'])->name('decks.store');
+            Route::post('/einspielen', [Admin\DeckController::class, 'import'])->name('decks.import');
+            Route::get('/{deck}', [Admin\DeckController::class, 'edit'])->name('decks.edit');
+            Route::put('/{deck}', [Admin\DeckController::class, 'update'])->name('decks.update');
+            Route::delete('/{deck}', [Admin\DeckController::class, 'destroy'])->name('decks.destroy');
+            Route::post('/{deck}/kopie', [Admin\DeckController::class, 'duplicate'])->name('decks.duplicate');
+            Route::get('/{deck}/datei', [Admin\DeckController::class, 'export'])->name('decks.export');
+            Route::post('/{deck}/vorschau', [Admin\SlideController::class, 'preview'])->name('slides.preview');
+
+            Route::scopeBindings()->prefix('{deck}/seiten')->name('slides.')->group(function () {
+                Route::get('/neu', [Admin\SlideController::class, 'create'])->name('create');
+                Route::post('/', [Admin\SlideController::class, 'store'])->name('store');
+                Route::get('/{slide}', [Admin\SlideController::class, 'edit'])->name('edit');
+                Route::put('/{slide}', [Admin\SlideController::class, 'update'])->name('update');
+                Route::delete('/{slide}', [Admin\SlideController::class, 'destroy'])->name('destroy');
+                Route::post('/{slide}/kopie', [Admin\SlideController::class, 'duplicate'])->name('duplicate');
+                Route::post('/{slide}/platz', [Admin\SlideController::class, 'move'])->name('move');
+            });
+        });
 
         Route::resource('kategorien', Admin\CategoryController::class)
             ->parameters(['kategorien' => 'category'])->names('categories')->except(['index', 'show']);

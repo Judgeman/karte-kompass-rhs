@@ -181,7 +181,7 @@ sudo -u www-data php artisan migrate --force
 sudo -u www-data php artisan optimize
 ```
 
-Alle Daten liegen in `database/database.sqlite`, diese Datei gehört in dein regelmäßiges Backup. Für MySQL oder MariaDB stattdessen `php8.3-mysql` installieren und in `.env` `DB_CONNECTION=mysql` und die `DB_…`-Werte setzen.
+Alle Daten liegen in `database/database.sqlite`, nur die Bilder der Folien in `storage/app/private/folien`. Beides gehört in dein regelmäßiges Backup. Für MySQL oder MariaDB stattdessen `php8.3-mysql` installieren und in `.env` `DB_CONNECTION=mysql` und die `DB_…`-Werte setzen.
 
 ### Karten
 
@@ -191,6 +191,14 @@ Die Kartenbilder lädt der Browser der Benutzer direkt von OpenStreetMap, dabei 
 
 - Missweisung und Gitternord: Peilungen beziehen sich auf geografisch Nord. In Deutschland weicht Gitternord bis zu etwa 2,5° davon ab
 - UTMREF-Sonderzonen um Südnorwegen und Spitzbergen
+
+## Folien
+
+Unter „Verwaltung → Folien“ legen Admins Foliensätze an, ändern Texte und Bilder und sortieren die Folien. Benutzer sehen einen Foliensatz erst, wenn er veröffentlicht ist. Der Menüpunkt „Folien“ erscheint, sobald es einen gibt.
+
+Ein Foliensatz lässt sich samt Bildern als JSON-Datei herunterladen und einspielen. Ist die Datei zu groß für einen Upload, legst du sie per SFTP in `storage/app/folien-import`, dann erscheint sie auf derselben Seite. Nach dem Einspielen kannst du sie dort löschen.
+
+Die Bilder liegen in `storage/app/private/folien`. **Dieser Ordner gehört ins Backup**, die automatische Sicherung beim Aktualisieren enthält nur die Datenbank.
 
 ## Freie Karte
 

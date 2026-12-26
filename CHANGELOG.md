@@ -4,6 +4,12 @@
 
 ## 0.3.0 (26.12.2026)
 
+### Folien
+
+- Foliensätze zum Nachlesen: blättern mit Knöpfen, Pfeiltasten oder Wischen, am Computer auch im Vollbild, auf dem Handy als gut lesbarer Text
+- Admins bearbeiten sie unter „Verwaltung → Folien“: Folien hinzufügen, umsortieren, kopieren und löschen, Texte mit Vorschau ändern, Bilder hinzufügen und entfernen
+- Ganze Foliensätze duplizieren, veröffentlichen oder als Entwurf behalten, als Datei herunterladen und einspielen
+
 ### Aufgaben
 
 - 18 neue Aufgaben für Rotenburg, das HKZ, das Wildgehege und Lispenhausen, drei davon im Gelände und als Entwurf. In einer bestehenden Installation unter „Import und Export“ einspielen

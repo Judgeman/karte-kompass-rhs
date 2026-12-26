@@ -1,4 +1,4 @@
-@props(['title' => null, 'map' => false])
+@props(['title' => null, 'map' => false, 'slides' => false])
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -14,6 +14,10 @@
     <link rel="preload" href="{{ asset('fonts/barlow-condensed-latin-700-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <script defer src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
+    @if ($slides)
+        <link rel="stylesheet" href="{{ asset('css/slides.css') }}?v={{ filemtime(public_path('css/slides.css')) }}">
+        <script defer src="{{ asset('js/slides.js') }}?v={{ filemtime(public_path('js/slides.js')) }}"></script>
+    @endif
 </head>
 <body @if ($map) data-tiles="{{ json_encode(config('map')) }}" @endif>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -26,6 +30,9 @@
             @auth
                 <a href="{{ route('categories.index') }}" @if (request()->routeIs('categories.*', 'tasks.*')) aria-current="true" @endif>Aufgaben</a>
                 <a href="{{ route('practice') }}" @if (request()->routeIs('practice')) aria-current="true" @endif>Freie Karte</a>
+                @if (App\Models\Deck::anyPublished())
+                    <a href="{{ route('decks.index') }}" @if (request()->routeIs('decks.*')) aria-current="true" @endif>Folien</a>
+                @endif
                 @if (auth()->user()->is_admin)
                     <a href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.*')) aria-current="true" @endif>Verwaltung</a>
                 @endif
