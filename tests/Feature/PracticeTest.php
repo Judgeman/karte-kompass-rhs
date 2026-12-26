@@ -19,6 +19,7 @@ class PracticeTest extends TestCase
             ->assertSee('data-scale="25000"', false)
             ->assertSee('data-scale="50000"', false)
             ->assertSee('Mein Standort')
+            ->assertSee('Karte folgt mir')
             ->assertSee('leaflet.js');
     }
 }

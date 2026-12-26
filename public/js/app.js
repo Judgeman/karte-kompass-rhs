@@ -610,8 +610,15 @@
         const parts = section.querySelectorAll('[data-for="position"]');
         const circle = L.circle([0, 0], { radius: 0, interactive: false, color: '#1f6f9f', weight: 1, fillOpacity: .12 }).addTo(layer);
         const dot = L.circleMarker([0, 0], { radius: 8, interactive: false, color: '#fff', weight: 3, fillColor: '#1f6f9f', fillOpacity: 1 }).addTo(layer);
+        const follow = find('follow');
         let watch = null;
+        let following = false;
 
+        const setFollowing = (on) => {
+            following = on;
+            follow.setAttribute('aria-pressed', on);
+            if (on) map.panTo(dot.getLatLng());
+        };
         const say = (text, isError = false) => {
             status.className = isError ? 'error' : 'reading';
             status.textContent = text;
@@ -619,6 +626,7 @@
         const stop = () => {
             navigator.geolocation?.clearWatch(watch);
             watch = null;
+            setFollowing(false);
             layer.remove();
             button.setAttribute('aria-pressed', false);
             parts.forEach((part) => { part.hidden = true; });
@@ -637,6 +645,9 @@
                 parts.forEach((part) => { part.hidden = false; });
                 centre.hidden = false;
                 onChange();
+            } else if (following && map.latLngToContainerPoint(position).distanceTo(map.getSize().divideBy(2)) > 15) {
+                // Kleine GPS-Schwankungen sollen die Karte nicht zittern lassen
+                map.panTo(position);
             }
             say(`Mein Standort: auf ± ${Math.round(coords.accuracy).toLocaleString('de-DE')} m genau`);
             find('own-position').textContent = Math.abs(coords.latitude) < 80 ? Utmref.format(...position, 4) : '';
@@ -666,7 +677,10 @@
             say('Standort wird bestimmt …');
             watch = navigator.geolocation.watchPosition(show, fail, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
         });
-        centre.addEventListener('click', () => map.panTo(dot.getLatLng()));
+        find('position-centre-button').addEventListener('click', () => map.panTo(dot.getLatLng()));
+        follow.addEventListener('click', () => setFollowing(!following));
+        // Wer die Karte selbst verschiebt, will sich woanders umsehen
+        map.on('dragstart', () => setFollowing(false));
     }
 
     /* ---------- Geländeaufgabe mit GPS ---------- */

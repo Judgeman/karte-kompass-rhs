@@ -2,8 +2,6 @@
 
 ## Unveröffentlicht
 
-- Freie Karte: „Mein Standort“ zeigt die eigene Position samt Genauigkeit und führt sie beim Gehen nach
-
 ## 0.3.0 (26.12.2026)
 
 ### Folien
@@ -16,6 +14,7 @@
 
 - 18 neue Aufgaben für Rotenburg, das HKZ, das Wildgehege und Lispenhausen, drei davon im Gelände und als Entwurf. In einer bestehenden Installation unter „Import und Export“ einspielen
 - Freie Karte zum Üben: Maßstab 1:25.000 oder 1:50.000 wählen oder frei zoomen, Lineal und Kompass einblenden und die eigenen Ergebnisse überprüfen
+- „Mein Standort“ auf der freien Karte zeigt die eigene Position samt Genauigkeit und führt sie beim Gehen nach, auf Wunsch wandert die Karte mit
 - Bewegte Bilder auch für die Kategorien Karte und Im Gelände, auf dem Handy beim Scrollen
 
 ### Für Admins

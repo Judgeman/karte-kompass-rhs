@@ -24,8 +24,11 @@
         <div class="readings">
             <div data-for="position" hidden>
                 <p class="reading" data-position-status role="status"></p>
-                <p class="help" data-position-centre hidden>Lies deine Koordinate zuerst selbst am Gitter ab.
-                    <button type="button" class="link action">Karte auf mich zentrieren</button></p>
+                <div data-position-centre hidden>
+                    <p><button type="button" class="toggle" data-follow aria-pressed="false">Karte folgt mir</button></p>
+                    <p class="help">Lies deine Koordinate zuerst selbst am Gitter ab.
+                        <button type="button" class="link action" data-position-centre-button>Karte auf mich zentrieren</button></p>
+                </div>
             </div>
             <div data-for="ruler" hidden>
                 <p class="reading">Lineal: <output data-ruler-reading></output></p>
