@@ -22,6 +22,7 @@
 ### Behoben
 
 - Bei Tablet-Breite verdeckte der Punktestand den Link „Abmelden“
+- Nach einem Update per SFTP konnte beim Öffnen einer Aufgabe ein Fehler 500 erscheinen, weil der Server noch die alte Seite benutzte
 
 ## 0.3.0 (26.12.2026)
 
