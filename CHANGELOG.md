@@ -2,6 +2,11 @@
 
 ## Unveröffentlicht
 
+### Aufgaben
+
+- Freie Karte zum Üben: Maßstab 1:25.000 oder 1:50.000 wählen oder frei zoomen, Lineal und Kompass einblenden und die eigenen Ergebnisse überprüfen
+- Bewegte Bilder auch für die Kategorien Karte und Im Gelände, auf dem Handy beim Scrollen
+
 ## 0.2.0 (26.12.2026)
 
 ### Neue Oberfläche

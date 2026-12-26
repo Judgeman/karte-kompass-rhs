@@ -56,11 +56,12 @@
         };
     }
 
-    function makeTurnable(dial) {
+    function makeTurnable(dial, onTurn) {
         const { root, needle } = dial;
         const turn = (deg) => {
             dial.setAngle(deg);
             needle.setAttribute('aria-valuenow', Math.round(dial.angle) % 360);
+            onTurn?.(dial.angle);
         };
         needle.setAttribute('tabindex', '0');
         needle.setAttribute('role', 'slider');
@@ -93,9 +94,9 @@
     /* ---------- Karte ---------- */
 
     /** gridMode: 'utmref' oder 'geo' */
-    function createMap(element, gridMode, scaleBar = true) {
+    function createMap(element, gridMode, scaleBar = true, options = {}) {
         const tiles = JSON.parse(document.body.dataset.tiles);
-        const map = L.map(element, { maxZoom: tiles.max_zoom, scrollWheelZoom: true });
+        const map = L.map(element, { maxZoom: tiles.max_zoom, scrollWheelZoom: true, ...options });
         map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
         L.tileLayer(tiles.tile_url, { attribution: tiles.attribution, maxZoom: tiles.max_zoom }).addTo(map);
         if (scaleBar) L.control.scale({ imperial: false }).addTo(map);
@@ -197,7 +198,7 @@
         const north = Math.min(view.north, 84);
         const centerLat = (south + north) / 2;
         const metersPerPixel = (map.distance([centerLat, view.west], [centerLat, view.east])) / view.size.x;
-        const step = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000]
+        const step = map.gridStep ?? [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000]
             .find((candidate) => candidate / metersPerPixel >= 45);
         if (!step || south >= north || view.east - view.west > 90) {
             showInfo('Für das UTMREF-Gitter näher heranzoomen');
@@ -329,32 +330,50 @@
 
     const formatCentimetres = (metres, scale) => `${(metres * 100 / scale).toFixed(1).replace('.', ',')} cm`;
 
-    /** Lineal mit zwei Enden, das die Strecke in Zentimetern einer gedruckten Karte im Maßstab 1:scale anzeigt */
-    function setupRuler(map, { from, to, scale }, form) {
-        const reading = form.querySelector('[data-ruler-reading]');
-        map.fitBounds([from, to], { padding: [50, 50] });
-        pin(from, 'A', { interactive: false }).addTo(map);
-        pin(to, 'B', { interactive: false }).addTo(map);
+    function handleIcon(color) {
+        return L.divIcon({
+            className: 'handle',
+            iconSize: [44, 44],
+            html: `<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true">
+                <circle r="17" fill="rgb(255 255 255 / .35)" stroke="#fff" stroke-width="7"/><circle r="17" fill="none" stroke="${color}" stroke-width="4"/>
+                <path d="M-14 0H-4M4 0H14M0-14V-4M0 4V14" stroke="#143f5a" stroke-width="1.5"/></svg>`,
+        });
+    }
 
-        const body = L.polyline([], { color: '#fff', weight: 12, opacity: .85, interactive: false }).addTo(map);
-        const marks = L.polyline([], { color: '#143f5a', weight: 2, interactive: false }).addTo(map);
+    /** Griff, der sich ziehen und mit den Pfeiltasten verschieben lässt. onMove folgt jeder Bewegung. */
+    function createHandle(map, name, color, zIndexOffset, onMove) {
+        const marker = L.marker(map.getCenter(), {
+            draggable: true, zIndexOffset, icon: handleIcon(color), title: name, alt: `${name}. Mit den Pfeiltasten verschieben.`,
+        });
+        const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+        marker.on('drag', onMove);
+        // Leaflet legt das Element bei jedem Einblenden neu an
+        marker.on('add', () => marker.getElement().addEventListener('keydown', (event) => {
+            if (!arrows[event.key]) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const move = L.point(arrows[event.key]).multiplyBy(event.shiftKey ? 20 : 2);
+            marker.setLatLng(map.layerPointToLatLng(map.latLngToLayerPoint(marker.getLatLng()).add(move)));
+            onMove();
+        }));
+        return marker;
+    }
+
+    /**
+     * Lineal mit zwei Enden, das die Strecke in Zentimetern einer gedruckten Karte anzeigt.
+     * getScale liefert deren Maßstabszahl, onChange bekommt Zentimeter als Text und Meter in der Natur.
+     */
+    function createRuler(map, getScale, onChange) {
+        const layer = L.layerGroup();
+        const body = L.polyline([], { color: '#fff', weight: 12, opacity: .85, interactive: false }).addTo(layer);
+        const marks = L.polyline([], { color: '#143f5a', weight: 2, interactive: false }).addTo(layer);
         const label = L.tooltip({ permanent: true, direction: 'top', offset: [0, -10], className: 'ruler-label' });
-        const html = `<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true">
-            <circle r="17" fill="rgb(255 255 255 / .35)" stroke="#fff" stroke-width="7"/><circle r="17" fill="none" stroke="#1f658f" stroke-width="4"/>
-            <path d="M-14 0H-4M4 0H14M0-14V-4M0 4V14" stroke="#143f5a" stroke-width="1.5"/></svg>`;
-        const ends = ['linkes', 'rechtes'].map((side) => L.marker(map.getCenter(), {
-            draggable: true,
-            zIndexOffset: 1000,
-            icon: L.divIcon({ className: 'ruler-end', html, iconSize: [44, 44] }),
-            title: `Lineal, ${side} Ende`,
-            alt: `Lineal, ${side} Ende. Mit den Pfeiltasten verschieben.`,
-        }).addTo(map));
-
         const draw = () => {
+            if (!map.hasLayer(layer)) return;
             const [start, end] = ends.map((marker) => marker.getLatLng());
             const [a, b] = [start, end].map((position) => map.latLngToLayerPoint(position));
             const metres = map.distance(start, end);
-            const centimetres = metres * 100 / scale;
+            const centimetres = metres * 100 / getScale();
             const length = a.distanceTo(b);
             const lines = [[start, end]];
             // Striche für jeden vollen Zentimeter, solange sie sich nicht drängen
@@ -369,38 +388,42 @@
             }
             body.setLatLngs([start, end]);
             marks.setLatLngs(lines);
-            const text = formatCentimetres(metres, scale);
+            const text = formatCentimetres(metres, getScale());
             label.setLatLng(map.layerPointToLatLng(a.add(b).divideBy(2))).setContent(text);
-            if (!map.hasLayer(label)) label.addTo(map);
-            reading.textContent = text;
+            if (!layer.hasLayer(label)) layer.addLayer(label);
+            onChange(text, metres);
         };
-        const reset = () => {
+        const ends = ['linkes', 'rechtes'].map((side) => createHandle(map, `Lineal, ${side} Ende`, '#1f658f', 1000, draw).addTo(layer));
+        /** Holt das Lineal in den Ausschnitt, height ist der Anteil von oben */
+        const reset = (height) => {
             const { x, y } = map.getSize();
-            ends[0].setLatLng(map.containerPointToLatLng([x * .25, y * .5]));
-            ends[1].setLatLng(map.containerPointToLatLng([x * .75, y * .5]));
+            ends[0].setLatLng(map.containerPointToLatLng([x * .25, y * height]));
+            ends[1].setLatLng(map.containerPointToLatLng([x * .75, y * height]));
             draw();
         };
-
-        const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-        ends.forEach((marker) => {
-            marker.on('drag', draw);
-            marker.getElement().addEventListener('keydown', (event) => {
-                if (!arrows[event.key]) return;
-                event.preventDefault();
-                event.stopPropagation();
-                const move = L.point(arrows[event.key]).multiplyBy(event.shiftKey ? 20 : 2);
-                marker.setLatLng(map.layerPointToLatLng(map.latLngToLayerPoint(marker.getLatLng()).add(move)));
-                draw();
-            });
-        });
         map.on('click', ({ latlng }) => {
+            if (!map.hasLayer(layer)) return;
             const distance = (marker) => map.distance(marker.getLatLng(), latlng);
             (distance(ends[0]) <= distance(ends[1]) ? ends[0] : ends[1]).setLatLng(latlng);
             draw();
         });
         map.on('zoomend', draw);
-        form.querySelector('[data-ruler-reset]').addEventListener('click', reset);
-        reset();
+        return { layer, draw, reset };
+    }
+
+    /** Kompassring mit drehbarem Pfeil. onTurn bekommt die Richtung in Grad. */
+    function createCompass(position, size, onTurn) {
+        const dial = createDial();
+        makeTurnable(dial, onTurn);
+        const holder = document.createElement('div');
+        holder.append(dial.root);
+        holder.style.cssText = 'width:100%;height:100%';
+        const marker = L.marker(position, {
+            keyboard: false,
+            icon: L.divIcon({ className: 'compass', html: holder, iconSize: [size, size] }),
+        });
+        marker.on('add', () => L.DomEvent.disableClickPropagation(marker.getElement()));
+        return marker;
     }
 
     function setupTaskMap(element) {
@@ -409,7 +432,15 @@
         const map = createMap(element, data.grid, element.dataset.taskMap !== 'number');
 
         if (element.dataset.taskMap === 'number') {
-            setupRuler(map, data, element.closest('form'));
+            const form = element.closest('form');
+            const reading = form.querySelector('[data-ruler-reading]');
+            map.fitBounds([data.from, data.to], { padding: [50, 50] });
+            pin(data.from, 'A', { interactive: false }).addTo(map);
+            pin(data.to, 'B', { interactive: false }).addTo(map);
+            const ruler = createRuler(map, () => data.scale, (text) => { reading.textContent = text; });
+            ruler.layer.addTo(map);
+            ruler.reset(.5);
+            form.querySelector('[data-ruler-reset]').addEventListener('click', () => ruler.reset(.5));
             return;
         }
 
@@ -422,16 +453,7 @@
                 paddingTopLeft: [targetIsEast ? ring : 45, ring],
                 paddingBottomRight: [targetIsEast ? 45 : ring, ring],
             });
-            const dial = createDial();
-            makeTurnable(dial);
-            const holder = document.createElement('div');
-            holder.append(dial.root);
-            holder.style.cssText = 'width:100%;height:100%';
-            const compass = L.marker(data.from, {
-                keyboard: false,
-                icon: L.divIcon({ className: 'compass', html: holder, iconSize: [dialSize, dialSize] }),
-            }).addTo(map);
-            L.DomEvent.disableClickPropagation(compass.getElement());
+            createCompass(data.from, dialSize).addTo(map);
             pin(data.from, null, { interactive: false }).addTo(map);
             pin(data.to, 'Ziel', { interactive: false }).addTo(map);
             return;
@@ -469,6 +491,108 @@
         };
         if (lat.value && lng.value) place([Number(lat.value), Number(lng.value)]);
         map.on('click', (event) => place(event.latlng));
+    }
+
+    /* ---------- Freie Karte ---------- */
+
+    function setupPracticeMap(section) {
+        const find = (name) => section.querySelector(`[data-${name}]`);
+        const element = find('practice-map');
+        const buttons = [...section.querySelectorAll('[data-scale]')];
+        const fixedScales = buttons.map((button) => Number(button.dataset.scale));
+        const storageKey = 'freie-karte';
+        // CSS rechnet mit 96 Pixeln je Zoll, das ist auf jedem Gerät die beste verfügbare Annahme
+        const metresPerPixel = 0.0254 / 96;
+        // Nur ohne feste Zoomstufen lässt sich ein Maßstab genau treffen
+        const map = createMap(element, 'utmref', false, { zoomSnap: 0, zoomDelta: .5, minZoom: 6 });
+
+        let start = { ...JSON.parse(element.dataset.practiceMap), scale: fixedScales[0] };
+        try {
+            const saved = JSON.parse(localStorage.getItem(storageKey));
+            if ([saved?.lat, saved?.lng, saved?.scale].every(Number.isFinite)) start = saved;
+        } catch { /* Ohne gespeicherten Ausschnitt geht es am Startpunkt los */ }
+        const zoomFor = (scale, lat) =>
+            Math.log2((2 * Math.PI * L.CRS.Earth.R * Math.cos((lat * Math.PI) / 180)) / (256 * scale * metresPerPixel));
+        map.setView([start.lat, start.lng], zoomFor(start.scale, start.lat));
+
+        let scale = start.scale;
+        const updateScale = () => {
+            const exact = (2 * Math.PI * L.CRS.Earth.R * Math.cos((map.getCenter().lat * Math.PI) / 180))
+                / (256 * 2 ** map.getZoom() * metresPerPixel);
+            // Beim Verschieben nach Norden oder Süden ändert er sich minimal, das soll niemand sehen
+            const fixed = fixedScales.find((candidate) => Math.abs(exact / candidate - 1) < .01);
+            const digits = 10 ** Math.max(Math.floor(Math.log10(exact)) - 2, 0);
+            scale = fixed ?? Math.round(exact / digits) * digits;
+            find('scale-reading').textContent = `1:${scale.toLocaleString('de-DE')}`;
+            buttons.forEach((button) => button.setAttribute('aria-pressed', Number(button.dataset.scale) === fixed));
+            // Gedruckte Karten in diesen Maßstäben haben ein Gitter mit 1 km Abstand
+            map.gridStep = fixed ? 1000 : undefined;
+            map.redrawGrid();
+            ruler.draw();
+        };
+        const ruler = createRuler(map, () => scale, (text, metres) => {
+            find('ruler-reading').textContent = text;
+            find('ruler-distance').textContent = `${Math.round(metres).toLocaleString('de-DE')} m`;
+        });
+
+        const compassLayer = L.layerGroup();
+        const showPosition = () => {
+            const position = stand.getLatLng();
+            compass.setLatLng(position);
+            const { lat, lng } = position.wrap();
+            find('compass-position').textContent = Math.abs(lat) < 80 ? Utmref.format(lat, lng, 4) : '';
+        };
+        const compass = createCompass(map.getCenter(), 220, (angle) => {
+            find('compass-angle').textContent = `${Math.round(angle) % 360}°`;
+        }).addTo(compassLayer);
+        const stand = createHandle(map, 'Standort des Kompasses', '#b92a24', 900, showPosition).addTo(compassLayer);
+        map.on('click', ({ latlng }) => {
+            // Ist das Lineal zu sehen, gehört der Klick ihm
+            if (!map.hasLayer(compassLayer) || map.hasLayer(ruler.layer)) return;
+            stand.setLatLng(latlng);
+            showPosition();
+        });
+        const centreCompass = () => {
+            stand.setLatLng(map.getCenter());
+            showPosition();
+        };
+
+        const tools = {
+            // Unterhalb der Mitte, damit der Kompass das Lineal nicht verdeckt
+            ruler: [ruler.layer, () => ruler.reset(.85)],
+            compass: [compassLayer, centreCompass],
+        };
+        section.querySelectorAll('[data-tool]').forEach((button) => {
+            const [layer, reset] = tools[button.dataset.tool];
+            const parts = section.querySelectorAll(`[data-for="${button.dataset.tool}"]`);
+            button.addEventListener('click', () => {
+                const show = !map.hasLayer(layer);
+                if (show) {
+                    layer.addTo(map);
+                    reset();
+                } else {
+                    layer.remove();
+                }
+                button.setAttribute('aria-pressed', show);
+                parts.forEach((part) => { part.hidden = !show; });
+                find('check').hidden = !Object.values(tools).some(([other]) => map.hasLayer(other));
+            });
+        });
+        section.querySelectorAll('[data-reset]').forEach((button) => {
+            button.addEventListener('click', tools[button.dataset.reset][1]);
+        });
+        buttons.forEach((button) => button.addEventListener('click', () => {
+            map.setZoom(zoomFor(Number(button.dataset.scale), map.getCenter().lat));
+        }));
+
+        map.on('moveend', () => {
+            updateScale();
+            const { lat, lng } = map.getCenter().wrap();
+            try {
+                localStorage.setItem(storageKey, JSON.stringify({ lat, lng, scale }));
+            } catch { /* Dann beginnt der nächste Besuch wieder am Startpunkt */ }
+        });
+        updateScale();
     }
 
     /* ---------- Geländeaufgabe mit GPS ---------- */
@@ -825,6 +949,15 @@
             animate(900, (share) => { element.textContent = Math.round(from + (to - from) * share); });
         });
         document.querySelectorAll('[data-ascent]').forEach(climb);
+        if (window.matchMedia('(hover: none)').matches) {
+            // Ohne Maus bewegen sich die Bilder der Kategorien einmal, sobald sie ganz zu sehen sind
+            const observer = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+                if (!isIntersecting) return;
+                target.closest('.category').classList.add('play');
+                observer.unobserve(target);
+            }), { threshold: 1 });
+            document.querySelectorAll('.category .picture').forEach((picture) => observer.observe(picture));
+        }
         document.querySelectorAll('[data-celebrate]').forEach(celebrate);
     }
 
@@ -835,6 +968,7 @@
         if (!calm) swingNeedle(dial, element);
     });
     document.querySelectorAll('[data-task-map]').forEach(setupTaskMap);
+    document.querySelectorAll('[data-practice]').forEach(setupPracticeMap);
     document.querySelectorAll('[data-field-task]').forEach(setupFieldTask);
     document.querySelectorAll('[data-task-form]').forEach(setupTaskForm);
     document.querySelectorAll('[data-copy]').forEach((button) => {

@@ -31,6 +31,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/release-notes', ReleaseNotesController::class)->name('release-notes');
 
+    Route::view('/karte', 'practice')->name('practice');
+
     Route::get('/kategorien', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/kategorien/{category}', [CategoryController::class, 'show'])->name('categories.show');
     Route::get('/aufgaben/{task}', [TaskController::class, 'show'])->name('tasks.show');

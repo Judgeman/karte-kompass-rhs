@@ -1,0 +1,46 @@
+<x-layout title="Freie Karte" :map="true">
+    <h1>Freie Karte</h1>
+    <p class="lead">Such dir eigene Ziele und übe, so oft du willst. Punkte kannst du hier weder gewinnen noch verlieren.</p>
+
+    <section class="card practice" data-practice>
+        <div class="toolbar">
+            <div role="group" aria-label="Maßstab wählen">
+                @foreach ([25000, 50000] as $scale)
+                    <button type="button" class="toggle" data-scale="{{ $scale }}" aria-pressed="false">1:{{ number_format($scale, 0, ',', '.') }}</button>
+                @endforeach
+            </div>
+            <div role="group" aria-label="Werkzeuge einblenden">
+                <button type="button" class="toggle" data-tool="ruler" aria-pressed="false">Lineal</button>
+                <button type="button" class="toggle" data-tool="compass" aria-pressed="false">Kompass</button>
+            </div>
+        </div>
+
+        <div class="map-frame">
+            <div class="map" data-practice-map="{{ json_encode(config('map.start')) }}" role="application" aria-label="Freie Karte"></div>
+            <span class="map-scale grid-info">Maßstab <output data-scale-reading></output></span>
+        </div>
+
+        <div class="readings">
+            <div data-for="ruler" hidden>
+                <p class="reading">Lineal: <output data-ruler-reading></output></p>
+                <p class="help">Zieh die Enden an ihren Platz oder tippe auf die Karte. Die Zentimeter gelten für den angezeigten Maßstab.
+                    <button type="button" class="link action" data-reset="ruler">Lineal in den Ausschnitt holen</button></p>
+            </div>
+            <div data-for="compass" hidden>
+                <p class="reading">Kompass</p>
+                <p class="help">Zieh die rote Mitte auf deinen Standort, dreh den Pfeil auf das Ziel und lies die Zahl am Ring ab.
+                    <button type="button" class="link action" data-reset="compass">Kompass in die Mitte holen</button></p>
+            </div>
+        </div>
+
+        <details class="check-result" data-check hidden>
+            <summary>Ergebnis überprüfen</summary>
+            <dl class="instructions">
+                <div data-for="ruler" hidden><dt>Luftlinie in der Natur</dt><dd data-ruler-distance></dd></div>
+                <div data-for="compass" hidden><dt>Marschrichtung, bezogen auf geografisch Nord</dt><dd data-compass-angle></dd></div>
+                <div data-for="compass" hidden><dt>Standort des Kompasses</dt><dd data-compass-position></dd></div>
+            </dl>
+        </details>
+    </section>
+    <p class="help">Bildschirme sind unterschiedlich groß. Miss deshalb mit dem eingeblendeten Lineal und nicht mit einem echten.</p>
+</x-layout>

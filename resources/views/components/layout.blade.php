@@ -25,6 +25,7 @@
         <nav aria-label="Hauptnavigation">
             @auth
                 <a href="{{ route('categories.index') }}" @if (request()->routeIs('categories.*', 'tasks.*')) aria-current="true" @endif>Aufgaben</a>
+                <a href="{{ route('practice') }}" @if (request()->routeIs('practice')) aria-current="true" @endif>Freie Karte</a>
                 @if (auth()->user()->is_admin)
                     <a href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.*')) aria-current="true" @endif>Verwaltung</a>
                 @endif

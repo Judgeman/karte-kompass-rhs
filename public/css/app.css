@@ -171,6 +171,9 @@ legend { padding: 0; margin-bottom: .5rem; }
 .category .picture { border-radius: 0; flex: none; }
 .category > div:last-child { padding: 1.1rem 1.4rem 1.3rem; }
 .category .progress { padding-top: .5rem; }
+.route-draw { stroke-dasharray: 1; }
+.leg { transform-origin: 0 -11px; }
+.flag-wave { transform-origin: 168.5px 41.5px; }
 .category-head .picture { flex: 0 1 17rem; }
 .picture-choice { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .9rem; }
 .picture-choice label { position: relative; cursor: pointer; font-weight: 400; text-align: center; }
@@ -224,6 +227,22 @@ tr:last-child td { border-bottom: 0; }
 .num { text-align: right; padding-right: 0; padding-left: 1rem; font-variant-numeric: tabular-nums; }
 
 .map { height: min(62vh, 520px); min-height: 340px; border: 1px solid #7c9083; border-radius: var(--radius); background: #dfe8dc; isolation: isolate; margin-bottom: 1rem; }
+.practice .map { height: min(70vh, 720px); margin: 0; }
+/* Bei krummen Zoomstufen blitzen sonst Lücken zwischen den Kacheln durch */
+.practice .leaflet-tile { width: 257px !important; height: 257px !important; mix-blend-mode: normal !important; }
+.map-frame { position: relative; }
+.map-scale { position: absolute; left: 10px; bottom: 10px; pointer-events: none; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin-bottom: 1rem; }
+.toolbar > div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.toggle { font: inherit; font-weight: 600; color: var(--ink); background: var(--paper); border: 2px solid #7c9083; border-radius: var(--radius); padding: .4rem .9rem; cursor: pointer; }
+.toggle:hover { border-color: var(--forest); }
+.toggle[aria-pressed=true] { background: var(--sign); border-color: var(--ink); }
+.readings { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; margin-top: 1rem; }
+.readings > div { flex: 1 1 18rem; }
+.readings p { margin-bottom: .35rem; }
+.check-result { margin-top: 1rem; }
+.check-result summary { cursor: pointer; font-weight: 600; color: var(--water); }
+.check-result dl { margin: .75rem 0 0; }
 .with-map { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.5rem; }
 .with-map .map { margin: 0; }
 .leaflet-container { font-family: inherit; font-size: .75rem; }
@@ -235,8 +254,8 @@ tr:last-child td { border-bottom: 0; }
 .grid-label.at-top span { transform: translateX(-50%); }
 .grid-label.square span { transform: translate(-50%, -50%); font-size: 14px; }
 .grid-info { font-size: 14px; padding: 3px 8px; border: 1px solid #143f5a; }
-.ruler-end { cursor: grab; }
-.ruler-end svg { display: block; }
+.handle { cursor: grab; }
+.handle svg { display: block; }
 .ruler-label { font-weight: 700; font-size: 14px; color: #143f5a; padding: 2px 8px; font-variant-numeric: tabular-nums; }
 .reading { font-size: 1.1rem; }
 .reading output { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -274,6 +293,11 @@ tr:last-child td { border-bottom: 0; }
     .card { padding: 1.1rem; }
     .trail { padding: .25rem 1.1rem; }
     nav { gap: .25rem .9rem; font-size: .95rem; }
+    .site-header .wrap { position: relative; }
+    .site-header .score { position: absolute; top: .85rem; right: 0; }
+    .toolbar { gap: .5rem .9rem; margin-bottom: .75rem; }
+    .toolbar .toggle { padding: .3rem .7rem; }
+    .practice .map { height: 60vh; }
     .category-head { align-items: start; }
     .category-head .picture { flex-basis: 40%; }
 }
@@ -282,8 +306,14 @@ tr:last-child td { border-bottom: 0; }
     .success { animation: rise .5s cubic-bezier(.2, .9, .3, 1.2) both; }
     .stamp { animation: stamp .45s .7s cubic-bezier(.3, 1.4, .5, 1) both; }
     .notice.bad { animation: shake .45s; }
-    .category:hover .needle-swing { animation: swing 1.6s ease-in-out; }
-    .category:hover .pin-drop { animation: drop .5s ease-in; }
+    .category:is(:hover, :focus-within, .play) .needle-swing { animation: swing 1.6s ease-in-out; }
+    .category:is(:hover, :focus-within, .play) .pin-drop { animation: drop .5s ease-in; }
+    .category:is(:hover, :focus-within, .play) .route-draw { animation: route 1.5s ease-in-out both; }
+    .category:is(:hover, :focus-within, .play) .cross-pop { animation: cross .35s 1.3s cubic-bezier(.3, 1.6, .5, 1) both; }
+    .category:is(:hover, :focus-within, .play) .hiker { animation: hike 3.6s linear; }
+    .category:is(:hover, :focus-within, .play) .leg { animation: step .3s linear 12 alternate; }
+    .category:is(:hover, :focus-within, .play) .leg.back { animation-direction: alternate-reverse; }
+    .category:is(:hover, :focus-within, .play) .flag-wave { animation: wave .6s ease-in-out 7 alternate; }
     .current .station { animation: beacon 2.4s ease-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -294,4 +324,20 @@ tr:last-child td { border-bottom: 0; }
 @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 @keyframes swing { 20% { transform: rotate(38deg); } 45% { transform: rotate(-24deg); } 68% { transform: rotate(12deg); } 86% { transform: rotate(-5deg); } }
 @keyframes drop { from { transform: translateY(-60px); } 65% { transform: translateY(0); } 82% { transform: translateY(-7px); } }
+@keyframes route { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cross { from { opacity: 0; transform: scale(3); } }
+@keyframes step { from { transform: rotate(-8deg); } to { transform: rotate(38deg); } }
+@keyframes wave { from { transform: skewY(-9deg); } to { transform: skewY(9deg) scaleX(.85); } }
+/* Folgt dem Weg im Bild und wird mit der Entfernung kleiner */
+@keyframes hike {
+    0% { transform: translate(148px, 175px); }
+    22% { transform: translate(163px, 162px) scale(.82); }
+    45% { transform: translate(190px, 153px) scale(.68); }
+    58% { transform: translate(205px, 144px) scale(.58); }
+    72% { transform: translate(190px, 134px) scale(.47); }
+    86% { transform: translate(168px, 127px) scale(.38); opacity: 1; }
+    92% { transform: translate(167px, 121px) scale(.33); opacity: 0; }
+    93% { transform: translate(148px, 175px); opacity: 0; }
+    100% { transform: translate(148px, 175px); opacity: 1; }
+}
 @keyframes beacon { from { box-shadow: 0 0 0 0 rgb(246 198 48 / .9); } 60%, to { box-shadow: 0 0 0 14px rgb(246 198 48 / 0); } }
