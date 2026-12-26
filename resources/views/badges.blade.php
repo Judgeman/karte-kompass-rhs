@@ -5,7 +5,7 @@
         @if (count($earned) === count(Badges::ALL))
             Du hast alle {{ count(Badges::ALL) }} Abzeichen. Stark!
         @else
-            Auf jedem Gipfel wartet ein eigenes Abzeichen. Du hast {{ count($earned) }} von {{ count(Badges::ALL) }}.
+            Auf jedem Gipfel wartet ein eigenes Abzeichen. Welches, erfährst du erst oben. Du hast {{ count($earned) }} von {{ count(Badges::ALL) }}.
         @endif
     </p>
     <ul class="grid badges">

@@ -29,6 +29,16 @@ class BadgeTest extends TestCase
         }
     }
 
+    public function test_missing_badges_stay_secret(): void
+    {
+        $locked = (string) $this->blade('<x-badge peak="Alheimer" :reached="false" />');
+        $this->assertStringContainsString('badge-question', $locked);
+        $this->assertStringNotContainsString('Turmsteiger', $locked);
+
+        $picture = fn (string $svg) => preg_replace(['/badge-\w{8}/', '/\d+ m\b/'], '', $svg);
+        $this->assertSame($picture($locked), $picture((string) $this->blade('<x-badge peak="Wasserkuppe" :reached="false" />')));
+    }
+
     public function test_page_shows_reached_badges_with_date(): void
     {
         $user = User::factory()->create();

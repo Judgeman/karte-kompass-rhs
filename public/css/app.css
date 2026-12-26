@@ -347,11 +347,17 @@ tr:last-child td { border-bottom: 0; }
 .badge-ribbon { fill: var(--red); stroke: var(--forest); stroke-width: 2.5; }
 .badge-fold { fill: #7a1713; }
 .badge text { fill: #fff; font: 700 23px var(--display); text-anchor: middle; }
-.badge.locked { filter: grayscale(1) contrast(.45) brightness(1.35); opacity: .55; }
+.badge-question { stroke: var(--sign); }
+.badge-question-dot { fill: var(--sign); }
+.locked .badge-edge { fill: #7b8f84; }
+.locked .badge-rim { fill: #c3cfc5; }
+.locked .badge-line, .locked .badge-ribbon { stroke: #7b8f84; }
+.locked .badge-ribbon { fill: #5f7569; }
+.locked .badge-fold { fill: #4a5d53; }
 .badges { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
 .badges .card { text-align: center; }
 .badges .badge { width: min(12rem, 80%); margin: 0 auto .9rem; transition: transform .25s; }
-.badges .card:hover .badge:not(.locked) { transform: rotate(-3deg) scale(1.05); }
+.badges .card:hover .badge { transform: rotate(-3deg) scale(1.05); }
 .badges h2 { margin-bottom: .15rem; }
 .badges p { margin-bottom: .5rem; text-wrap: balance; }
 .success a { color: #fff; }
