@@ -19,13 +19,23 @@ final class TaskImporter
      * Legt nur an, was noch fehlt. Bestehende Kategorien und Aufgaben bleiben unverändert.
      * Ist ein Eintrag fehlerhaft, wird aus der ganzen Datei nichts übernommen.
      *
+     * @param  list<string>|null  $titles  nur diese Aufgaben, sonst alle
      * @return array{created: int, skipped: int}
      *
      * @throws InvalidArgumentException mit einer Meldung für den Admin
      */
-    public function import(string $path): array
+    public function import(string $path, ?array $titles = null): array
     {
         $entries = $this->read($path);
+
+        if ($titles !== null) {
+            $entries = array_map(fn (array $entry) => [
+                ...$entry,
+                'tasks' => array_values(array_filter($entry['tasks'], fn (array $task) => in_array($task['title'] ?? null, $titles, true))),
+            ], $entries);
+            // Sonst entstünden leere Kategorien
+            $entries = array_filter($entries, fn (array $entry) => $entry['tasks'] !== []);
+        }
 
         return DB::transaction(function () use ($entries) {
             $result = ['created' => 0, 'skipped' => 0];

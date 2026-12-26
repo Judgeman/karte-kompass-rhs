@@ -76,6 +76,8 @@ php artisan app:import-tasks aufgaben/2-karte.json
 
 `db:seed` spielt alle Dateien aus dem Ordner ein. Beides lässt sich jederzeit wiederholen: Es ergänzt nur, was fehlt, und ändert oder löscht nichts.
 
+Kommen mit einem Update neue Aufgaben in den Ordner, zeigt die Verwaltung einen Hinweis mit einem Knopf zum Einspielen. Jede Aufgabe wird dort nur einmal angeboten: Was du gelöscht, umbenannt oder ausgeblendet hast, erscheint nicht noch einmal.
+
 ## Auf dem eigenen Server betreiben
 
 Beispiel für Debian oder Ubuntu mit nginx, PHP 8.3 und SQLite.

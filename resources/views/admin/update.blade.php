@@ -18,6 +18,8 @@
             <p class="notice bad" role="alert">{{ $rolledBack }}</p>
         @endif
 
+        <x-new-tasks />
+
         <section class="card">
             <h2>Update</h2>
             <p>Es läuft Version {{ config('app.version') }}.</p>

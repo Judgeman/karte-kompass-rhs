@@ -83,6 +83,10 @@ nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px;
 .link.danger { color: var(--red); text-decoration: underline; }
 
 .notice { margin: 0 0 1.5rem; padding: .8rem 1rem; border-radius: var(--radius); border: 1px solid var(--contour); background: #fcf3e8; }
+.new-tasks h2 { margin: 0 0 .35rem; }
+.new-tasks summary { cursor: pointer; font-weight: 600; color: var(--water); }
+.new-tasks details { margin-bottom: 1rem; }
+.new-tasks .actions { align-items: center; }
 .notice.good { border-color: #2f7d4f; background: #e0f3e5; }
 .notice.bad { border-color: var(--red); background: #fdeae8; }
 

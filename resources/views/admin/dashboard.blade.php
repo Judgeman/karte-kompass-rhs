@@ -19,6 +19,8 @@
         </p>
     @endif
 
+    <x-new-tasks />
+
     @forelse ($categories as $category)
         <section class="card">
             <div class="title-row">

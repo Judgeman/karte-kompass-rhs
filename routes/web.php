@@ -64,6 +64,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/sicherungen/{name}/wiederherstellen', [Admin\BackupController::class, 'confirmRestore'])->name('backups.confirm-restore');
         Route::post('/sicherungen/{name}/wiederherstellen', [Admin\BackupController::class, 'restore'])->middleware('throttle:10,1')->name('backups.restore');
 
+        Route::post('/neue-aufgaben', [Admin\BundledTaskController::class, 'store'])->name('new-tasks.store');
+        Route::delete('/neue-aufgaben', [Admin\BundledTaskController::class, 'destroy'])->name('new-tasks.destroy');
+
         Route::get('/import-export', [Admin\TransferController::class, 'show'])->name('transfer.show');
         Route::post('/import-export', [Admin\TransferController::class, 'import'])->name('transfer.import');
         Route::get('/import-export/alle', [Admin\TransferController::class, 'exportAll'])->name('transfer.export-all');

@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Kommen mit einem Update neue Aufgaben, zeigt die Verwaltung einen Hinweis mit einem Knopf zum Einspielen
+
 ## 0.4.0 (26.12.2026)
 
 ### Für Admins
