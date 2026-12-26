@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Utmref;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -152,7 +153,7 @@ class SolveTaskTest extends TestCase
     public function test_example_content_is_displayed_and_solvable(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $this->get('/kategorien')->assertOk()->assertSee('Koordinaten')->assertSee('0 von 12 gelöst');
+        $this->get('/kategorien')->assertOk()->assertSee('Koordinaten')->assertSee('0 von 18 gelöst');
 
         $position = fn (string $utmref) => array_intersect_key(Utmref::parse($utmref, ''), ['lat' => 0, 'lng' => 0]);
         $solutions = [
@@ -160,17 +161,32 @@ class SolveTaskTest extends TestCase
             $position('32U NB 5110 4967'),
             ['utmref' => '32U NB 513 541'],
             $position('32U NB 560 466'),
+            ['utmref' => '32U NB 5116 4977'],
+            $position('32U NB 5217 5048'),
+            ['utmref' => '32U NB 5181 5057'],
+            $position('32U NB 5231 5083'),
             ['value' => 4600],
             ['value' => 293],
             ['option' => 1],
+            ['option' => 2],
+            ['value' => 1250],
+            ['value' => 400],
             ['value' => 3],
             ['value' => 125],
             ['value' => 96],
+            ['value' => 132],
+            ['value' => 348],
             // Lispenhausen
             ['utmref' => '32U NB 5397 4906'],
             $position('32U NB 5383 4899'),
+            ['utmref' => '32U NB 5334 4868'],
+            $position('32U NB 5398 4867'),
             ['value' => 3200],
+            $position('32U NB 5327 4889'),
+            ['value' => 730],
             ['value' => 282],
+            ['value' => 335],
+            ['value' => 260],
             // Bebra
             ['utmref' => '32U NB 5640 4620'],
             $position('32U NB 5549 4691'),
@@ -187,6 +203,8 @@ class SolveTaskTest extends TestCase
             ['value' => 186],
             ['value' => 251],
         ];
+        // Es sind mehr Aufgaben, als pro Minute Antworten erlaubt sind
+        $this->withoutMiddleware(ThrottleRequests::class);
         foreach (Task::where('is_published', true)->orderBy('id')->get() as $index => $task) {
             $this->post("/aufgaben/{$task->id}", $solutions[$index]);
             $this->assertTrue(session('result')['correct'], $task->title);

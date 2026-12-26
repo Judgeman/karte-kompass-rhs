@@ -79,8 +79,8 @@ class TransferTest extends TestCase
 
         $this->upload("\xEF\xBB\xBF".$good, '{"category":');
 
-        $this->get('/admin/import-export')->assertSee('3 Aufgaben neu angelegt')->assertSee('Kein gültiges JSON');
-        $this->assertSame(3, Task::count());
+        $this->get('/admin/import-export')->assertSee('6 Aufgaben neu angelegt')->assertSee('Kein gültiges JSON');
+        $this->assertSame(6, Task::count());
     }
 
     public function test_error_in_second_category_imports_nothing(): void

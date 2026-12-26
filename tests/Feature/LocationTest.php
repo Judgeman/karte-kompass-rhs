@@ -98,14 +98,17 @@ class LocationTest extends TestCase
     public function test_migration_adds_locations_to_existing_examples(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $expected = Task::orderBy('id')->pluck('location', 'title')->all();
-        $this->assertSame(2, count(array_filter($expected, is_null(...))));
-        $this->assertNull($expected['Welcher Ort ist gemeint?'], 'Der Ort wäre die Lösung');
+        $this->assertNull(Task::firstWhere('title', 'Welcher Ort ist gemeint?')->location, 'Der Ort wäre die Lösung');
 
         $migration = require database_path('migrations/2026_01_05_000000_add_location_to_tasks.php');
+        // Später hinzugekommene Beispiele kennt die Migration nicht, die bringen ihren Ort selbst mit
+        $titles = array_merge(...array_values((new \ReflectionClassConstant($migration, 'EXAMPLES'))->getValue()));
+        $locations = fn () => Task::whereIn('title', $titles)->orderBy('id')->pluck('location', 'title')->all();
+        $expected = $locations();
+        $this->assertCount(count($titles), $expected);
         $migration->down();
         $migration->up();
 
-        $this->assertSame($expected, Task::orderBy('id')->pluck('location', 'title')->all());
+        $this->assertSame($expected, $locations());
     }
 }

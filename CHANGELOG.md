@@ -2,10 +2,17 @@
 
 ## Unveröffentlicht
 
+## 0.3.0 (26.12.2026)
+
 ### Aufgaben
 
+- 18 neue Aufgaben für Rotenburg, das HKZ, das Wildgehege und Lispenhausen, drei davon im Gelände und als Entwurf. In einer bestehenden Installation unter „Import und Export“ einspielen
 - Freie Karte zum Üben: Maßstab 1:25.000 oder 1:50.000 wählen oder frei zoomen, Lineal und Kompass einblenden und die eigenen Ergebnisse überprüfen
 - Bewegte Bilder auch für die Kategorien Karte und Im Gelände, auf dem Handy beim Scrollen
+
+### Für Admins
+
+- Punkte und Antworten eines Benutzers unter „Benutzer“ zurücksetzen, damit alle Aufgaben wieder offen sind. Vorher ist eine Bestätigung nötig
 
 ## 0.2.0 (26.12.2026)
 

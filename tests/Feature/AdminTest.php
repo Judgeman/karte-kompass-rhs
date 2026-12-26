@@ -62,6 +62,35 @@ class AdminTest extends TestCase
         $this->assertModelExists($member);
     }
 
+    public function test_reset_progress_after_confirmation(): void
+    {
+        $task = Task::factory()->create();
+        [$user, $other] = User::factory()->count(2)->create();
+        foreach ([$user, $other] as $member) {
+            $member->attempts()->create(['task_id' => $task->id, 'answer' => ['option' => 0], 'is_correct' => false]);
+            $member->solutions()->create(['task_id' => $task->id, 'points' => 7]);
+            $member->hintUses()->create(['task_id' => $task->id, 'points' => 2]);
+        }
+        $confirm = "/admin/benutzer/{$user->id}/zuruecksetzen";
+        $reset = "/admin/benutzer/{$user->id}/fortschritt";
+
+        $this->actingAs($other)->get($confirm)->assertForbidden();
+        $this->delete($reset, ['confirmed' => 1])->assertForbidden();
+
+        $this->admin()->get('/admin/benutzer')->assertSee($confirm);
+        $this->get($confirm)->assertOk()->assertSee('Punkte: 7')->assertSee($user->email);
+        $this->from($confirm)->delete($reset)->assertRedirect($confirm)->assertSessionHasErrors('confirmed');
+        $this->assertSame(7, $user->totalPoints());
+
+        $this->delete($reset, ['confirmed' => 1])->assertRedirect('/admin/benutzer')->assertSessionHasNoErrors();
+        $this->assertFalse($user->hasProgress());
+        $this->assertSame($task->points, $task->availablePoints($user));
+        $this->assertModelExists($user);
+        $this->assertSame([7, 1, 1], [$other->totalPoints(), $other->attempts()->count(), $other->hintUses()->count()]);
+        $this->get('/admin/benutzer')->assertDontSee($confirm);
+        $this->get($confirm)->assertSee('nichts zurückzusetzen');
+    }
+
     public function test_create_and_delete_codes(): void
     {
         $this->admin()->post('/admin/codes', ['count' => 3, 'note' => 'Lehrgang']);

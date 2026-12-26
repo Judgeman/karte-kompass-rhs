@@ -44,6 +44,44 @@
                 "points": 20,
                 "penalty": 5,
                 "is_published": true
+            },
+            {
+                "title": "Brücke am Storchensee",
+                "location": "Lispenhausen",
+                "description": "Der markierte Punkt ist die Brücke über die Fulda am Storchensee. Lies ihre UTMREF-Koordinate am Gitter ab, mit je 4 Ziffern.",
+                "explanation": "Erst rechts, dann hoch: Die Brücke liegt bei 32U NB 5334 4868.",
+                "type": "coordinates",
+                "config": {
+                    "grid": "utmref",
+                    "lat": 50.9873,
+                    "lng": 9.76,
+                    "tolerance": 40,
+                    "view_lat": 50.9882,
+                    "view_lng": 9.7616,
+                    "view_zoom": 16
+                },
+                "points": 20,
+                "penalty": 5,
+                "is_published": true
+            },
+            {
+                "title": "Treffpunkt am Nachmittag",
+                "location": "Lispenhausen",
+                "description": "Ihr trefft euch bei 32U NB 5398 4867. Setze den Punkt auf der Karte.",
+                "explanation": "Der Treffpunkt ist der Sportplatz von Lispenhausen.",
+                "type": "map_point",
+                "config": {
+                    "grid": "utmref",
+                    "lat": 50.98711,
+                    "lng": 9.76921,
+                    "tolerance": 50,
+                    "view_lat": 50.9884,
+                    "view_lng": 9.7677,
+                    "view_zoom": 16
+                },
+                "points": 20,
+                "penalty": 5,
+                "is_published": true
             }
         ]
     },
@@ -76,6 +114,47 @@
                 "points": 10,
                 "penalty": 3,
                 "is_published": true
+            },
+            {
+                "title": "Wo mündet der Haselbach?",
+                "location": "Lispenhausen",
+                "description": "Der Haselbach fließt westlich von Lispenhausen in die Fulda. Setze den Punkt genau auf die Mündung.",
+                "explanation": "Folge der dünnen blauen Linie bis zum breiten Fluss. Die Mündung liegt bei 32U NB 5327 4889.",
+                "type": "map_point",
+                "config": {
+                    "grid": "utmref",
+                    "lat": 50.98918,
+                    "lng": 9.75909,
+                    "tolerance": 40,
+                    "view_lat": 50.9899,
+                    "view_lng": 9.7612,
+                    "view_zoom": 16
+                },
+                "points": 15,
+                "penalty": 4,
+                "is_published": true
+            },
+            {
+                "title": "Von der Kirche zum Storchensee",
+                "location": "Lispenhausen",
+                "description": "Miss auf der Karte im Maßstab 1:10.000 die Luftlinie von der Kirche in Lispenhausen (A) bis zur Brücke am Storchensee (B). Wie weit ist das in der Natur?",
+                "explanation": "Das Lineal zeigt 7,3 cm. 1 cm auf der Karte sind 10.000 cm, also 100 m. 7,3 × 100 m = 730 m.",
+                "type": "number",
+                "config": {
+                    "value": 730,
+                    "tolerance": 25,
+                    "unit": "m",
+                    "show_map": true,
+                    "grid": "utmref",
+                    "scale": 10000,
+                    "from_lat": 50.99065,
+                    "from_lng": 9.76899,
+                    "to_lat": 50.9873,
+                    "to_lng": 9.76
+                },
+                "points": 10,
+                "penalty": 3,
+                "is_published": true
             }
         ]
     },
@@ -104,6 +183,70 @@
                 "points": 15,
                 "penalty": 4,
                 "is_published": true
+            },
+            {
+                "title": "Von Lispenhausen zum Alheimer",
+                "location": "Lispenhausen",
+                "description": "Du stehst am Bahnhof Lispenhausen. In welcher Richtung liegt der Gipfel des Alheimers?",
+                "explanation": "Der Alheimer liegt im Nordnordwesten. Die Peilung beträgt rund 335°.",
+                "type": "bearing",
+                "config": {
+                    "grid": "utmref",
+                    "from_lat": 50.99002,
+                    "from_lng": 9.76709,
+                    "to_lat": 51.03653,
+                    "to_lng": 9.73183,
+                    "tolerance": 5
+                },
+                "points": 15,
+                "penalty": 4,
+                "is_published": true
+            },
+            {
+                "title": "Doppelschritte zählen",
+                "location": "Lispenhausen",
+                "description": "Für 100 m brauchst du 65 Doppelschritte. Vom Sportplatz bis zur Kirche in Lispenhausen sind es rund 400 m Luftlinie. Wie viele Doppelschritte musst du zählen?",
+                "explanation": "400 m sind 4 × 100 m, also 4 × 65 = 260 Doppelschritte.",
+                "type": "number",
+                "config": {
+                    "value": 260,
+                    "tolerance": 0,
+                    "unit": "Doppelschritten"
+                },
+                "points": 10,
+                "penalty": 3,
+                "is_published": true
+            }
+        ]
+    },
+    {
+        "category": {
+            "name": "Im Gelände",
+            "description": "Finde den Zielpunkt draußen, mit Karte, Kompass und Smartphone.",
+            "picture": "terrain",
+            "position": 4
+        },
+        "tasks": [
+            {
+                "title": "Rast am Storchensee",
+                "location": "Lispenhausen",
+                "description": "Finde den Zielpunkt an der Fulda bei Lispenhausen. Dort kannst du dich hinsetzen und ausruhen.",
+                "explanation": "Das Ziel ist der Rastplatz an der Brücke am Storchensee.",
+                "type": "field",
+                "config": {
+                    "grid": "utmref",
+                    "lat": 50.98721,
+                    "lng": 9.75972,
+                    "tolerance": 25,
+                    "view_lat": 50.988,
+                    "view_lng": 9.7611,
+                    "view_zoom": 17,
+                    "mode": "coordinate",
+                    "show_map": true
+                },
+                "points": 30,
+                "penalty": 5,
+                "is_published": false
             }
         ]
     }

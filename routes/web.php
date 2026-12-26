@@ -57,6 +57,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/benutzer', [Admin\UserController::class, 'index'])->name('users.index');
         Route::post('/benutzer/{user}/freigabe', [Admin\UserController::class, 'approve'])->name('users.approve');
         Route::delete('/benutzer/{user}', [Admin\UserController::class, 'reject'])->name('users.reject');
+        Route::get('/benutzer/{user}/zuruecksetzen', [Admin\UserController::class, 'confirmReset'])->name('users.confirm-reset');
+        Route::delete('/benutzer/{user}/fortschritt', [Admin\UserController::class, 'reset'])->name('users.reset');
         Route::post('/codes', [Admin\UserController::class, 'storeInvitations'])->name('invitations.store');
         Route::delete('/codes/{invitation}', [Admin\UserController::class, 'destroyInvitation'])->name('invitations.destroy');
 

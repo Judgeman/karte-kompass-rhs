@@ -29,6 +29,8 @@ Bei Kartenaufgaben wählt der Admin das Gitter: UTMREF (Standard) oder Grad und 
 
 Punkte gibt es pro Aufgabe einmal, bei der ersten richtigen Lösung. Jeder Fehlversuch senkt die Punkte, die für diese Aufgabe noch möglich sind, um den eingestellten Abzug, höchstens bis 0. Punkte aus anderen Aufgaben bleiben unberührt. Dieselbe falsche Antwort kostet nur einmal, unlesbare Eingaben kosten nichts. Ändert ein Admin später die Punktzahl, bleiben bereits gesammelte Punkte unverändert.
 
+Unter „Verwaltung → Benutzer“ setzt ein Admin Punkte, Antworten und genutzte Lösungshilfen eines Benutzers nach einer Bestätigung zurück. Danach sind alle Aufgaben wieder offen.
+
 ### Zugang
 
 - **Mit Einmal-Code:** Unter „Verwaltung → Benutzer“ Codes erstellen und weitergeben. Das Konto ist sofort aktiv.

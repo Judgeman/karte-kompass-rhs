@@ -17,7 +17,7 @@ class UserController extends Controller
     {
         return view('admin.users', [
             'pending' => User::whereNull('approved_at')->oldest()->get(),
-            'members' => User::whereNotNull('approved_at')->withSum('solutions', 'points')->orderBy('name')->get(),
+            'members' => User::whereNotNull('approved_at')->withSum('solutions', 'points')->withExists(['solutions', 'attempts', 'hintUses'])->orderBy('name')->get(),
             'invitations' => Invitation::unused()->latest('id')->get(),
         ]);
     }
@@ -46,6 +46,19 @@ class UserController extends Controller
         $user->delete();
 
         return back()->with('status', "Die Anfrage von {$user->name} ist abgelehnt und gelöscht.");
+    }
+
+    public function confirmReset(User $user): View
+    {
+        return view('admin.user-reset', ['user' => $user]);
+    }
+
+    public function reset(Request $request, User $user): RedirectResponse
+    {
+        $request->validate(['confirmed' => ['accepted']], ['accepted' => 'Setz bitte das Häkchen, um das Zurücksetzen zu bestätigen.']);
+        $user->resetProgress();
+
+        return redirect()->route('admin.users.index')->with('status', "{$user->name} fängt wieder bei null an.");
     }
 
     public function storeInvitations(Request $request): RedirectResponse

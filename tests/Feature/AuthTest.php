@@ -140,9 +140,9 @@ class AuthTest extends TestCase
         User::factory()->admin()->create();
 
         foreach (range(1, 60) as $number) {
-            $this->post('/anmelden', ['email' => "person{$number}@example.com", 'password' => 'falsch'])->assertRedirect();
+            $this->post('/anmelden', ['email' => "person{$number}@example.com"])->assertRedirect();
         }
-        $this->post('/anmelden', ['email' => 'person61@example.com', 'password' => 'falsch'])
+        $this->post('/anmelden', ['email' => 'person61@example.com'])
             ->assertStatus(429)->assertSee('Warte eine Minute');
     }
 }

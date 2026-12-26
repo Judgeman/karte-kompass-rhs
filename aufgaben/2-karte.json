@@ -59,6 +59,69 @@
             "points": 5,
             "penalty": 3,
             "is_published": true
+        },
+        {
+            "title": "Das richtige Gitterquadrat",
+            "location": "Rotenburg",
+            "description": "Das Rotenburger Schloss liegt bei 32U NB 5114 4954. In welchem Gitterquadrat von 1 km Seitenlänge suchst du es auf der Karte?",
+            "explanation": "Die ersten beiden Ziffern des Ostwerts (5114) und des Nordwerts (4954) nennen das Quadrat: 51 und 49. Die übrigen Ziffern geben die Lage darin an.",
+            "type": "choice",
+            "config": {
+                "options": [
+                    "Ostwert 49, Nordwert 51",
+                    "Ostwert 51, Nordwert 14",
+                    "Ostwert 51, Nordwert 49",
+                    "Ostwert 14, Nordwert 54"
+                ],
+                "correct": 2
+            },
+            "points": 10,
+            "penalty": 4,
+            "is_published": true
+        },
+        {
+            "title": "Zum Waldschwimmbad",
+            "location": "Rotenburg",
+            "description": "Miss auf der Karte im Maßstab 1:25.000 die Luftlinie von der Stiftskirche (A) bis zum Waldschwimmbad (B). Wie weit ist das in der Natur?",
+            "explanation": "Das Lineal zeigt 5,0 cm. 1 cm auf der Karte sind 25.000 cm, also 250 m. 5 × 250 m = 1.250 m.",
+            "type": "number",
+            "config": {
+                "value": 1250,
+                "tolerance": 60,
+                "unit": "m",
+                "show_map": true,
+                "grid": "utmref",
+                "scale": 25000,
+                "from_lat": 50.99728,
+                "from_lng": 9.72906,
+                "to_lat": 51.0036,
+                "to_lng": 9.74367
+            },
+            "points": 10,
+            "penalty": 3,
+            "is_published": true
+        },
+        {
+            "title": "Rund ums Wildgehege",
+            "location": "Rotenburg",
+            "description": "Miss auf der Karte im Maßstab 1:10.000 die Luftlinie von der Steinberg-Hütte (A) bis zum Spielplatz am Wildgehege (B). Wie weit ist das in der Natur?",
+            "explanation": "Das Lineal zeigt 4,0 cm. 1 cm auf der Karte sind 10.000 cm, also 100 m. 4 × 100 m = 400 m.",
+            "type": "number",
+            "config": {
+                "value": 400,
+                "tolerance": 20,
+                "unit": "m",
+                "show_map": true,
+                "grid": "utmref",
+                "scale": 10000,
+                "from_lat": 51.00694,
+                "from_lng": 9.74001,
+                "to_lat": 51.00671,
+                "to_lng": 9.74566
+            },
+            "points": 10,
+            "penalty": 3,
+            "is_published": true
         }
     ]
 }

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -58,6 +59,21 @@ class User extends Authenticatable
     public function isApproved(): bool
     {
         return $this->approved_at !== null;
+    }
+
+    public function hasProgress(): bool
+    {
+        return $this->solutions()->exists() || $this->attempts()->exists() || $this->hintUses()->exists();
+    }
+
+    /** Löscht Punkte, Antworten und genutzte Lösungshilfen, damit alle Aufgaben wieder offen sind. */
+    public function resetProgress(): void
+    {
+        DB::transaction(function () {
+            $this->solutions()->delete();
+            $this->attempts()->delete();
+            $this->hintUses()->delete();
+        });
     }
 
     public function totalPoints(): int

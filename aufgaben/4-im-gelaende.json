@@ -50,6 +50,48 @@
             "penalty": 5,
             "hint_cost": 5,
             "is_published": false
+        },
+        {
+            "title": "Mitten über der Fulda",
+            "location": "Rotenburg",
+            "description": "Finde den Zielpunkt. Du bist richtig, wenn die Fulda unter dir fließt.",
+            "explanation": "Das Ziel ist der Fußgängersteg am Campingplatz.",
+            "type": "field",
+            "config": {
+                "grid": "utmref",
+                "lat": 50.99428,
+                "lng": 9.73968,
+                "tolerance": 25,
+                "view_lat": 50.9948,
+                "view_lng": 9.7381,
+                "view_zoom": 17,
+                "mode": "coordinate",
+                "show_map": true
+            },
+            "points": 30,
+            "penalty": 5,
+            "is_published": false
+        },
+        {
+            "title": "Hoch über dem HKZ",
+            "location": "Rotenburg",
+            "description": "Finde den Zielpunkt im Wald oberhalb des Herz-Kreislauf-Zentrums. Bleib auf den Wegen, dort oben wartet ein Rastplatz auf dich.",
+            "explanation": "Das Ziel ist das Katzenkopfhäuschen.",
+            "type": "field",
+            "config": {
+                "grid": "utmref",
+                "lat": 51.00757,
+                "lng": 9.73333,
+                "tolerance": 25,
+                "view_lat": 51.0066,
+                "view_lng": 9.7347,
+                "view_zoom": 17,
+                "mode": "coordinate",
+                "show_map": true
+            },
+            "points": 30,
+            "penalty": 5,
+            "is_published": false
         }
     ]
 }

@@ -63,6 +63,7 @@ nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px;
 .back a::before { content: "← "; }
 .help { color: var(--muted); font-size: .9rem; }
 .actions, .row-actions { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+.actions.centered { align-items: center; }
 .title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1.5rem; }
 
 .button { display: inline-block; font: inherit; font-weight: 600; color: #fff; background: var(--forest); border: 2px solid var(--forest); border-radius: var(--radius); padding: .55rem 1.2rem; cursor: pointer; text-decoration: none; }

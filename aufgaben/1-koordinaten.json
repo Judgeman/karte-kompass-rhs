@@ -80,6 +80,82 @@
             "points": 15,
             "penalty": 4,
             "is_published": true
+        },
+        {
+            "title": "Stiftskirche in Rotenburg",
+            "location": "Rotenburg",
+            "description": "Der markierte Punkt ist die Stiftskirche in der Neustadt. Lies ihre UTMREF-Koordinate am Gitter ab, mit je 4 Ziffern.",
+            "explanation": "Erst rechts, dann hoch: Die Stiftskirche liegt bei 32U NB 5116 4977.",
+            "type": "coordinates",
+            "config": {
+                "grid": "utmref",
+                "lat": 50.99728,
+                "lng": 9.72906,
+                "tolerance": 40,
+                "view_lat": 50.9964,
+                "view_lng": 9.7307,
+                "view_zoom": 16
+            },
+            "points": 20,
+            "penalty": 5,
+            "is_published": true
+        },
+        {
+            "title": "Treffpunkt am Waldrand",
+            "location": "Rotenburg",
+            "description": "Ihr trefft euch bei 32U NB 5217 5048. Setze den Punkt auf der Karte.",
+            "explanation": "Der Treffpunkt ist das Waldschwimmbad.",
+            "type": "map_point",
+            "config": {
+                "grid": "utmref",
+                "lat": 51.0036,
+                "lng": 9.74367,
+                "tolerance": 50,
+                "view_lat": 51.0026,
+                "view_lng": 9.7419,
+                "view_zoom": 16
+            },
+            "points": 20,
+            "penalty": 5,
+            "is_published": true
+        },
+        {
+            "title": "Landeplatz am HKZ",
+            "location": "Rotenburg",
+            "description": "Der markierte Punkt ist der Hubschrauberlandeplatz am Herz-Kreislauf-Zentrum. Lies seine UTMREF-Koordinate am Gitter ab, mit je 4 Ziffern.",
+            "explanation": "Erst rechts, dann hoch: Der Landeplatz liegt bei 32U NB 5181 5057.",
+            "type": "coordinates",
+            "config": {
+                "grid": "utmref",
+                "lat": 51.00445,
+                "lng": 9.73843,
+                "tolerance": 40,
+                "view_lat": 51.0052,
+                "view_lng": 9.7402,
+                "view_zoom": 16
+            },
+            "points": 20,
+            "penalty": 5,
+            "is_published": true
+        },
+        {
+            "title": "Treffpunkt am Wildgehege",
+            "location": "Rotenburg",
+            "description": "Zum Ausflug ins Wildgehege trefft ihr euch bei 32U NB 5231 5083. Setze den Punkt auf der Karte.",
+            "explanation": "Der Treffpunkt ist der Spielplatz neben dem Wildgehege.",
+            "type": "map_point",
+            "config": {
+                "grid": "utmref",
+                "lat": 51.00671,
+                "lng": 9.74566,
+                "tolerance": 50,
+                "view_lat": 51.006,
+                "view_lng": 9.7437,
+                "view_zoom": 16
+            },
+            "points": 20,
+            "penalty": 5,
+            "is_published": true
         }
     ]
 }

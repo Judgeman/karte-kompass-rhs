@@ -56,6 +56,42 @@
             "points": 10,
             "penalty": 3,
             "is_published": true
+        },
+        {
+            "title": "Vom Bahnhof an die Fulda",
+            "location": "Rotenburg",
+            "description": "Du stehst am Bahnhof Rotenburg und willst zum Fußgängersteg am Campingplatz. Welche Marschrichtungszahl stellst du ein?",
+            "explanation": "Der Steg liegt im Südosten. Die Peilung beträgt rund 132°.",
+            "type": "bearing",
+            "config": {
+                "grid": "utmref",
+                "from_lat": 50.99786,
+                "from_lng": 9.73329,
+                "to_lat": 50.99428,
+                "to_lng": 9.73968,
+                "tolerance": 5
+            },
+            "points": 15,
+            "penalty": 4,
+            "is_published": true
+        },
+        {
+            "title": "Vom HKZ zum Alten Turm",
+            "location": "Rotenburg",
+            "description": "Du stehst am Hubschrauberlandeplatz des Herz-Kreislauf-Zentrums. Welche Marschrichtungszahl führt dich zum Gipfel „Alter Turm“?",
+            "explanation": "Der Gipfel liegt fast genau im Norden, etwas nach Westen versetzt. Die Peilung beträgt rund 348°.",
+            "type": "bearing",
+            "config": {
+                "grid": "utmref",
+                "from_lat": 51.00445,
+                "from_lng": 9.73843,
+                "to_lat": 51.01056,
+                "to_lng": 9.73639,
+                "tolerance": 5
+            },
+            "points": 15,
+            "penalty": 4,
+            "is_published": true
         }
     ]
 }

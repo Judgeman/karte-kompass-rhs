@@ -190,7 +190,7 @@ class FieldTaskTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(4, Task::where('type', TaskType::Field)->where('is_published', false)->count());
+        $this->assertSame(7, Task::where('type', TaskType::Field)->where('is_published', false)->count());
         $this->get('/kategorien')->assertDontSee('Im Gelände');
     }
 }

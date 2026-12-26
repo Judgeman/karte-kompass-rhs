@@ -67,7 +67,7 @@
         <h2>Mitglieder</h2>
         <div class="table-scroll">
             <table>
-                <thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th class="num">Punkte</th></tr></thead>
+                <thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th class="num">Punkte</th><th><span class="sr-only">Aktionen</span></th></tr></thead>
                 <tbody>
                 @foreach ($members as $user)
                     <tr>
@@ -75,6 +75,11 @@
                         <td>{{ $user->email }}</td>
                         <td>{{ $user->is_admin ? 'Admin' : 'Benutzer' }}</td>
                         <td class="num">{{ (int) $user->solutions_sum_points }}</td>
+                        <td class="num">
+                            @if ($user->solutions_exists || $user->attempts_exists || $user->hint_uses_exists)
+                                <a href="{{ route('admin.users.confirm-reset', $user) }}" aria-label="Fortschritt von {{ $user->name }} zurücksetzen">Zurücksetzen</a>
+                            @endif
+                        </td>
                     </tr>
                 @endforeach
                 </tbody>
