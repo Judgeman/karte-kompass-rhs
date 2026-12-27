@@ -223,6 +223,8 @@ Die Kartenbilder lädt der Browser der Benutzer direkt von OpenStreetMap, dabei 
 
 Unter „Verwaltung → Folien“ legen Admins Foliensätze an, ändern Texte und Bilder und sortieren die Folien. Benutzer sehen einen Foliensatz erst, wenn er veröffentlicht ist. Der Menüpunkt „Folien“ erscheint, sobald es einen gibt.
 
+Wer einen Foliensatz sieht, kann ihn als PDF herunterladen. Die Datei baut der Browser selbst aus den angezeigten Folien (`public/js/slides-pdf.js` mit [jsPDF](https://github.com/parallax/jsPDF), MIT-Lizenz), sie enthält also immer den aktuellen Stand. Der Server braucht dafür keine Programme oder PHP-Erweiterungen.
+
 Ein Foliensatz lässt sich samt Bildern als JSON-Datei herunterladen und einspielen. Ist die Datei zu groß für einen Upload, legst du sie per SFTP in `storage/app/folien-import`, dann erscheint sie auf derselben Seite. Nach dem Einspielen kannst du sie dort löschen.
 
 Die Bilder liegen in `storage/app/private/folien` und sind in den [Sicherungen](#sicherungen) enthalten.

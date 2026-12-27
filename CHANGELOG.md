@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Foliensätze lassen sich als PDF herunterladen, auch am Handy
+
 ## 0.4.0 (26.12.2026)
 
 ### Für alle

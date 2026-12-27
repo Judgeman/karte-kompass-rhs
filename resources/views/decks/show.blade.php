@@ -13,7 +13,13 @@
     @if ($slides->isEmpty())
         <p class="card">Dieser Foliensatz ist noch leer.</p>
     @else
-        <section class="deck" data-deck aria-label="Folien" tabindex="-1">
+        <section class="deck" data-deck aria-label="Folien" tabindex="-1"
+            data-pdf-name="{{ Str::slug($deck->title, language: 'de') ?: 'folien' }}.pdf"
+            data-pdf-title="{{ $deck->title }}"
+            data-pdf-script="{{ asset('js/slides-pdf.js') }}?v={{ filemtime(public_path('js/slides-pdf.js')) }}"
+            data-pdf-library="{{ asset('vendor/jspdf/jspdf.umd.min.js') }}"
+            data-pdf-fonts="{{ asset('fonts/pdf') }}"
+            data-pdf-contours="{{ asset('img/hoehenlinien.svg') }}">
             <div class="deck-stage">
                 @foreach ($slides as $slide)
                     <x-slide :$slide id="folie-{{ $loop->iteration }}" role="group" aria-label="Folie {{ $loop->iteration }} von {{ $loop->count }}" />
@@ -33,5 +39,9 @@
             </div>
         </section>
         <p class="help" data-deck-help hidden>Blättern geht auch mit den Pfeiltasten oder durch Wischen.</p>
+        <div class="deck-download" data-pdf hidden>
+            <button type="button" class="button secondary" data-pdf-button>Als PDF herunterladen</button>
+            <p class="help" data-pdf-status role="status">Alle Folien in einer Datei, zum Mitnehmen oder Drucken.</p>
+        </div>
     @endif
 </x-layout>

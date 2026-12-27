@@ -73,6 +73,14 @@
     .deck-bar { display: none; }
 }
 
+/* Unsichtbare Fläche, auf der die Folien für das PDF ausgemessen werden */
+.pdf-stage { position: absolute; top: 0; left: -3000px; width: 1280px; pointer-events: none; }
+.pdf-stage .slide-page { border: 0; border-radius: 0; }
+.deck-download { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1rem; }
+.deck-download[hidden] { display: none; }
+.deck-download [aria-disabled] { opacity: .6; cursor: wait; }
+.deck-download .help { margin: 0; }
+
 /* Verwaltung */
 summary { cursor: pointer; font-weight: 600; }
 details[open] > summary { margin-bottom: 1rem; }

@@ -83,6 +83,49 @@
         document.fonts.ready.then(() => fit(slides[current]));
     };
 
+    /** Das PDF entsteht im Browser, die Werkzeuge dafür lädt er erst beim ersten Klick. */
+    const setupDownload = (deck, button) => {
+        const status = document.querySelector('[data-pdf-status]');
+        const label = button.textContent;
+        let running = false;
+        button.closest('[data-pdf]').hidden = false;
+        button.addEventListener('click', async () => {
+            if (running) return;
+            running = true;
+            button.setAttribute('aria-disabled', 'true');
+            status.textContent = 'Das PDF entsteht, bleib so lange auf dieser Seite.';
+            try {
+                if (!window.createDeckPdf) {
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = deck.dataset.pdfScript;
+                        script.onload = resolve;
+                        script.onerror = reject;
+                        document.head.append(script);
+                    });
+                }
+                const { file, missing } = await window.createDeckPdf(deck, fit, (number, total) => { button.textContent = `Folie ${number} von ${total} …`; });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(file);
+                link.download = deck.dataset.pdfName;
+                document.body.append(link);
+                link.click();
+                link.remove();
+                // Safari liest die Datei erst nach dem Klick
+                setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+                status.textContent = missing
+                    ? `Das PDF ist fertig, aber ${missing === 1 ? 'ein Bild fehlt' : `${missing} Bilder fehlen`}. Versuch es am besten noch einmal.`
+                    : 'Das PDF ist fertig und liegt bei deinen Downloads.';
+            } catch (error) {
+                console.error(error);
+                status.textContent = 'Das PDF ließ sich nicht erstellen. Prüf deine Verbindung und versuch es noch einmal.';
+            }
+            button.textContent = label;
+            button.removeAttribute('aria-disabled');
+            running = false;
+        });
+    };
+
     const setupThumbs = () => {
         const observer = new IntersectionObserver((entries) => entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
             observer.unobserve(entry.target);
@@ -268,7 +311,10 @@
         });
     };
 
-    document.querySelectorAll('[data-deck]').forEach(setupDeck);
+    document.querySelectorAll('[data-deck]').forEach((deck) => {
+        setupDeck(deck);
+        setupDownload(deck, document.querySelector('[data-pdf-button]'));
+    });
     document.querySelectorAll('[data-sortable]').forEach((list) => { setupThumbs(); setupSorting(list); });
     document.querySelectorAll('[data-slide-editor]').forEach(setupEditor);
     document.querySelectorAll('[data-shrink]').forEach(setupShrinking);

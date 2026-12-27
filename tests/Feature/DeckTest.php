@@ -73,6 +73,22 @@ class DeckTest extends TestCase
         $this->get("/folien/bilder/{$image->id}")->assertRedirect('/anmelden');
     }
 
+    public function test_deck_can_be_downloaded_as_pdf(): void
+    {
+        $this->deck->update(['title' => 'Größe & Maßstab', 'is_published' => true]);
+        $this->get("/folien/{$this->deck->id}")->assertDontSee('data-pdf-button', false);
+
+        $this->slide('Karten');
+        $page = $this->actingAs(User::factory()->create())->get("/folien/{$this->deck->id}")
+            ->assertSee('Als PDF herunterladen')->assertSee('data-pdf-name="groesse-massstab.pdf"', false)->getContent();
+
+        preg_match_all('/data-pdf-(?:script|library|fonts|contours)="([^"]+)"/', $page, $files);
+        $this->assertCount(4, $files[1]);
+        foreach ($files[1] as $url) {
+            $this->assertFileExists(public_path(parse_url($url, PHP_URL_PATH)));
+        }
+    }
+
     public function test_only_admins_manage_slides(): void
     {
         $slide = $this->slide('Karten');
