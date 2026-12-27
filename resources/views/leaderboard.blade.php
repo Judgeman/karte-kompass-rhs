@@ -1,7 +1,8 @@
 <x-layout :$title>
     <h1>{{ $title }}</h1>
-    <section class="card medium">
-        <ol class="ranking">
+    <x-ranking-ascent :$ranking />
+    <section class="card">
+        <ol class="ranking standings">
             @foreach ($ranking as ['rank' => $rank, 'user' => $user, 'points' => $points, 'badges' => $badges])
                 <li>
                     <span @class(['rank', 'top' => $rank <= 3])><span class="sr-only">Platz </span>{{ $rank }}</span>

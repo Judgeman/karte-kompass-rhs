@@ -47,6 +47,26 @@ class LeaderboardTest extends TestCase
         $this->get('/bestenliste/'.$list->id)->assertNotFound();
     }
 
+    public function test_flags_show_the_first_three_at_their_height(): void
+    {
+        $users = [$this->user('Anna', 71), $this->user('Bela', 5000), $this->user('Cem', 71), $this->user('Dana', 10), $this->user('Eva', 0)];
+        $list = Leaderboard::create(['title' => 'Lehrgang', 'is_active' => true]);
+        $list->users()->attach([$users[3]->id, $users[4]->id]);
+
+        $flags = function () use ($list) {
+            preg_match_all('#<b>(\d+)</b><span>(\w+)</span><small>(\d+) m</small>#', $this->get($list->link())->assertOk()->getContent(), $found, PREG_SET_ORDER);
+
+            return array_map(fn (array $match) => array_slice($match, 1), $found);
+        };
+        $this->assertSame([['1', 'Dana', '195']], $flags());
+
+        $list->users()->sync(array_column($users, 'id'));
+        $this->assertSame([['1', 'Bela', '950'], ['2', 'Anna', '256'], ['2', 'Cem', '256']], $flags());
+
+        $list->users()->sync([$users[4]->id]);
+        $this->get($list->link())->assertSee('Eva')->assertDontSee('panorama');
+    }
+
     public function test_list_can_require_login(): void
     {
         User::factory()->admin()->create();

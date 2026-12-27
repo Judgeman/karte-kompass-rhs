@@ -37,6 +37,7 @@
         @else
             <p class="help">Nur Admins sehen diese Liste. Wer noch keine Punkte hat, steht nur unter „Mitglieder“.
                 Zum Teilen legst du eine <a href="{{ route('admin.leaderboards.index') }}">Bestenliste</a> an.</p>
+            <x-ranking-ascent :$ranking />
             <ol class="ranking">
                 @foreach ($ranking as ['rank' => $rank, 'user' => $user, 'points' => $points, 'badges' => $badges])
                     <li>

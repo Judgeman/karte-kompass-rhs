@@ -137,6 +137,19 @@ legend { padding: 0; margin-bottom: .5rem; }
 .walker .flag { fill: var(--red); stroke: none; }
 .walker circle { fill: var(--red); stroke: #fff; stroke-width: 2; }
 
+/* Fahnen für die ersten drei. Die Masten sind verschieden lang, damit sich die Namen auch bei gleichem Stand nicht überdecken. */
+.ascent.shared { height: 280px; margin-top: 5.5rem; container-type: inline-size; }
+.climber { --mast: 96px; --cloth: var(--sign); position: absolute; left: calc(var(--left) * 1%); width: 3px; height: var(--mast); margin: calc(var(--mast) * -1) 0 0 -1.5px; background: var(--ink); transform-origin: bottom; }
+.climber-2 { --mast: 60px; }
+.climber-3 { --mast: 24px; }
+.climber.place-2 { --cloth: #fff; }
+.climber.place-3 { --cloth: #e0a469; }
+.climber::after { content: ""; position: absolute; left: -5px; bottom: -6px; width: 13px; height: 13px; border-radius: 50%; background: var(--cloth); border: 2px solid var(--ink); }
+/* Die Fahne weht nach links, am linken Rand rückt sie nur so weit wie Platz ist */
+.climber > span { position: absolute; bottom: calc(100% - 4px); left: 3px; display: flex; align-items: center; gap: .4rem; max-width: 15rem; padding: .15rem .6rem .15rem 1.15rem; white-space: nowrap; font-size: .9rem; line-height: 1.6; color: var(--ink); background: var(--cloth); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, .6rem 50%); transform: translateX(max(-100%, var(--left) * -1cqw + 4px)); }
+.climber b { font-family: var(--display); font-size: 1.1rem; }
+.climber span span { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+
 .hero h1 { font-size: clamp(2.3rem, 1.4rem + 3.6vw, 3.9rem); line-height: 1; }
 .hero p { font-size: 1.15rem; }
 .hero-dial { position: absolute; z-index: 2; top: 2rem; right: 2.5rem; width: 250px; }
@@ -323,6 +336,8 @@ tr:last-child td { border-bottom: 0; }
     .with-map { grid-template-columns: minmax(0, 1fr); }
     .panorama-text { padding: 1.25rem 1.25rem 0; }
     .ascent, .hero .ascent { height: 210px; margin-top: -10px; }
+    .ascent.shared { height: 190px; margin-top: 6.5rem; }
+    .climber > span { max-width: 12.5rem; }
     .peak:not(.next) > span { display: none; }
     .hero-dial { position: relative; top: 0; right: 0; width: 200px; margin: .5rem auto 0; }
     .success { padding: 1.25rem; }
@@ -376,7 +391,7 @@ tr:last-child td { border-bottom: 0; }
 .rank.top { background: var(--sign); border-color: var(--forest); }
 .ranking-name { font-size: 1.1rem; overflow-wrap: anywhere; }
 .ranking-name small { color: var(--muted); font-weight: 400; }
-.medium .ranking-name small { display: block; }
+.standings .ranking-name small { display: block; }
 .ranking .points { font-weight: 700; text-align: right; }
 .ranking .points small { display: block; color: var(--muted); font-weight: 400; }
 .ranking-badges { grid-column: 2 / -1; }
@@ -434,6 +449,9 @@ details:not([open]) .when-open, details[open] .when-closed { display: none; }
     .party h3, .party .where, .party .story { animation: party-text .45s 1.4s ease-out both; }
     .party .actions { animation: party-text .45s 1.75s ease-out both; }
     .success { animation: rise .5s cubic-bezier(.2, .9, .3, 1.2) both; }
+    .climber { animation: hoist .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+    .climber-2 { animation-delay: .2s; }
+    .climber-1 { animation-delay: .4s; }
     .stamp { animation: stamp .45s .7s cubic-bezier(.3, 1.4, .5, 1) both; }
     .notice.bad { animation: shake .45s; }
     .category:is(:hover, :focus-within, .play) .needle-swing { animation: swing 1.6s ease-in-out; }
@@ -450,6 +468,7 @@ details:not([open]) .when-open, details[open] .when-closed { display: none; }
     * { transition: none !important; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+@keyframes hoist { from { opacity: 0; transform: scaleY(0); } }
 @keyframes stamp { from { opacity: 0; transform: rotate(8deg) scale(2.4); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes spin { to { transform: rotate(1turn); } }
