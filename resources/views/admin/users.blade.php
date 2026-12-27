@@ -31,6 +31,30 @@
     </section>
 
     <section class="card">
+        <h2>Rangliste</h2>
+        @if ($ranking->isEmpty())
+            <p class="help">Noch hat niemand Punkte gesammelt.</p>
+        @else
+            <p class="help">Nur Admins sehen diese Liste. Wer noch keine Punkte hat, steht nur unter „Mitglieder“.</p>
+            <ol class="ranking">
+                @foreach ($ranking as ['rank' => $rank, 'user' => $user, 'points' => $points, 'badges' => $badges])
+                    <li>
+                        <span @class(['rank', 'top' => $rank <= 3])><span class="sr-only">Platz </span>{{ $rank }}</span>
+                        <strong class="ranking-name">{{ $user->name }}@if ($user->is_admin) <small>Admin</small>@endif</strong>
+                        <span class="points">{{ $points }} {{ $points === 1 ? 'Punkt' : 'Punkte' }}</span>
+                        <div class="ranking-badges">
+                            <p>{{ count($badges) }} von {{ count(App\Support\Badges::ALL) }} Abzeichen{{ $badges ? ': '.implode(', ', array_column($badges, 'title')) : '' }}</p>
+                            @if ($badges)
+                                <div class="medals" aria-hidden="true">@foreach ($badges as $peak => $badge)<span title="{{ $badge['title'] }} ({{ $peak }})"><x-badge :$peak /></span>@endforeach</div>
+                            @endif
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+        @endif
+    </section>
+
+    <section class="card">
         <h2>Einmal-Codes</h2>
         <p class="help">Wer sich mit einem Code registriert, braucht keine Freigabe. Jeder Code gilt für ein Konto.</p>
         <form class="inline-form" method="post" action="{{ route('admin.invitations.store') }}">

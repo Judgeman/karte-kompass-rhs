@@ -223,7 +223,8 @@ code { font-size: 1.05em; font-family: ui-monospace, Consolas, monospace; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 td.row-actions { justify-content: flex-end; align-items: center; padding-right: 0; }
 
-.table-scroll { overflow-x: auto; }
+/* position: Sonst ragen unsichtbare Spaltentitel aus dem Rollbereich und die ganze Seite lässt sich schieben */
+.table-scroll { overflow-x: auto; position: relative; }
 .table-scroll + .actions { margin-top: 1.25rem; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: .55rem 1rem .55rem 0; border-bottom: 1px solid var(--line); }
@@ -362,6 +363,24 @@ tr:last-child td { border-bottom: 0; }
 .badges p { margin-bottom: .5rem; text-wrap: balance; }
 .success a { color: #fff; }
 .badges .open { background: rgb(255 255 255 / .6); border-style: dashed; }
+
+/* Rangliste in der Benutzerverwaltung */
+.ranking { list-style: none; margin: 0; padding: 0; }
+.ranking li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: .25rem .9rem; align-items: center; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+.ranking li:last-child { border-bottom: 0; padding-bottom: 0; }
+.rank { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 2px solid var(--line); border-radius: 50%; font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
+.rank.top { background: var(--sign); border-color: var(--forest); }
+.ranking-name { font-size: 1.1rem; overflow-wrap: anywhere; }
+.ranking-name small { color: var(--muted); font-weight: 400; }
+.ranking .points { font-weight: 700; }
+.ranking-badges { grid-column: 2 / -1; }
+.ranking-badges p { margin: 0; color: var(--muted); font-size: .95rem; }
+.medals { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.medals > span { width: 3.4rem; }
+@media (max-width: 600px) {
+    .ranking-badges { grid-column: 1 / -1; }
+    .medals > span { width: 2.75rem; }
+}
 
 /* Vollbildfeier für ein neues Abzeichen */
 .party { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden auto; background: radial-gradient(circle at 50% 38%, #3f7a5b, #1d3b2e 55%, #0f2119); color: #fff; text-align: center; }

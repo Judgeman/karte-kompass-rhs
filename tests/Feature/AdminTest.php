@@ -215,6 +215,26 @@ class AdminTest extends TestCase
         $this->get("/aufgaben/{$task->id}")->assertOk()->assertDontSee('data-task-map', false);
     }
 
+    public function test_ranking_shows_points_and_badges(): void
+    {
+        $this->admin()->get('/admin/benutzer')->assertSee('Noch hat niemand Punkte gesammelt');
+
+        foreach (['Anna' => [60], 'Bela' => [100, 5], 'Cem' => [60], 'Dana' => [40], 'Eva' => [], 'Finn' => [0]] as $name => $solutions) {
+            $user = User::factory()->create(['name' => $name]);
+            foreach ($solutions as $points) {
+                $user->solutions()->create(['task_id' => Task::factory()->create()->id, 'points' => $points]);
+            }
+        }
+
+        $response = $this->get('/admin/benutzer')->assertOk()
+            ->assertSee('2 von 10 Abzeichen: Krone des Landgrafen, Schwindelfrei')
+            ->assertSee('0 von 10 Abzeichen')->assertDontSee('Lindenzweig');
+        $this->assertSame(
+            [[1, 'Bela', 105], [2, 'Anna', 60], [2, 'Cem', 60], [4, 'Dana', 40]],
+            $response->viewData('ranking')->map(fn (array $row) => [$row['rank'], $row['user']->name, $row['points']])->values()->all(),
+        );
+    }
+
     public function test_changing_points_keeps_points_already_earned(): void
     {
         $task = Task::factory()->create();
