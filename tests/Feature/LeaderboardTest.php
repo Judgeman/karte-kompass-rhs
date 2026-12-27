@@ -1,0 +1,72 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Leaderboard;
+use App\Models\Task;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class LeaderboardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(string $name, int $points): User
+    {
+        $user = User::factory()->create(['name' => $name]);
+        $user->solutions()->create(['task_id' => Task::factory()->create()->id, 'points' => $points]);
+
+        return $user;
+    }
+
+    public function test_link_shows_only_chosen_people(): void
+    {
+        [$anna, $bela, $cem] = [$this->user('Anna', 20), $this->user('Bela', 777), $this->user('Cem', 50)];
+        $dana = User::factory()->create(['name' => 'Dana']);
+        User::factory()->create(['approved_at' => null]);
+
+        $this->actingAs(User::factory()->admin()->create())->post('/admin/bestenlisten', [
+            'title' => 'Lehrgang', 'users' => [$anna->id, $cem->id, $dana->id], 'is_active' => 1,
+        ])->assertRedirect('/admin/bestenlisten')->assertSessionHasNoErrors();
+        $list = Leaderboard::sole();
+        $this->get('/admin/bestenlisten')->assertSee($list->link());
+        auth()->logout();
+
+        $this->get($list->link())->assertOk()->assertHeader('X-Robots-Tag')
+            ->assertSeeInOrder(['Lehrgang', 'Cem', '50 Punkte', 'Anna', '20 Punkte', 'Dana', '0 Punkte'])
+            ->assertDontSee('Bela')->assertDontSee('777')->assertDontSee($anna->email)->assertDontSee('insgesamt');
+
+        $list->update(['shows_overall' => true]);
+        // Fünf freigegebene Konten samt Admin
+        $this->get($list->link())->assertSeeInOrder(['Cem', 'Platz 2 von 5', 'Anna', 'Platz 3 von 5', 'Dana', 'Platz 4 von 5'])
+            ->assertDontSee('Bela')->assertDontSee('777');
+
+        $list->update(['is_active' => false]);
+        $this->get($list->link())->assertNotFound();
+        $this->get('/bestenliste/'.$list->id)->assertNotFound();
+    }
+
+    public function test_admin_edits_and_deletes_lists(): void
+    {
+        [$anna, $bela] = [$this->user('Anna', 20), $this->user('Bela', 20)];
+        $waiting = User::factory()->create(['approved_at' => null]);
+        $list = Leaderboard::create(['title' => 'Alt', 'is_active' => true]);
+        $list->users()->attach($anna);
+        $path = "/admin/bestenlisten/{$list->id}";
+
+        $this->actingAs($anna)->get('/admin/bestenlisten')->assertForbidden();
+        $this->actingAs(User::factory()->admin()->create())->get("{$path}/edit")->assertOk()->assertSee('Bela');
+        $this->put($path, ['title' => 'Neu'])->assertSessionHasErrors('users');
+        $this->put($path, ['title' => 'Neu', 'users' => [$waiting->id]])->assertSessionHasErrors('users.0');
+        $this->put($path, ['title' => 'Neu', 'users' => [$bela->id], 'shows_overall' => 1])->assertSessionHasNoErrors();
+
+        $changed = $list->fresh();
+        $this->assertSame(['Neu', false, true, $list->token], [$changed->title, $changed->is_active, $changed->shows_overall, $changed->token]);
+        $this->assertSame([$bela->id], $changed->users()->pluck('users.id')->all());
+
+        $this->delete($path)->assertRedirect('/admin/bestenlisten');
+        $this->get($list->link())->assertNotFound();
+        $this->assertDatabaseEmpty('leaderboard_user');
+    }
+}

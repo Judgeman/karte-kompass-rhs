@@ -35,7 +35,8 @@
         @if ($ranking->isEmpty())
             <p class="help">Noch hat niemand Punkte gesammelt.</p>
         @else
-            <p class="help">Nur Admins sehen diese Liste. Wer noch keine Punkte hat, steht nur unter „Mitglieder“.</p>
+            <p class="help">Nur Admins sehen diese Liste. Wer noch keine Punkte hat, steht nur unter „Mitglieder“.
+                Zum Teilen legst du eine <a href="{{ route('admin.leaderboards.index') }}">Bestenliste</a> an.</p>
             <ol class="ranking">
                 @foreach ($ranking as ['rank' => $rank, 'user' => $user, 'points' => $points, 'badges' => $badges])
                     <li>

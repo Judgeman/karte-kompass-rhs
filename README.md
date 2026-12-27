@@ -31,6 +31,10 @@ Punkte gibt es pro Aufgabe einmal, bei der ersten richtigen Lösung. Jeder Fehlv
 
 Unter „Verwaltung → Benutzer“ zeigt eine Rangliste, wer die meisten Punkte hat und welche Abzeichen dazugehören. Nur Admins sehen sie. Dort setzt ein Admin auch Punkte, Antworten und genutzte Lösungshilfen eines Benutzers nach einer Bestätigung zurück. Danach sind alle Aufgaben wieder offen.
 
+### Bestenlisten
+
+Unter „Verwaltung → Bestenlisten“ wählt ein Admin Personen aus und bekommt einen Link zum Teilen. Wer ihn kennt, sieht ohne Anmeldung Namen und Punkte dieser Personen (für die Datenschutzerklärung wichtig). Auf Wunsch steht dabei, auf welchem Platz sie unter allen freigegebenen Konten sind. Von den übrigen Benutzern verrät die Seite nur die Anzahl. Der Link lässt sich jederzeit aus- und wieder einschalten.
+
 ### Zugang
 
 - **Mit Einmal-Code:** Unter „Verwaltung → Benutzer“ Codes erstellen und weitergeben, auch als Link, QR-Code oder gedrucktes Kärtchen. Das Konto ist sofort aktiv.

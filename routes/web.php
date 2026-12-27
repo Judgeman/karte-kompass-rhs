@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DeckController;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ReleaseNotesController;
 use App\Http\Controllers\SetupController;
@@ -27,6 +28,8 @@ Route::middleware(['guest', EnsureInstalled::class])->group(function () {
     Route::get('/registrieren', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/registrieren', [AuthController::class, 'register'])->middleware('throttle:60,1');
 });
+
+Route::get('/bestenliste/{leaderboard:token}', LeaderboardController::class)->name('leaderboards.show');
 
 Route::middleware('auth')->group(function () {
     Route::post('/abmelden', [AuthController::class, 'logout'])->name('logout');
@@ -84,6 +87,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/codes/druck', [Admin\UserController::class, 'printInvitations'])->name('invitations.print');
         Route::get('/codes/{invitation}', [Admin\UserController::class, 'showInvitation'])->name('invitations.show');
         Route::delete('/codes/{invitation}', [Admin\UserController::class, 'destroyInvitation'])->name('invitations.destroy');
+
+        Route::resource('bestenlisten', Admin\LeaderboardController::class)
+            ->parameters(['bestenlisten' => 'leaderboard'])->names('leaderboards')->except('show');
 
         Route::prefix('folien')->group(function () {
             Route::get('/', [Admin\DeckController::class, 'index'])->name('decks.index');

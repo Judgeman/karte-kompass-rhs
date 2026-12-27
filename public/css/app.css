@@ -364,7 +364,10 @@ tr:last-child td { border-bottom: 0; }
 .success a { color: #fff; }
 .badges .open { background: rgb(255 255 255 / .6); border-style: dashed; }
 
-/* Rangliste in der Benutzerverwaltung */
+/* Ranglisten */
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 0 1.5rem; }
+.people .check { margin-bottom: .6rem; overflow-wrap: anywhere; }
+.people small { color: var(--muted); white-space: nowrap; }
 .ranking { list-style: none; margin: 0; padding: 0; }
 .ranking li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: .25rem .9rem; align-items: center; padding: .9rem 0; border-bottom: 1px solid var(--line); }
 .ranking li:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -372,6 +375,7 @@ tr:last-child td { border-bottom: 0; }
 .rank.top { background: var(--sign); border-color: var(--forest); }
 .ranking-name { font-size: 1.1rem; overflow-wrap: anywhere; }
 .ranking-name small { color: var(--muted); font-weight: 400; }
+.medium .ranking-name small { display: block; }
 .ranking .points { font-weight: 700; }
 .ranking-badges { grid-column: 2 / -1; }
 .ranking-badges p { margin: 0; color: var(--muted); font-size: .95rem; }

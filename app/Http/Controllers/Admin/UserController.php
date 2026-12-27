@@ -10,6 +10,7 @@ use App\Support\Ascent;
 use App\Support\Badges;
 use App\Support\Mailing;
 use App\Support\QrCode;
+use App\Support\Ranking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,18 +20,12 @@ class UserController extends Controller
     public function index(): View
     {
         $members = User::whereNotNull('approved_at')->withSum('solutions', 'points')->withExists(['solutions', 'attempts', 'hintUses'])->orderBy('name')->get();
-        $ranked = $members->where('solutions_sum_points', '>', 0)->sortByDesc('solutions_sum_points');
 
         return view('admin.users', [
             'pending' => User::whereNull('approved_at')->oldest()->get(),
             'members' => $members,
-            'ranking' => $ranked->map(fn (User $user) => [
-                // Gleich viele Punkte ergeben denselben Platz
-                'rank' => 1 + $ranked->where('solutions_sum_points', '>', $user->solutions_sum_points)->count(),
-                'user' => $user,
-                'points' => (int) $user->solutions_sum_points,
-                'badges' => array_intersect_key(Badges::ALL, (new Ascent((int) $user->solutions_sum_points))->reached()),
-            ]),
+            'ranking' => Ranking::of($members->where('solutions_sum_points', '>', 0))
+                ->map(fn (array $row) => [...$row, 'badges' => array_intersect_key(Badges::ALL, (new Ascent($row['points']))->reached())]),
             'invitations' => Invitation::unused()->latest('id')->get(),
         ]);
     }
