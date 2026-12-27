@@ -33,7 +33,7 @@ Unter „Verwaltung → Benutzer“ zeigt eine Rangliste, wer die meisten Punkte
 
 ### Bestenlisten
 
-Unter „Verwaltung → Bestenlisten“ wählt ein Admin Personen aus und bekommt einen Link zum Teilen. Wer ihn kennt, sieht ohne Anmeldung Namen und Punkte dieser Personen (für die Datenschutzerklärung wichtig). Mit „Nur für angemeldete Benutzer“ braucht man zusätzlich ein Konto. Auf Wunsch steht dabei, auf welchem Platz sie unter allen freigegebenen Konten sind. Von den übrigen Benutzern verrät die Seite nur die Anzahl. Der Link lässt sich jederzeit aus- und wieder einschalten.
+Unter „Verwaltung → Bestenlisten“ wählt ein Admin Personen aus und bekommt einen Link zum Teilen. Wer ihn kennt, sieht ohne Anmeldung Namen, Punkte und Anzahl der Abzeichen dieser Personen (für die Datenschutzerklärung wichtig). Mit „Nur für angemeldete Benutzer“ braucht man zusätzlich ein Konto. Auf Wunsch steht dabei, auf welchem Platz sie unter allen freigegebenen Konten sind. Von den übrigen Benutzern verrät die Seite nur die Anzahl. Der Link lässt sich jederzeit aus- und wieder einschalten.
 
 ### Zugang
 

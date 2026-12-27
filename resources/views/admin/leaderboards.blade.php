@@ -6,7 +6,7 @@
     </div>
 
     <section class="card">
-        <p class="help">Jede Bestenliste hat einen eigenen Link. Wer ihn kennt, sieht die Namen und Punkte der ausgewählten Personen. Eine Anmeldung ist nur nötig, wenn du sie einschaltest.</p>
+        <p class="help">Jede Bestenliste hat einen eigenen Link. Wer ihn kennt, sieht Namen, Punkte und Anzahl der Abzeichen der ausgewählten Personen. Eine Anmeldung ist nur nötig, wenn du sie einschaltest.</p>
         @if ($leaderboards->isEmpty())
             <p>Noch keine Bestenlisten.</p>
         @else

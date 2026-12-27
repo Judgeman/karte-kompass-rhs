@@ -377,7 +377,8 @@ tr:last-child td { border-bottom: 0; }
 .ranking-name { font-size: 1.1rem; overflow-wrap: anywhere; }
 .ranking-name small { color: var(--muted); font-weight: 400; }
 .medium .ranking-name small { display: block; }
-.ranking .points { font-weight: 700; }
+.ranking .points { font-weight: 700; text-align: right; }
+.ranking .points small { display: block; color: var(--muted); font-weight: 400; }
 .ranking-badges { grid-column: 2 / -1; }
 .ranking-badges p { margin: 0; color: var(--muted); font-size: .95rem; }
 .medals { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }

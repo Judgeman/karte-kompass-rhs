@@ -22,7 +22,7 @@ class LeaderboardTest extends TestCase
 
     public function test_link_shows_only_chosen_people(): void
     {
-        [$anna, $bela, $cem] = [$this->user('Anna', 20), $this->user('Bela', 777), $this->user('Cem', 50)];
+        [$anna, $bela, $cem] = [$this->user('Anna', 20), $this->user('Bela', 777), $this->user('Cem', 110)];
         $dana = User::factory()->create(['name' => 'Dana']);
         User::factory()->create(['approved_at' => null]);
 
@@ -34,8 +34,8 @@ class LeaderboardTest extends TestCase
         auth()->logout();
 
         $this->get($list->link())->assertOk()->assertHeader('X-Robots-Tag')
-            ->assertSeeInOrder(['Lehrgang', 'Cem', '50 Punkte', 'Anna', '20 Punkte', 'Dana', '0 Punkte'])
-            ->assertDontSee('Bela')->assertDontSee('777')->assertDontSee($anna->email)->assertDontSee('insgesamt');
+            ->assertSeeInOrder(['Lehrgang', 'Cem', '110 Punkte', '2 Abzeichen', 'Anna', '20 Punkte', '0 Abzeichen', 'Dana', '0 Punkte'])
+            ->assertDontSee('Krone des Landgrafen')->assertDontSee('Bela')->assertDontSee('777')->assertDontSee($anna->email)->assertDontSee('insgesamt');
 
         $list->update(['shows_overall' => true]);
         // Fünf freigegebene Konten samt Admin

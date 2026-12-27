@@ -4,7 +4,7 @@
 
 - Foliensätze lassen sich als PDF herunterladen, auch am Handy. Der Admin kann das pro Foliensatz ausschalten
 - Rangliste für Admins unter „Verwaltung → Benutzer“: wer die meisten Punkte hat und welche Abzeichen schon gesammelt sind
-- Bestenlisten zum Teilen unter „Verwaltung → Bestenlisten“: Personen auswählen und den Link weitergeben, er funktioniert ohne Anmeldung oder nur für angemeldete Benutzer und lässt sich ausschalten. Auf Wunsch steht dabei, auf welchem Platz sie unter allen Teilnehmern sind
+- Bestenlisten zum Teilen unter „Verwaltung → Bestenlisten“: Personen auswählen und den Link weitergeben, zu sehen sind Punkte und Anzahl der Abzeichen. Er funktioniert ohne Anmeldung oder nur für angemeldete Benutzer und lässt sich ausschalten. Auf Wunsch steht dabei, auf welchem Platz sie unter allen Teilnehmern sind
 - Behoben: Am Handy ließen sich Seiten mit Tabellen in der Verwaltung seitlich verschieben
 
 ## 0.4.0 (26.12.2026)
