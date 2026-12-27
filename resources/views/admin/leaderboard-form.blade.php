@@ -9,7 +9,8 @@
     <form class="card" method="post" action="{{ $leaderboard->exists ? route('admin.leaderboards.update', $leaderboard) : route('admin.leaderboards.store') }}">
         @csrf @if ($leaderboard->exists) @method('PUT') @endif
         <x-field name="title" label="Titel" :value="$leaderboard->title" maxlength="255" placeholder="z. B. Lehrgang Frühjahr" help="Steht als Überschrift auf der geteilten Seite." required />
-        <label class="check"><input type="checkbox" name="is_active" value="1" @checked($errors->any() ? old('is_active') : $leaderboard->is_active)> Link ist an (ohne Anmeldung sichtbar für alle, die ihn kennen)</label>
+        <label class="check"><input type="checkbox" name="is_active" value="1" @checked($errors->any() ? old('is_active') : $leaderboard->is_active)> Link ist an</label>
+        <label class="check"><input type="checkbox" name="requires_login" value="1" @checked($errors->any() ? old('requires_login') : $leaderboard->requires_login)> Nur für angemeldete Benutzer (sonst reicht der Link)</label>
         <label class="check"><input type="checkbox" name="shows_overall" value="1" @checked($errors->any() ? old('shows_overall') : $leaderboard->shows_overall)> Platz unter allen Teilnehmern mit anzeigen</label>
         <fieldset>
             <legend>Personen</legend>

@@ -231,6 +231,7 @@ th, td { text-align: left; padding: .55rem 1rem .55rem 0; border-bottom: 1px sol
 th { font-size: .9rem; color: var(--muted); white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
 .num { text-align: right; padding-right: 0; padding-left: 1rem; font-variant-numeric: tabular-nums; }
+.num + :not(.num) { padding-left: 1.5rem; }
 
 .map { height: min(62vh, 520px); min-height: 340px; border: 1px solid #7c9083; border-radius: var(--radius); background: #dfe8dc; isolation: isolate; margin-bottom: 1rem; }
 .practice .map { height: min(70vh, 720px); margin: 0; }

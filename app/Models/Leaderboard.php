@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
 
-/** Eine Bestenliste mit ausgewählten Benutzern. Wer den Link kennt, sieht sie ohne Anmeldung. */
-#[Fillable(['title', 'is_active', 'shows_overall'])]
+/** Eine Bestenliste mit ausgewählten Benutzern. Wer den Link kennt, sieht sie, auf Wunsch nur mit Anmeldung. */
+#[Fillable(['title', 'is_active', 'requires_login', 'shows_overall'])]
 class Leaderboard extends Model
 {
     protected static function booted(): void
@@ -18,7 +18,7 @@ class Leaderboard extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'shows_overall' => 'boolean'];
+        return ['is_active' => 'boolean', 'requires_login' => 'boolean', 'shows_overall' => 'boolean'];
     }
 
     public function users(): BelongsToMany

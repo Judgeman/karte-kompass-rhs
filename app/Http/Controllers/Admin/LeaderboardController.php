@@ -66,6 +66,7 @@ class LeaderboardController extends Controller
             $leaderboard->fill([
                 'title' => $data['title'],
                 'is_active' => $request->boolean('is_active'),
+                'requires_login' => $request->boolean('requires_login'),
                 'shows_overall' => $request->boolean('shows_overall'),
             ])->save();
             $leaderboard->users()->sync($data['users']);

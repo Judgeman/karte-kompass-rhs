@@ -6,19 +6,19 @@
     </div>
 
     <section class="card">
-        <p class="help">Jede Bestenliste hat einen eigenen Link. Wer ihn kennt, sieht ohne Anmeldung die Namen und Punkte der ausgewählten Personen.</p>
+        <p class="help">Jede Bestenliste hat einen eigenen Link. Wer ihn kennt, sieht die Namen und Punkte der ausgewählten Personen. Eine Anmeldung ist nur nötig, wenn du sie einschaltest.</p>
         @if ($leaderboards->isEmpty())
             <p>Noch keine Bestenlisten.</p>
         @else
             <div class="table-scroll">
                 <table>
-                    <thead><tr><th>Titel</th><th class="num">Personen</th><th class="num">Link</th><th><span class="sr-only">Aktionen</span></th></tr></thead>
+                    <thead><tr><th>Titel</th><th class="num">Personen</th><th>Link</th><th><span class="sr-only">Aktionen</span></th></tr></thead>
                     <tbody>
                     @foreach ($leaderboards as $leaderboard)
                         <tr>
                             <td><a href="{{ route('admin.leaderboards.edit', $leaderboard) }}">{{ $leaderboard->title }}</a></td>
                             <td class="num">{{ $leaderboard->users_count }}</td>
-                            <td class="num">{{ $leaderboard->is_active ? 'An' : 'Aus' }}</td>
+                            <td>{{ ! $leaderboard->is_active ? 'Aus' : ($leaderboard->requires_login ? 'An, mit Anmeldung' : 'An, ohne Anmeldung') }}</td>
                             <td class="row-actions">
                                 @if ($leaderboard->is_active)
                                     <button type="button" class="link action" data-copy="{{ $leaderboard->link() }}">Link kopieren</button>
