@@ -10,7 +10,7 @@
             @if ($deck->description)
                 <p>{{ $deck->description }}</p>
             @endif
-            <p class="help">{{ $deck->slides_count === 1 ? '1 Folie' : "{$deck->slides_count} Folien" }}, auch als PDF</p>
+            <p class="help">{{ $deck->slides_count === 1 ? '1 Folie' : "{$deck->slides_count} Folien" }}{{ $deck->offers_pdf ? ', auch als PDF' : '' }}</p>
         </section>
     @endforeach
 </x-layout>

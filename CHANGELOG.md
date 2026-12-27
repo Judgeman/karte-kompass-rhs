@@ -2,7 +2,7 @@
 
 ## Unveröffentlicht
 
-- Foliensätze lassen sich als PDF herunterladen, auch am Handy
+- Foliensätze lassen sich als PDF herunterladen, auch am Handy. Der Admin kann das pro Foliensatz ausschalten
 
 ## 0.4.0 (26.12.2026)
 

@@ -15,6 +15,7 @@
             <x-field name="title" label="Titel" :value="$deck->title" maxlength="255" required />
             <x-field name="description" label="Beschreibung (optional)" type="textarea" rows="2" :value="$deck->description" maxlength="2000" />
             <label class="check"><input type="checkbox" name="is_published" value="1" @checked($errors->any() ? old('is_published') : $deck->is_published)> Veröffentlicht (für alle Benutzer sichtbar)</label>
+            <label class="check"><input type="checkbox" name="offers_pdf" value="1" @checked($errors->any() ? old('offers_pdf') : $deck->offers_pdf)> Benutzer können die Folien als PDF herunterladen</label>
             <button class="button">Speichern</button>
         </form>
         <div class="actions">

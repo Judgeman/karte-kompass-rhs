@@ -313,7 +313,8 @@
 
     document.querySelectorAll('[data-deck]').forEach((deck) => {
         setupDeck(deck);
-        setupDownload(deck, document.querySelector('[data-pdf-button]'));
+        const download = document.querySelector('[data-pdf-button]');
+        if (download) setupDownload(deck, download);
     });
     document.querySelectorAll('[data-sortable]').forEach((list) => { setupThumbs(); setupSorting(list); });
     document.querySelectorAll('[data-slide-editor]').forEach(setupEditor);

@@ -48,7 +48,11 @@ class DeckController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
         ]);
-        $deck->update([...$data, 'is_published' => $request->boolean('is_published')]);
+        $deck->update([
+            ...$data,
+            'is_published' => $request->boolean('is_published'),
+            'offers_pdf' => $request->boolean('offers_pdf'),
+        ]);
 
         return back()->with('status', $deck->is_published ? 'Gespeichert. Alle Benutzer sehen die Folien.' : 'Gespeichert. Die Folien sehen nur Admins.');
     }

@@ -23,7 +23,7 @@ final class DeckTransfer
         $slides = $deck->slides()->with('images')->get();
 
         return [
-            'deck' => $deck->only(['title', 'description']),
+            'deck' => $deck->only(['title', 'description', 'offers_pdf']),
             'slides' => $slides->map(fn (Slide $slide) => [
                 ...$slide->only(['layout', 'title', 'body', 'aside']),
                 'images' => $slide->images->map->only(['file', 'alt'])->all(),
@@ -52,6 +52,7 @@ final class DeckTransfer
                     'title' => $data['deck']['title'],
                     'description' => $data['deck']['description'] ?? null,
                     'is_published' => false,
+                    'offers_pdf' => $data['deck']['offers_pdf'] ?? true,
                 ]);
                 foreach ($data['slides'] as $index => $entry) {
                     $slide = $deck->slides()->create([
@@ -90,6 +91,7 @@ final class DeckTransfer
             'deck' => ['required', 'array'],
             'deck.title' => ['required', 'string', 'max:255'],
             'deck.description' => ['nullable', 'string', 'max:2000'],
+            'deck.offers_pdf' => ['nullable', 'boolean'],
             'slides' => ['required', 'list', 'max:500'],
             'slides.*' => ['array'],
             'slides.*.layout' => ['required', Rule::in(array_keys(Slide::LAYOUTS))],

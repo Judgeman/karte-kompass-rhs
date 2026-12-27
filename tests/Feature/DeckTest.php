@@ -89,6 +89,28 @@ class DeckTest extends TestCase
         }
     }
 
+    public function test_pdf_download_can_be_switched_off(): void
+    {
+        $this->slide('Karten');
+        $url = "/admin/folien/{$this->deck->id}";
+        $this->put($url, ['title' => 'Kurs', 'is_published' => 1])->assertSessionHasNoErrors();
+        $this->assertFalse($this->deck->refresh()->offers_pdf);
+        $this->get("/folien/{$this->deck->id}")->assertSee('data-pdf-button', false)->assertSee('sehen nur Admins');
+        $this->assertFalse($this->deck->duplicate()->offers_pdf);
+
+        $json = $this->get("{$url}/datei")->streamedContent();
+        $this->post('/admin/folien/einspielen', ['file' => UploadedFile::fake()->createWithContent('folien.json', $json)]);
+        $this->assertFalse(Deck::latest('id')->first()->offers_pdf);
+
+        $user = User::factory()->create();
+        $this->actingAs($user)->get("/folien/{$this->deck->id}")->assertOk()->assertDontSee('data-pdf', false);
+        $this->get('/folien')->assertSee('Kurs')->assertDontSee('als PDF');
+
+        $this->deck->update(['offers_pdf' => true]);
+        $this->get("/folien/{$this->deck->id}")->assertSee('data-pdf-button', false);
+        $this->get('/folien')->assertSee('auch als PDF');
+    }
+
     public function test_only_admins_manage_slides(): void
     {
         $slide = $this->slide('Karten');
