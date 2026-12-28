@@ -12,6 +12,7 @@
             <div role="group" aria-label="Werkzeuge einblenden">
                 <button type="button" class="toggle" data-tool="ruler" aria-pressed="false">Lineal</button>
                 <button type="button" class="toggle" data-tool="compass" aria-pressed="false">Kompass</button>
+                <button type="button" class="toggle" data-tool="flag" aria-pressed="false">Fähnchen</button>
                 <button type="button" class="toggle" data-locate aria-pressed="false">Mein Standort</button>
             </div>
         </div>
@@ -40,6 +41,12 @@
                 <p class="help">Zieh die rote Mitte auf deinen Standort, dreh den Pfeil auf das Ziel und lies die Zahl am Ring ab.
                     <button type="button" class="link action" data-reset="compass">Kompass in die Mitte holen</button></p>
             </div>
+            <div data-for="flag" hidden>
+                <p class="reading">Fähnchen</p>
+                <p class="help">Zieh es auf die Stelle, die du dir merken willst. Es bleibt auf diesem Gerät gespeichert, bis du es ausschaltest.
+                    <button type="button" class="link action" data-flag-find>Zum Fähnchen</button> oder
+                    <button type="button" class="link action" data-reset="flag">Fähnchen in die Mitte holen</button></p>
+            </div>
         </div>
 
         <details class="check-result" data-check hidden>
@@ -49,6 +56,7 @@
                 <div data-for="ruler" hidden><dt>Luftlinie in der Natur</dt><dd data-ruler-distance></dd></div>
                 <div data-for="compass" hidden><dt>Marschrichtung, bezogen auf geografisch Nord</dt><dd data-compass-angle></dd></div>
                 <div data-for="compass" hidden><dt>Standort des Kompasses</dt><dd data-compass-position></dd></div>
+                <div data-for="flag" hidden><dt>Koordinate des Fähnchens</dt><dd data-flag-position></dd></div>
             </dl>
         </details>
     </section>

@@ -235,7 +235,7 @@ Die Bilder liegen in `storage/app/private/folien` und sind in den [Sicherungen](
 
 ## Freie Karte
 
-Unter „Freie Karte“ üben Benutzer ohne Aufgabe mit Lineal und Kompass. Der Startpunkt steht in `config/map.php`. Der Maßstab geht von 96 Pixeln je Zoll aus und ist auf dem Bildschirm deshalb nur ungefähr, das Lineal rechnet immer mit dem angezeigten Wert.
+Unter „Freie Karte“ üben Benutzer ohne Aufgabe mit Lineal, Kompass und einem Fähnchen zum Merken einer Stelle. Der Startpunkt steht in `config/map.php`. Der Maßstab geht von 96 Pixeln je Zoll aus und ist auf dem Bildschirm deshalb nur ungefähr, das Lineal rechnet immer mit dem angezeigten Wert.
 
 „Mein Standort“ zeigt die eigene Position und braucht wie die Aufgaben im Gelände HTTPS. Die App schickt den Standort nicht an deinen Server. Die Kartenbilder für den angezeigten Ausschnitt kommen wie immer von OpenStreetMap.
 

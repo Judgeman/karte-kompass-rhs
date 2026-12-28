@@ -340,6 +340,18 @@
         });
     }
 
+    /** Fähnchen, dessen Mastfuß auf dem genauen Punkt steht */
+    function flagIcon() {
+        return L.divIcon({
+            className: 'handle',
+            iconSize: [44, 56],
+            iconAnchor: [14, 50],
+            html: `<svg width="44" height="56" viewBox="-14 -50 44 56" aria-hidden="true">
+                <path d="M0 0V-42" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M0-44L27-34 0-24Z" fill="#b92a24" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M0 0V-43" stroke="#17261e" stroke-width="2.5" stroke-linecap="round"/><circle r="4" fill="#b92a24" stroke="#fff" stroke-width="2"/></svg>`,
+        });
+    }
+
     /** Griff, der sich ziehen und mit den Pfeiltasten verschieben lässt. onMove folgt jeder Bewegung. */
     function createHandle(map, name, icon, zIndexOffset, onMove) {
         const marker = L.marker(map.getCenter(), {
@@ -509,15 +521,7 @@
                 localStorage.setItem(storageKey, JSON.stringify({ at: [at.lat, at.lng], centre: [centre.lat, centre.lng], zoom: map.getZoom() }));
             } catch { /* Dann hält das Fähnchen nur bis zum nächsten Laden */ }
         };
-        const icon = L.divIcon({
-            className: 'handle',
-            iconSize: [44, 56],
-            iconAnchor: [14, 50],
-            html: `<svg width="44" height="56" viewBox="-14 -50 44 56" aria-hidden="true">
-                <path d="M0 0V-42" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M0-44L27-34 0-24Z" fill="#b92a24" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M0 0V-43" stroke="#17261e" stroke-width="2.5" stroke-linecap="round"/><circle r="4" fill="#b92a24" stroke="#fff" stroke-width="2"/></svg>`,
-        });
-        const flag = createHandle(map, 'Dein Fähnchen', icon, 900, save);
+        const flag = createHandle(map, 'Dein Fähnchen', flagIcon(), 900, save);
         const place = (position) => {
             flag.setLatLng(position).addTo(map);
             show(true);
@@ -616,32 +620,62 @@
             showPosition();
         };
 
+        const flagLayer = L.layerGroup();
+        const flagKey = `${storageKey}-faehnchen`;
+        const showFlag = () => {
+            const { lat, lng } = flag.getLatLng().wrap();
+            find('flag-position').textContent = Math.abs(lat) < 80 ? Utmref.format(lat, lng, 4) : '';
+            try {
+                localStorage.setItem(flagKey, JSON.stringify([lat, lng]));
+            } catch { /* Dann hält es nur bis zum nächsten Laden */ }
+        };
+        const flag = createHandle(map, 'Dein Fähnchen', flagIcon(), 800, showFlag).addTo(flagLayer);
+        const placeFlag = (position) => {
+            flag.setLatLng(position);
+            showFlag();
+        };
+        find('flag-find').addEventListener('click', () => map.setView(flag.getLatLng(), map.getZoom()));
+
         const tools = {
             // Unterhalb der Mitte, damit der Kompass das Lineal nicht verdeckt
             ruler: [ruler.layer, () => ruler.reset(.85)],
             compass: [compassLayer, centreCompass],
+            flag: [flagLayer, () => placeFlag(map.getCenter())],
         };
         const positionLayer = L.layerGroup();
         const updateCheck = () => {
             const layers = [...Object.values(tools).map(([layer]) => layer), positionLayer];
             find('check').hidden = !layers.some((layer) => map.hasLayer(layer));
         };
+        const showTool = (name, show) => {
+            const [layer] = tools[name];
+            if (show) layer.addTo(map);
+            else layer.remove();
+            section.querySelector(`[data-tool="${name}"]`).setAttribute('aria-pressed', show);
+            section.querySelectorAll(`[data-for="${name}"]`).forEach((part) => { part.hidden = !show; });
+            updateCheck();
+        };
         section.querySelectorAll('[data-tool]').forEach((button) => {
-            const [layer, reset] = tools[button.dataset.tool];
-            const parts = section.querySelectorAll(`[data-for="${button.dataset.tool}"]`);
+            const name = button.dataset.tool;
+            const [layer, reset] = tools[name];
             button.addEventListener('click', () => {
                 const show = !map.hasLayer(layer);
-                if (show) {
-                    layer.addTo(map);
-                    reset();
-                } else {
-                    layer.remove();
+                showTool(name, show);
+                if (show) reset();
+                else if (name === 'flag') {
+                    try {
+                        localStorage.removeItem(flagKey);
+                    } catch { /* Dann war auch nichts gespeichert */ }
                 }
-                button.setAttribute('aria-pressed', show);
-                parts.forEach((part) => { part.hidden = !show; });
-                updateCheck();
             });
         });
+        try {
+            const saved = JSON.parse(localStorage.getItem(flagKey));
+            if (saved?.length === 2 && saved.every(Number.isFinite)) {
+                showTool('flag', true);
+                placeFlag(saved);
+            }
+        } catch { /* Ohne gespeichertes Fähnchen bleibt es ausgeblendet */ }
         setupOwnPosition(section, map, positionLayer, updateCheck);
         section.querySelectorAll('[data-reset]').forEach((button) => {
             button.addEventListener('click', tools[button.dataset.reset][1]);
@@ -740,6 +774,7 @@
         follow.addEventListener('click', () => setFollowing(!following));
         // Wer die Karte selbst verschiebt, will sich woanders umsehen
         map.on('dragstart', () => setFollowing(false));
+        find('flag-find').addEventListener('click', () => setFollowing(false));
     }
 
     /* ---------- Geländeaufgabe mit GPS ---------- */
