@@ -265,6 +265,7 @@ tr:last-child td { border-bottom: 0; }
 .check-result dl { margin: .75rem 0 0; }
 .with-map { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.5rem; }
 .with-map .map { margin: 0; }
+.answer-fields > .button + p { margin-top: 1rem; }
 .leaflet-container { font-family: inherit; font-size: .75rem; }
 .leaflet-container a { color: var(--water); }
 .grid-label { pointer-events: none; }

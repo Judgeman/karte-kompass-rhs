@@ -1,5 +1,10 @@
 # Release Notes
 
+## Unveröffentlicht
+
+- Geländeaufgaben: Auf der Karte lässt sich ein Fähnchen setzen, um sich die Zielstelle zu merken. Es bleibt mitsamt dem Kartenausschnitt auf dem Handy gespeichert
+- Geländeaufgaben: Hinweis am Knopf „Ich bin am Ziel“, beim Bestimmen des Standorts stehen zu bleiben und zu warten
+
 ## 0.5.0 (27.12.2026)
 
 ### Für alle

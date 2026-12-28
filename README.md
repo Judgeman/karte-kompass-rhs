@@ -15,7 +15,7 @@ Web-App zum Üben von Koordinaten, Karte und Kompass. Benutzer melden sich an, l
 
 ### Geländeaufgaben
 
-Benutzer bekommen entweder eine Zielkoordinate oder einen Ausgangspunkt mit Marschrichtung und Entfernung. Am Ziel tippen sie auf „Ich bin am Ziel“. Weder das Ziel noch der eigene Standort erscheinen auf der Karte.
+Benutzer bekommen entweder eine Zielkoordinate oder einen Ausgangspunkt mit Marschrichtung und Entfernung. Am Ziel tippen sie auf „Ich bin am Ziel“. Weder das Ziel noch der eigene Standort erscheinen auf der Karte. Die Zielstelle können sich Benutzer mit einem Fähnchen merken. Es bleibt samt Kartenausschnitt nur im Browser gespeichert, und die App verrät nicht, ob es richtig steht.
 
 - Die Standortabfrage funktioniert nur über **HTTPS** (Vorgabe der Browser).
 - Gespeichert wird nur der Abstand zum Ziel, nicht der Standort.

@@ -341,9 +341,9 @@
     }
 
     /** Griff, der sich ziehen und mit den Pfeiltasten verschieben lässt. onMove folgt jeder Bewegung. */
-    function createHandle(map, name, color, zIndexOffset, onMove) {
+    function createHandle(map, name, icon, zIndexOffset, onMove) {
         const marker = L.marker(map.getCenter(), {
-            draggable: true, zIndexOffset, icon: handleIcon(color), title: name, alt: `${name}. Mit den Pfeiltasten verschieben.`,
+            draggable: true, zIndexOffset, icon, title: name, alt: `${name}. Mit den Pfeiltasten verschieben.`,
         });
         const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
         marker.on('drag', onMove);
@@ -393,7 +393,7 @@
             if (!layer.hasLayer(label)) layer.addLayer(label);
             onChange(text, metres);
         };
-        const ends = ['linkes', 'rechtes'].map((side) => createHandle(map, `Lineal, ${side} Ende`, '#1f658f', 1000, draw).addTo(layer));
+        const ends = ['linkes', 'rechtes'].map((side) => createHandle(map, `Lineal, ${side} Ende`, handleIcon('#1f658f'), 1000, draw).addTo(layer));
         /** Holt das Lineal in den Ausschnitt, height ist der Anteil von oben */
         const reset = (height) => {
             const { x, y } = map.getSize();
@@ -467,6 +467,7 @@
                 pin(data.from, 'Start', { interactive: false }).addTo(map);
                 map.panInside(data.from, { padding: [50, 50] });
             }
+            setupFlag(map, element);
             return;
         }
 
@@ -491,6 +492,64 @@
         };
         if (lat.value && lng.value) place([Number(lat.value), Number(lng.value)]);
         map.on('click', (event) => place(event.latlng));
+    }
+
+    /**
+     * Ein Fähnchen, mit dem sich Benutzer die Zielstelle merken. Es bleibt samt Ausschnitt auf dem Gerät gespeichert,
+     * weil Handys die Seite neu laden, wenn man sie länger weglegt.
+     */
+    function setupFlag(map, element) {
+        const tools = element.closest('form').querySelector('[data-flag-tools]');
+        const storageKey = element.dataset.flagKey;
+        const show = (isSet) => tools.querySelectorAll('[data-flag-set]').forEach((part) => { part.hidden = (part.dataset.flagSet === 'yes') !== isSet; });
+        const save = () => {
+            if (!map.hasLayer(flag)) return;
+            const [at, centre] = [flag.getLatLng(), map.getCenter()];
+            try {
+                localStorage.setItem(storageKey, JSON.stringify({ at: [at.lat, at.lng], centre: [centre.lat, centre.lng], zoom: map.getZoom() }));
+            } catch { /* Dann hält das Fähnchen nur bis zum nächsten Laden */ }
+        };
+        const icon = L.divIcon({
+            className: 'handle',
+            iconSize: [44, 56],
+            iconAnchor: [14, 50],
+            html: `<svg width="44" height="56" viewBox="-14 -50 44 56" aria-hidden="true">
+                <path d="M0 0V-42" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M0-44L27-34 0-24Z" fill="#b92a24" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M0 0V-43" stroke="#17261e" stroke-width="2.5" stroke-linecap="round"/><circle r="4" fill="#b92a24" stroke="#fff" stroke-width="2"/></svg>`,
+        });
+        const flag = createHandle(map, 'Dein Fähnchen', icon, 900, save);
+        const place = (position) => {
+            flag.setLatLng(position).addTo(map);
+            show(true);
+            save();
+        };
+
+        try {
+            const { at, centre, zoom } = JSON.parse(localStorage.getItem(storageKey)) ?? {};
+            if ([...at ?? [], ...centre ?? [], zoom].filter(Number.isFinite).length === 5) {
+                map.setView(centre, zoom, { animate: false });
+                place(at);
+            }
+        } catch { /* Ohne gespeichertes Fähnchen beginnt die Karte wie eingestellt */ }
+
+        // Steht es schon, bewegt es nur noch Ziehen, sonst verrutscht es bei jeder versehentlichen Berührung
+        let tap;
+        map.on('click', ({ latlng }) => {
+            clearTimeout(tap);
+            // Doppeltippen vergrößert die Karte und soll kein Fähnchen setzen
+            tap = setTimeout(() => { if (!map.hasLayer(flag)) place(latlng); }, 300);
+        });
+        map.on('dblclick', () => clearTimeout(tap));
+        map.on('moveend', save);
+        tools.querySelector('[data-flag-place]').addEventListener('click', () => place(map.getCenter()));
+        tools.querySelector('[data-flag-find]').addEventListener('click', () => map.setView(flag.getLatLng(), map.getZoom()));
+        tools.querySelector('[data-flag-remove]').addEventListener('click', () => {
+            flag.remove();
+            show(false);
+            try {
+                localStorage.removeItem(storageKey);
+            } catch { /* Dann war auch nichts gespeichert */ }
+        });
     }
 
     /* ---------- Freie Karte ---------- */
@@ -545,7 +604,7 @@
         const compass = createCompass(map.getCenter(), 220, (angle) => {
             find('compass-angle').textContent = `${Math.round(angle) % 360}°`;
         }).addTo(compassLayer);
-        const stand = createHandle(map, 'Standort des Kompasses', '#b92a24', 900, showPosition).addTo(compassLayer);
+        const stand = createHandle(map, 'Standort des Kompasses', handleIcon('#b92a24'), 900, showPosition).addTo(compassLayer);
         map.on('click', ({ latlng }) => {
             // Ist das Lineal zu sehen, gehört der Klick ihm
             if (!map.hasLayer(compassLayer) || map.hasLayer(ruler.layer)) return;
@@ -745,7 +804,7 @@
     }
 
     function setupFieldTask(form) {
-        const button = form.querySelector('button');
+        const button = form.querySelector('button:not([type="button"])');
         const status = form.querySelector('[data-field-status]');
         const say = (text, isError = true) => {
             form.querySelector('[data-field-error]')?.remove();
@@ -770,8 +829,8 @@
                 return;
             }
             try {
-                say('Standort wird bestimmt …', false);
-                const position = await locate((accuracy) => say(`Standort wird bestimmt … (± ${Math.round(accuracy)} m)`, false));
+                say('Standort wird bestimmt, bleib bitte stehen …', false);
+                const position = await locate((accuracy) => say(`Standort wird bestimmt, bleib bitte stehen … (±\u00a0${Math.round(accuracy)}\u00a0m)`, false));
                 form.elements.lat.value = position.latitude;
                 form.elements.lng.value = position.longitude;
                 form.elements.accuracy.value = position.accuracy;

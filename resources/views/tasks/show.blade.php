@@ -86,6 +86,7 @@
         @csrf
         @if ($task->showsMap())
             <div class="map" data-task-map="{{ $type->value }}" data-map="{{ json_encode($task->mapData()) }}"
+                @if ($type === TaskType::Field) data-flag-key="faehnchen-{{ auth()->id() }}-{{ $task->id }}" @endif
                 role="application" aria-label="Karte zur Aufgabe"></div>
         @endif
 
@@ -134,6 +135,17 @@
                         <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
                     @endforeach
                 </dl>
+                @if ($task->showsMap())
+                    <div class="flag-tools" data-flag-tools>
+                        <p class="help" data-flag-set="no">Merk dir die Zielstelle mit einem Fähnchen: Tipp auf die Karte oder
+                            <button type="button" class="link action" data-flag-place>setz es in die Mitte</button>.</p>
+                        <div data-flag-set="yes" hidden>
+                            <p class="help">Dein Fähnchen bleibt auf diesem Gerät gespeichert. Zum Verschieben ziehst du es. Ob es richtig steht, erfährst du erst am Ziel.</p>
+                            <p class="actions"><button type="button" class="toggle" data-flag-find>Zum Fähnchen</button>
+                                <button type="button" class="link danger" data-flag-remove>Entfernen</button></p>
+                        </div>
+                    </div>
+                @endif
                 @if ($task->startsFromPoint())
                     <p class="help">Die Marschrichtung bezieht sich auf geografisch Nord. Dein Kompass zeigt nach magnetisch Nord, denk an die Missweisung.</p>
                     @if ($hintUsed || $solution)
@@ -151,6 +163,7 @@
             @endif
             <button class="button">{{ $type === TaskType::Field ? 'Ich bin am Ziel' : 'Antwort prüfen' }}</button>
             @if ($type === TaskType::Field)
+                <p><strong>Bleib nach dem Antippen stehen und warte</strong>, bis das Ergebnis erscheint. Die Standortabfrage kann bis zu 20 Sekunden dauern.</p>
                 <p class="help">Dein Standort wird nur beim Antippen abgefragt und nicht gespeichert, nur der Abstand zum Ziel.</p>
             @endif
         </div>

@@ -87,7 +87,8 @@ class FieldTaskTest extends TestCase
 
         $this->get("/aufgaben/{$task->id}")->assertOk()
             ->assertSeeInOrder(['Ausgangspunkt', '32U NB', 'Marschrichtung', '0°', 'Entfernung', '111 m'])
-            ->assertSee('data-task-map', false)
+            ->assertSee('data-task-map', false)->assertSee('Bleib nach dem Antippen stehen')
+            ->assertSee("data-flag-key=\"faehnchen-{$this->user->id}-{$task->id}\"", false)
             ->assertDontSee('51.00123');
     }
 
@@ -95,7 +96,7 @@ class FieldTaskTest extends TestCase
     {
         $utmref = $this->task(['mode' => 'coordinate', 'show_map' => false]);
         $this->get("/aufgaben/{$utmref->id}")->assertOk()->assertSee('Zielkoordinate')
-            ->assertDontSee('Marschrichtung')->assertDontSee('data-task-map', false);
+            ->assertDontSee('Marschrichtung')->assertDontSee('data-task-map', false)->assertDontSee('data-flag-tools', false);
 
         $degrees = $this->task(['mode' => 'coordinate', 'grid' => 'geo']);
         $this->get("/aufgaben/{$degrees->id}")->assertSee("N 51° 0,074' E 9° 0,274'");
